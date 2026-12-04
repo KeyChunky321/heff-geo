@@ -1,0 +1,1 @@
+HEFF-Modell zur Analyse von Tourismusfolgen
