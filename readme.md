@@ -1,1 +1,1 @@
-HEFF-Modell zur Analyse von Tourismusfolgen
+HEFF-Modell zur Analyse von Tourismusfolgen. Geschrieben in HTML, JavaScript und CSS.
