@@ -1,0 +1,1134 @@
+
+import { CRITERIA, DIMENSIONS } from "./criteria.js";
+import { renderRadar } from "./radar.js";
+import { renderTriangle } from "./triangle.js";
+
+import {
+    renderIndividualRadar,
+    renderIndividualTriangle
+} from "./individual-graphics.js";
+
+const NS = "http://www.w3.org/2000/svg";
+
+const COLORS = {
+    economy: "#2563A6",
+    ecology: "#25834E",
+    society: "#D58A26"
+};
+
+const COLOR_MAP = {
+    "#5383bb": "#2563A6",
+    "#41936b": "#25834E",
+    "#c18b32": "#D58A26",
+    "#29864f": "#35D05B",
+    "#c74444": "#FF5252",
+    "#888888": "#999999",
+    "#222222": "#111111"
+};
+
+function element(tag, text = "", parent = null, className = "") {
+
+    const node = document.createElement(tag);
+
+    node.textContent = text;
+
+    if (className) node.className = className;
+
+    if (parent) parent.appendChild(node);
+
+    return node;
+}
+
+function svgNode(tag, attributes = {}, text = "") {
+
+    const node = document.createElementNS(NS, tag);
+
+    Object.entries(attributes).forEach(([key, value]) => {
+        node.setAttribute(key, value);
+    });
+
+    node.textContent = text;
+
+    return node;
+}
+
+function name(project) {
+
+    return project.destination || "Unbenannte Destination";
+}
+
+function year(value) {
+
+    return value ?? "Nicht festgelegt";
+}
+
+function score(value, decimals = 0) {
+
+    if (!Number.isFinite(value)) return "Nicht bewertet";
+
+    return (value > 0 ? "+" : "") +
+        value.toFixed(decimals).replace(".", ",");
+}
+
+function isIndividual(project) {
+
+    return project.mode === "individual";
+}
+
+function modelName(project) {
+
+    return isIndividual(project)
+        ? "Individualmodell · Variante B"
+        : "Standardmodell · Variante A";
+}
+
+function sortedPoints(project) {
+
+    return [...project.timepoints].sort(
+        (a, b) => (a.year ?? Infinity) - (b.year ?? Infinity)
+    );
+}
+
+function development(project, point, criterion) {
+
+    const current = point.assessments[criterion.id]?.value;
+
+    if (!isIndividual(project)) return current;
+
+    const baseline =
+        project.baselineAssessments[criterion.id]?.value;
+
+    return Number.isFinite(current) &&
+        Number.isFinite(baseline)
+        ? current - baseline
+        : null;
+}
+
+function dimensionResult(project, point, dimension) {
+
+    const values = CRITERIA
+        .filter(c => c.dimension === dimension.id)
+        .map(c => development(project, point, c))
+        .filter(Number.isFinite);
+
+    return {
+        average: values.length
+            ? values.reduce((a, b) => a + b, 0) / values.length
+            : null,
+
+        count: values.length
+    };
+}
+
+function addField(parent, label, value) {
+
+    element("strong", label, parent);
+
+    element(
+        "p",
+        value?.trim() || "Keine Angabe",
+        parent,
+        value?.trim() ? "note" : "missing"
+    );
+}
+
+function createSourceRegistry() {
+
+    const sources = [];
+
+    return {
+
+        register(items = []) {
+
+            const numbers = [];
+
+            items.forEach(item => {
+
+                const source = String(item).trim();
+
+                if (!source) return;
+
+                let index = sources.indexOf(source);
+
+                if (index === -1) {
+
+                    sources.push(source);
+
+                    index = sources.length - 1;
+                }
+
+                if (!numbers.includes(index + 1)) {
+
+                    numbers.push(index + 1);
+                }
+            });
+
+            return numbers;
+        },
+
+        list: sources
+    };
+}
+
+function addSources(parent, items, registry) {
+
+    const numbers = registry.register(items);
+
+    element(
+        "p",
+        numbers.length
+            ? "Quellen: " + numbers.map(n => `[${n}]`).join(", ")
+            : "Quellen: Keine angegeben",
+        parent,
+        "source-reference"
+    );
+}
+
+function prepareGraphic(svg, project, type) {
+
+    svg.removeAttribute("id");
+
+    svg.setAttribute("xmlns", NS);
+
+    svg.setAttribute("font-family", "Arial, sans-serif");
+
+    svg.querySelectorAll("*").forEach(node => {
+
+        ["fill", "stroke"].forEach(attribute => {
+
+            const old = node.getAttribute(attribute);
+
+            if (!old) return;
+
+            const replacement = COLOR_MAP[old.toLowerCase()];
+
+            if (replacement) {
+
+                node.setAttribute(attribute, replacement);
+            }
+        });
+
+        node.removeAttribute("cursor");
+    });
+
+    if (type === "radar") {
+
+        svg.setAttribute("viewBox", "-190 -110 1180 1020");
+
+        svg.querySelectorAll("text").forEach(label => {
+
+            const first = label.firstElementChild;
+
+            if (
+                first?.tagName.toLowerCase() === "tspan" &&
+                /^[EOS][1-5]$/.test(first.textContent.trim())
+            ) {
+
+                const next = first.nextElementSibling;
+
+                if (next) next.setAttribute("dy", "0");
+
+                first.remove();
+            }
+        });
+    }
+
+    svg.querySelectorAll("title").forEach(node => node.remove());
+
+    svg.style.pointerEvents = "none";
+
+    return svg;
+}
+
+function createGraphic(project, point, type) {
+
+    const svg = svgNode("svg");
+
+    if (type === "radar") {
+
+        if (isIndividual(project)) {
+
+            renderIndividualRadar(svg, project, point);
+
+        } else {
+
+            renderRadar(
+                svg,
+                point,
+                () => {},
+                () => {},
+                null
+            );
+        }
+
+    } else {
+
+        if (isIndividual(project)) {
+
+            renderIndividualTriangle(svg, project, point);
+
+        } else {
+
+            svg.setAttribute("viewBox", "0 0 400 400");
+
+            renderTriangle(svg, point);
+        }
+    }
+
+    return prepareGraphic(svg, project, type);
+}
+
+function addGraphic(parent, project, point, type) {
+
+    const figure = element("figure", "", parent);
+
+    figure.className = type === "triangle"
+        ? "triangle-figure"
+        : "radar-figure";
+
+    const title = type === "radar"
+        ? "HEFF-Kreisdiagramm"
+        : "Nachhaltigkeitsdreieck";
+
+    element("h3", title, figure);
+
+    figure.appendChild(
+        createGraphic(project, point, type)
+    );
+
+    element(
+        "figcaption",
+        `HEFF-Modell · ${name(project)} · ` +
+        `${year(point.year)} · ${modelName(project)}`,
+        figure
+    );
+
+    if (type === "radar") {
+
+        element(
+            "p",
+            isIndividual(project)
+                ? "Grau: Ausgangssituation · Schwarz: Untersuchungsjahr · Grün: Verbesserung · Rot: Verschlechterung · Hohle Punkte: nicht bewertet"
+                : "Grauer Referenzkreis: Ausgangssituation · Grün: Verbesserung · Rot: Verschlechterung · Hohle Punkte: nicht bewertet",
+            figure,
+            "graphic-legend"
+        );
+    }
+}
+
+function table(parent, headings, rows) {
+
+    const result = element("table", "", parent);
+
+    const head = element("thead", "", result);
+
+    const header = element("tr", "", head);
+
+    headings.forEach(text => element("th", text, header));
+
+    const body = element("tbody", "", result);
+
+    rows.forEach(values => {
+
+        const row = element("tr", "", body);
+
+        values.forEach(value => {
+
+            element("td", String(value ?? "–"), row);
+        });
+    });
+
+    return result;
+}
+
+function addCover(report, projects, metadata) {
+
+    const cover = element("section", "", report, "cover");
+
+    element("p", "HEFF-Modell", cover, "brand");
+
+    element("p", "TOURISMUSFOLGENANALYSE", cover, "eyebrow");
+
+    element(
+        "h1",
+        metadata.title || (
+            projects.length > 1
+                ? "Destinationsvergleich"
+                : "Tourismusfolgenanalyse"
+        ),
+        cover
+    );
+
+    element(
+        "h2",
+        projects.map(name).join(" · "),
+        cover
+    );
+
+    element("p", modelName(projects[0]), cover, "subtitle");
+
+    const information = element("div", "", cover, "cover-info");
+
+    if (metadata.author?.trim()) {
+
+        addField(information, "Verfasser", metadata.author);
+    }
+
+    if (metadata.institution?.trim()) {
+
+        addField(
+            information,
+            "Schule / Institution",
+            metadata.institution
+        );
+    }
+
+    addField(
+        information,
+        "Erstellungsdatum",
+        new Date().toLocaleDateString("de-DE")
+    );
+
+    projects.forEach(project => {
+
+        addField(
+            information,
+            projects.length > 1
+                ? "Untersuchungszeitraum – " + name(project)
+                : "Untersuchungszeitraum",
+
+            [
+                year(project.baselineYear),
+                ...sortedPoints(project).map(p => year(p.year))
+            ].join(" → ")
+        );
+    });
+
+    element(
+        "p",
+        "HEFF-Modell · Projektformat Version 1",
+        cover,
+        "muted"
+    );
+
+    if (
+        location.protocol === "https:" &&
+        !["localhost", "127.0.0.1"].includes(location.hostname)
+    ) {
+
+        element(
+            "p",
+            new URL(".", location.href).href,
+            cover,
+            "muted"
+        );
+    }
+}
+
+function addMethodology(parent, project) {
+
+    const section = element(
+        "section", "", parent, "report-section"
+    );
+
+    element("h2", "Methodische Grundlagen", section);
+
+    element(
+        "p",
+        "Das HEFF-Modell strukturiert die Untersuchung von Tourismusfolgen anhand von 15 Kriterien in den drei Nachhaltigkeitsdimensionen Ökonomie, Ökologie und Soziales.",
+        section
+    );
+
+    if (isIndividual(project)) {
+
+        element(
+            "p",
+            "Im Individualmodell werden Ausgangssituation und Untersuchungssituation unabhängig auf einer Zustandsskala von −5 bis +5 bewertet. Die Entwicklung ergibt sich aus Untersuchungswert minus Ausgangswert und liegt zwischen −10 und +10.",
+            section
+        );
+
+        element(
+            "p",
+            "Das Nachhaltigkeitsdreieck zeigt die mittleren Zustandsbewertungen. Für die Berechnung der Entwicklung werden ausschließlich Kriterien mit vorhandener Ausgangs- und Untersuchungsbewertung berücksichtigt.",
+            section
+        );
+
+    } else {
+
+        element(
+            "p",
+            "Im Standardmodell bildet die Ausgangssituation den Referenzwert 0. Veränderungen gegenüber dieser Situation werden auf einer Skala von −5 bis +5 bewertet.",
+            section
+        );
+
+        element(
+            "p",
+            "Das Nachhaltigkeitsdreieck stellt die arithmetischen Mittelwerte der bewerteten Kriterien innerhalb der jeweiligen Dimension dar.",
+            section
+        );
+    }
+
+    element(
+        "p",
+        "Alle fünf Kriterien einer Dimension werden gleich gewichtet. Fehlende Bewertungen werden nicht als Nullwerte behandelt, sondern von der Mittelwertberechnung ausgeschlossen.",
+        section
+    );
+
+    element("h3", "Grenzen der Aussagekraft", section);
+
+    [
+        "Die Ergebnisse hängen von der Qualität der Daten, Quellen und vorgenommenen Bewertungen ab.",
+        "Unterschiedliche Datenabdeckungen können die Vergleichbarkeit von Mittelwerten einschränken.",
+        "Beobachtete Veränderungen sind nicht automatisch ausschließlich auf den Tourismus zurückzuführen.",
+        "Eine positive Entwicklung bedeutet nicht zwangsläufig einen insgesamt nachhaltigen Zustand.",
+        "Das Modell ist bislang nicht wissenschaftlich validiert."
+    ].forEach(text => element("p", "• " + text, section));
+}
+
+function addBaseline(parent, project, registry) {
+
+    const section = element(
+        "section", "", parent, "report-section"
+    );
+
+    element(
+        "h2",
+        "Ausgangssituation · " + year(project.baselineYear),
+        section
+    );
+
+    DIMENSIONS.forEach(dimension => {
+
+        const heading = element("h3", dimension.name, section);
+
+        heading.style.color =
+            COLORS[dimension.id] || dimension.color;
+
+        CRITERIA
+            .filter(c => c.dimension === dimension.id)
+            .forEach(criterion => {
+
+                const box = element(
+                    "div", "", section, "criterion"
+                );
+
+                element("h4", criterion.name, box);
+
+                if (isIndividual(project)) {
+
+                    const assessment =
+                        project.baselineAssessments[criterion.id];
+
+                    element(
+                        "p",
+                        "Zustandsbewertung: " + score(assessment.value),
+                        box,
+                        "score"
+                    );
+
+                    addField(box, "Situation", assessment.situation);
+
+                    addField(
+                        box,
+                        "Begründung",
+                        assessment.justification
+                    );
+
+                    addSources(box, assessment.sources, registry);
+
+                } else {
+
+                    addField(
+                        box,
+                        "Ausgangssituation",
+                        project.baselineNotes[criterion.id]
+                    );
+                }
+            });
+    });
+}
+
+function addYear(parent, project, point, registry) {
+
+    const section = element(
+        "section", "", parent, "report-section"
+    );
+
+    element(
+        "h2",
+        "Untersuchungsjahr · " + year(point.year),
+        section
+    );
+
+    if (point.title?.trim()) {
+
+        element("p", point.title, section);
+    }
+
+    const assessed = CRITERIA.filter(
+        c => Number.isFinite(
+            development(project, point, c)
+        )
+    ).length;
+
+    element(
+        "p",
+        `Auswertbare Entwicklungen: ${assessed}/15`,
+        section,
+        "muted"
+    );
+
+    addGraphic(section, project, point, "radar");
+
+    addGraphic(section, project, point, "triangle");
+
+    element("h3", "Ergebnisse der Nachhaltigkeitsdimensionen", section);
+
+    table(
+        section,
+        ["Dimension", "Mittlere Entwicklung", "Datenabdeckung"],
+
+        DIMENSIONS.map(dimension => {
+
+            const result =
+                dimensionResult(project, point, dimension);
+
+            return [
+                dimension.name,
+                score(result.average, 1),
+                `${result.count}/5`
+            ];
+        })
+    );
+
+    DIMENSIONS.forEach(dimension => {
+
+        const heading = element("h3", dimension.name, section);
+
+        heading.style.color =
+            COLORS[dimension.id] || dimension.color;
+
+        CRITERIA
+            .filter(c => c.dimension === dimension.id)
+            .forEach(criterion => {
+
+                const assessment =
+                    point.assessments[criterion.id];
+
+                const box = element(
+                    "div", "", section, "criterion"
+                );
+
+                box.style.borderLeftColor =
+                    COLORS[dimension.id] || dimension.color;
+
+                element("h4", criterion.name, box);
+
+                if (isIndividual(project)) {
+
+                    element(
+                        "p",
+                        "Ausgangswert: " + score(
+                            project.baselineAssessments[criterion.id].value
+                        ),
+                        box
+                    );
+
+                    element(
+                        "p",
+                        "Untersuchungswert: " + score(assessment.value),
+                        box
+                    );
+                }
+
+                element(
+                    "p",
+                    "Entwicklung: " +
+                    score(development(project, point, criterion)),
+                    box,
+                    "score"
+                );
+
+                addField(
+                    box,
+                    "Situation im Untersuchungsjahr",
+                    assessment.situation
+                );
+
+                addField(
+                    box,
+                    "Begründung der Bewertung",
+                    assessment.justification
+                );
+
+                addSources(box, assessment.sources, registry);
+            });
+    });
+}
+
+function addDevelopment(parent, project) {
+
+    const section = element(
+        "section", "", parent, "report-section"
+    );
+
+    element("h2", "Zeitliche Entwicklung", section);
+
+    const points = sortedPoints(project);
+
+    table(
+        section,
+        ["Untersuchungsjahr", ...DIMENSIONS.map(d => d.name)],
+
+        points.map(point => [
+
+            year(point.year),
+
+            ...DIMENSIONS.map(dimension => {
+
+                const result =
+                    dimensionResult(project, point, dimension);
+
+                return score(result.average, 1) +
+                    ` (${result.count}/5)`;
+            })
+        ])
+    );
+
+    const dated = points.filter(
+        point => Number.isInteger(point.year)
+    );
+
+    if (!dated.length) {
+
+        element(
+            "p",
+            "Für ein zeitliches Verlaufsdiagramm fehlen festgelegte Untersuchungsjahre.",
+            section,
+            "muted"
+        );
+
+        return;
+    }
+
+    const years = dated.map(p => p.year);
+
+    if (Number.isInteger(project.baselineYear)) {
+
+        years.push(project.baselineYear);
+    }
+
+    const minYear = Math.min(...years);
+    const maxYear = Math.max(...years);
+
+    const maxScore = isIndividual(project) ? 10 : 5;
+
+    const svg = svgNode("svg", {
+        viewBox: "0 0 900 450",
+        "font-family": "Arial, sans-serif"
+    });
+
+    function x(value) {
+
+        return 80 +
+            (value - minYear) /
+            Math.max(1, maxYear - minYear) * 760;
+    }
+
+    function y(value) {
+
+        return 40 + (maxScore - value) /
+            (maxScore * 2) * 300;
+    }
+
+    for (let value = -maxScore; value <= maxScore; value += maxScore / 5) {
+
+        svg.appendChild(svgNode("line", {
+            x1: 80,
+            y1: y(value),
+            x2: 840,
+            y2: y(value),
+            stroke: value === 0 ? "#999999" : "#dddddd",
+            "stroke-width": value === 0 ? 2 : 1
+        }));
+
+        svg.appendChild(svgNode("text", {
+            x: 65,
+            y: y(value) + 5,
+            "text-anchor": "end",
+            "font-size": 13,
+            fill: "#555555"
+        }, String(value)));
+    }
+
+    const uniqueYears = [...new Set(years)].sort((a, b) => a - b);
+
+    const labelStep = Math.max(
+        1,
+        Math.ceil(uniqueYears.length / 12)
+    );
+
+    uniqueYears.forEach((value, index) => {
+
+        if (
+            index % labelStep !== 0 &&
+            index !== uniqueYears.length - 1
+        ) return;
+
+        svg.appendChild(svgNode("text", {
+            x: x(value),
+            y: 365,
+            "text-anchor": "middle",
+            "font-size": 13,
+            fill: "#555555"
+        }, String(value)));
+    });
+
+    DIMENSIONS.forEach((dimension, index) => {
+
+        const color = COLORS[dimension.id] || dimension.color;
+
+        const values = dated.map(point => ({
+            year: point.year,
+            value: dimensionResult(
+                project, point, dimension
+            ).average
+        }));
+
+        if (Number.isInteger(project.baselineYear)) {
+
+            const hasBaseline = !isIndividual(project) ||
+                CRITERIA.some(c =>
+                    c.dimension === dimension.id &&
+                    Number.isFinite(
+                        project.baselineAssessments[c.id]?.value
+                    )
+                );
+
+            values.unshift({
+                year: project.baselineYear,
+                value: hasBaseline ? 0 : null
+            });
+        }
+
+        let previous = null;
+
+        values.forEach(item => {
+
+            if (!Number.isFinite(item.value)) {
+
+                previous = null;
+                return;
+            }
+
+            if (previous) {
+
+                svg.appendChild(svgNode("line", {
+                    x1: x(previous.year),
+                    y1: y(previous.value),
+                    x2: x(item.year),
+                    y2: y(item.value),
+                    stroke: color,
+                    "stroke-width": 3
+                }));
+            }
+
+            svg.appendChild(svgNode("circle", {
+                cx: x(item.year),
+                cy: y(item.value),
+                r: 5,
+                fill: color
+            }));
+
+            previous = item;
+        });
+
+        svg.appendChild(svgNode("text", {
+            x: 100 + index * 260,
+            y: 420,
+            fill: color,
+            "font-size": 17,
+            "font-weight": 600
+        }, dimension.name));
+    });
+
+    const figure = element("figure", "", section);
+
+    figure.appendChild(svg);
+
+    element(
+        "figcaption",
+        "Zeitlicher Verlauf der mittleren Entwicklungen",
+        figure
+    );
+
+    element(
+        "p",
+        "Die Linien verbinden festgelegte Untersuchungszeitpunkte. Zwischenwerte stellen keine zusätzlichen erhobenen Bewertungen dar.",
+        section,
+        "muted"
+    );
+}
+
+function addProject(parent, project, registry) {
+
+    const section = element(
+        "section", "", parent, "project-section"
+    );
+
+    element("h2", name(project), section);
+
+    element("p", modelName(project), section, "muted");
+
+    if (project.description?.trim()) {
+
+        addField(
+            section,
+            "Beschreibung der Destination",
+            project.description
+        );
+    }
+
+    addBaseline(section, project, registry);
+
+    addDevelopment(section, project);
+
+    sortedPoints(project).forEach(point => {
+
+        addYear(section, project, point, registry);
+    });
+}
+
+function addComparison(parent, entries) {
+
+    const section = element(
+        "section", "", parent, "report-section"
+    );
+
+    element("h2", "Vergleich der ausgewählten Untersuchungsjahre", section);
+
+    element(
+        "p",
+        "Die folgenden Ergebnisse beziehen sich auf die für den Vergleich ausgewählten Untersuchungszeitpunkte. Die vollständigen Einzelanalysen folgen anschließend.",
+        section
+    );
+
+    table(
+        section,
+        ["Destination", "Ausgangsjahr", "Untersuchungsjahr"],
+
+        entries.map(({ project, point }) => [
+
+            name(project),
+            year(project.baselineYear),
+            year(point.year)
+        ])
+    );
+
+    element("h3", "Vergleich der Nachhaltigkeitsdimensionen", section);
+
+    table(
+        section,
+
+        ["Dimension", ...entries.map(e => name(e.project))],
+
+        DIMENSIONS.map(dimension => [
+
+            dimension.name,
+
+            ...entries.map(({ project, point }) => {
+
+                const result =
+                    dimensionResult(project, point, dimension);
+
+                return score(result.average, 1) +
+                    ` (${result.count}/5)`;
+            })
+        ])
+    );
+
+    element("h3", "Vergleich aller 15 Kriterien", section);
+
+    table(
+        section,
+
+        ["Kriterium", ...entries.map(e => name(e.project))],
+
+        CRITERIA.map(criterion => [
+
+            criterion.name,
+
+            ...entries.map(({ project, point }) =>
+                score(development(project, point, criterion))
+            )
+        ])
+    );
+
+    entries.forEach(({ project, point }) => {
+
+        const group = element("section", "", section, "report-section");
+
+        element(
+            "h3",
+            name(project) + " · " + year(point.year),
+            group
+        );
+
+        addGraphic(group, project, point, "radar");
+
+        addGraphic(group, project, point, "triangle");
+    });
+
+    element(
+        "p",
+        "Unterschiedliche Ausgangsjahre, Untersuchungszeiträume, Datenabdeckungen und Bewertungsmaßstäbe können die Vergleichbarkeit einschränken.",
+        section,
+        "method-note"
+    );
+}
+
+function addBibliography(parent, registry) {
+
+    const section = element(
+        "section", "", parent, "report-section"
+    );
+
+    element("h2", "Quellenverzeichnis", section);
+
+    if (!registry.list.length) {
+
+        element(
+            "p",
+            "Für diese Untersuchung wurden keine Quellen angegeben.",
+            section
+        );
+
+        return;
+    }
+
+    registry.list.forEach((source, index) => {
+
+        element(
+            "p",
+            `[${index + 1}] ${source}`,
+            section,
+            "bibliography-entry"
+        );
+    });
+}
+
+export function createPDFReport(projects, metadata = {}, entries = []) {
+
+    if (!projects.length) {
+
+        throw new Error("Keine Projekte für den Export vorhanden.");
+    }
+
+    const report = element("article", "", null, "heff-report");
+
+    const registry = createSourceRegistry();
+
+    addCover(report, projects, metadata);
+
+    addMethodology(report, projects[0]);
+
+    if (entries.length > 1) {
+
+        addComparison(report, entries);
+    }
+
+    projects.forEach(project => {
+
+        addProject(report, project, registry);
+    });
+
+    if (metadata.summary?.trim()) {
+
+        const section = element(
+            "section", "", report, "report-section"
+        );
+
+        element("h2", "Abschließende Zusammenfassung", section);
+
+        element("p", metadata.summary, section, "note");
+    }
+
+    addBibliography(report, registry);
+
+    return report;
+}
+
+export async function printPDFReport(
+    projects,
+    metadata = {},
+    entries = []
+) {
+
+    const report = createPDFReport(
+        projects,
+        metadata,
+        entries
+    );
+
+    const stylesheet = await fetch(
+        new URL("../report.css", import.meta.url)
+    );
+
+    if (!stylesheet.ok) {
+
+        throw new Error("Das PDF-Drucklayout konnte nicht geladen werden.");
+    }
+
+    const css = await stylesheet.text();
+
+    const frame = document.createElement("iframe");
+
+    frame.style.cssText =
+        "position:fixed;width:0;height:0;border:0;";
+
+    document.body.appendChild(frame);
+
+    const doc = frame.contentDocument;
+
+    doc.open();
+
+    doc.write(`
+        <!DOCTYPE html>
+        <html lang="de">
+        <head>
+            <meta charset="UTF-8">
+        </head>
+        <body></body>
+        </html>
+    `);
+
+    doc.close();
+
+    doc.title = (
+        projects.length > 1
+            ? "HEFF-Destinationsvergleich"
+            : "HEFF-" + name(projects[0])
+    ).replace(/[^\p{L}\p{N}-]+/gu, "-");
+
+    const style = doc.createElement("style");
+
+    style.textContent = css;
+
+    doc.head.appendChild(style);
+
+    doc.body.appendChild(doc.importNode(report, true));
+
+    const printWindow = frame.contentWindow;
+
+    printWindow.addEventListener(
+        "afterprint",
+        () => setTimeout(() => frame.remove(), 1000),
+        { once: true }
+    );
+
+    await new Promise(resolve => setTimeout(resolve, 300));
+
+    printWindow.focus();
+
+    printWindow.print();
+}
