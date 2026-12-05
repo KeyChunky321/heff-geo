@@ -208,5 +208,72 @@ export const CRITERIA = [
     }
 ];
 
+// Eigene Kategorien (nur Standardmodell): ersetzt die Einträge der Arrays,
+// bevor andere Module sie verwenden. Gruppen: 3 bis 6, Kategorien: 3 bis 24.
 
- 
+export let CATEGORY_MODE = "tourism";
+
+try {
+
+    const saved = JSON.parse(localStorage.getItem("heff-categories-v1"));
+
+    if (
+        saved?.mode === "custom" &&
+        Array.isArray(saved.criteria)
+    ) {
+
+        const groups = Array.isArray(saved.dimensions)
+            ? saved.dimensions.filter(item =>
+                /^(economy|ecology|society|G[4-6])$/.test(item?.id) &&
+                typeof item.name === "string" &&
+                item.name.trim() &&
+                /^#[0-9a-f]{6}$/i.test(item.color)
+            ).slice(0, 6)
+            : [];
+
+        const customGroups = groups.length >= 3;
+
+        const ids = (customGroups ? groups : DIMENSIONS).map(item => item.id);
+        const used = new Set();
+
+        const list = saved.criteria
+            .filter(item =>
+                ids.includes(item.dimension) &&
+                typeof item.name === "string" &&
+                item.name.trim() &&
+                /^C\d{1,3}$/.test(item.id) &&
+                !used.has(item.id) &&
+                used.add(item.id)
+            )
+            .slice(0, 24)
+            .sort((a, b) =>
+                ids.indexOf(a.dimension) - ids.indexOf(b.dimension)
+            );
+
+        if (list.length >= 3) {
+
+            if (customGroups) {
+
+                DIMENSIONS.splice(0, DIMENSIONS.length, ...groups.map(item => ({
+                    id: item.id,
+                    name: item.name.trim().slice(0, 40),
+                    color: item.color
+                })));
+            }
+
+            CRITERIA.splice(0, CRITERIA.length, ...list.map(item => ({
+                id: item.id,
+                dimension: item.dimension,
+                name: item.name.trim().slice(0, 80),
+                short: String(item.short || "").trim().slice(0, 24),
+                description: "",
+                aspects: []
+            })));
+
+            CATEGORY_MODE = "custom";
+        }
+    }
+
+} catch {
+    // Ungültige Einstellungen: Standardkategorien verwenden.
+}

@@ -1,5 +1,7 @@
 
-import { CRITERIA, DIMENSIONS } from "./criteria.js";
+import { CRITERIA, DIMENSIONS, CATEGORY_MODE } from "./criteria.js";
+
+const custom = CATEGORY_MODE === "custom";
 import { renderRadar } from "./radar.js";
 import { renderTriangle } from "./triangle.js";
 
@@ -354,7 +356,7 @@ function addCover(report, projects, metadata) {
         metadata.title || (
             projects.length > 1
                 ? "Destinationsvergleich"
-                : "Tourismusfolgenanalyse"
+                : (custom ? "Analyse" : "Tourismusfolgenanalyse")
         ),
         cover
     );
@@ -435,7 +437,9 @@ function addMethodology(parent, project) {
 
     element(
         "p",
-        "Das HEFF-Modell strukturiert die Untersuchung von Tourismusfolgen anhand von 15 Kriterien in den drei Nachhaltigkeitsdimensionen Ökonomie, Ökologie und Soziales.",
+        (custom
+            ? `Die Untersuchung strukturiert sich anhand von ${CRITERIA.length} selbst gewählten Kategorien in ${DIMENSIONS.length} Gruppen (${DIMENSIONS.map(item => item.name).join(", ")}).`
+            : "Das HEFF-Modell strukturiert die Untersuchung von Tourismusfolgen anhand von 15 Kriterien in den drei Nachhaltigkeitsdimensionen Ökonomie, Ökologie und Soziales."),
         section
     );
 
@@ -479,7 +483,9 @@ function addMethodology(parent, project) {
     [
         "Die Ergebnisse hängen von der Qualität der Daten, Quellen und vorgenommenen Bewertungen ab.",
         "Unterschiedliche Datenabdeckungen können die Vergleichbarkeit von Mittelwerten einschränken.",
-        "Beobachtete Veränderungen sind nicht automatisch ausschließlich auf den Tourismus zurückzuführen.",
+        (custom
+            ? "Beobachtete Veränderungen sind nicht automatisch ausschließlich auf einen einzelnen Einflussfaktor zurückzuführen."
+            : "Beobachtete Veränderungen sind nicht automatisch ausschließlich auf den Tourismus zurückzuführen."),
         "Eine positive Entwicklung bedeutet nicht zwangsläufig einen insgesamt nachhaltigen Zustand.",
         "Das Modell ist bislang nicht wissenschaftlich validiert."
     ].forEach(text => element("p", "• " + text, section));

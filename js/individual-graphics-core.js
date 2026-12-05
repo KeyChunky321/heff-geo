@@ -1,5 +1,6 @@
 
-import { CRITERIA, DIMENSIONS } from "./criteria.js";
+import { CRITERIA, DIMENSIONS, CATEGORY_MODE } from "./criteria.js";
+import { getStyle } from "./diagram-settings.js";
 
 import {
     calculateDevelopment,
@@ -8,9 +9,6 @@ import {
 
 const NS = "http://www.w3.org/2000/svg";
 
-const GREEN = "#29864f";
-const RED = "#c74444";
-const GREY = "#999999";
 const BLUE = "#5383bb";
 
 const labels = [
@@ -30,6 +28,13 @@ const labels = [
     ["Soziale", "Gerechtigkeit"],
     ["Sozialer", "Zusammenhalt"]
 ];
+
+function labelLines(criterion, index) {
+
+    return CATEGORY_MODE === "custom"
+        ? [criterion.short || criterion.name]
+        : labels[index];
+}
 
 export function svgNode(tag, attributes = {}, text = "") {
 
@@ -54,14 +59,14 @@ export function scoreText(value, decimals = 0) {
 
 function color(value) {
 
-    if (!Number.isFinite(value)) return GREY;
+    if (!Number.isFinite(value)) return getStyle().neutral;
 
-    return value > 0 ? GREEN : value < 0 ? RED : GREY;
+    return value > 0 ? getStyle().positive : value < 0 ? getStyle().negative : getStyle().neutral;
 }
 
 function angle(index) {
 
-    return (-78 + index * 24) * Math.PI / 180;
+    return (-90 + (index + 0.5) * 360 / CRITERIA.length) * Math.PI / 180;
 }
 
 function point(index, value = 0) {
@@ -118,12 +123,24 @@ export function renderIndividualRadar(
     svg.setAttribute("viewBox", "-190 -110 1180 1020");
     svg.setAttribute("font-family", "Arial, sans-serif");
 
+    const s = getStyle();
+
     // Drei Nachhaltigkeitsdimensionen
 
     DIMENSIONS.forEach((dimension, index) => {
 
-        const start = (-90 + index * 120) * Math.PI / 180;
-        const end = start + 120 * Math.PI / 180;
+        const first = CRITERIA.findIndex(
+            item => item.dimension === dimension.id
+        );
+
+        if (first < 0) return;
+
+        const span = CRITERIA.filter(
+            item => item.dimension === dimension.id
+        ).length * 360 / CRITERIA.length;
+
+        const start = (-90 + first * 360 / CRITERIA.length) * Math.PI / 180;
+        const end = start + span * Math.PI / 180;
 
         const x1 = 400 + 370 * Math.cos(start);
         const y1 = 400 + 370 * Math.sin(start);
@@ -134,11 +151,11 @@ export function renderIndividualRadar(
         svg.appendChild(svgNode("path", {
 
             d: `M 400 400 L ${x1} ${y1}
-                A 370 370 0 0 1 ${x2} ${y2} Z`,
+                A 370 370 0 ${span > 180 ? 1 : 0} 1 ${x2} ${y2} Z`,
 
-            fill: dimension.color,
+            fill: (getStyle()["dim_" + dimension.id] ?? dimension.color),
             "fill-opacity": 0.06,
-            stroke: dimension.color,
+            stroke: (getStyle()["dim_" + dimension.id] ?? dimension.color),
             "stroke-opacity": 0.25
         }));
     });
@@ -154,15 +171,18 @@ export function renderIndividualRadar(
             r: 220 + value * 30,
 
             fill: "none",
-            stroke: "#dddddd",
-
-            "stroke-width": value === 0 ? 1.5 : 0.8
+            stroke: value === 0 ? s.zeroColor : s.gridColor,
+            "stroke-width": value === 0 ? s.zeroWidth : s.gridWidth
         }));
     }
 
     CRITERIA.forEach((criterion, index) => {
 
-        line(svg, point(index, -5), point(index, 5), "#bfc5cc");
+        line(
+            svg, point(index, -5), point(index, 5),
+            s.axisColor,
+            s.axisWidth
+        );
 
         const a = angle(index);
 
@@ -183,7 +203,7 @@ export function renderIndividualRadar(
 
         if (Math.sin(a) < -0.5) {
 
-            y -= 19 * (labels[index].length - 1) + 8;
+            y -= 19 * (labelLines(criterion, index).length - 1) + 8;
 
         } else if (Math.sin(a) > 0.5) {
 
@@ -197,13 +217,13 @@ export function renderIndividualRadar(
             "text-anchor": anchor,
             "font-size": 16,
             "font-weight": 600,
-            fill: dimension.color,
+            fill: (getStyle()["dim_" + dimension.id] ?? dimension.color),
             stroke: "#ffffff",
             "stroke-width": 7,
             "paint-order": "stroke fill"
         });
 
-        labels[index].forEach((label, j) => {
+        labelLines(criterion, index).forEach((label, j) => {
 
             text.appendChild(svgNode("tspan", {
 
@@ -229,7 +249,7 @@ export function renderIndividualRadar(
 
     CRITERIA.forEach((criterion, index) => {
 
-        const next = CRITERIA[(index + 1) % 15];
+        const next = CRITERIA[(index + 1) % CRITERIA.length];
 
         const a = project.baselineAssessments[criterion.id].value;
         const b = project.baselineAssessments[next.id].value;
@@ -245,7 +265,7 @@ export function renderIndividualRadar(
                 svg,
                 point(index + t, interpolate(a, b, t)),
                 point(index + u, interpolate(a, b, u)),
-                GREY,
+                getStyle().neutral,
                 3
             );
         }
@@ -256,7 +276,7 @@ export function renderIndividualRadar(
 
     CRITERIA.forEach((criterion, index) => {
 
-        const next = CRITERIA[(index + 1) % 15];
+        const next = CRITERIA[(index + 1) % CRITERIA.length];
 
         const a = timepoint.assessments[criterion.id].value;
         const b = timepoint.assessments[next.id].value;
@@ -306,7 +326,7 @@ export function renderIndividualRadar(
                 point(index + t, interpolate(a, b, t)),
                 point(index + u, interpolate(a, b, u)),
                 color(difference),
-                3
+                s.lineWidth
             );
         }
     });
@@ -331,23 +351,34 @@ export function renderIndividualRadar(
                 active && selected === criterion.id;
 
             const baseColor = currentLayer === "baseline"
-                ? GREY
-                : "#222222";
+                ? getStyle().neutral
+                
+                : s.pointColor;
+
+            if (isSelected) {
+
+                svg.appendChild(svgNode("circle", {
+                    cx: p.x,
+                    cy: p.y,
+                    r: s.pointSize + 10,
+                    fill: s.selectColor,
+                    "fill-opacity": 0.25,
+                    "pointer-events": "none"
+                }));
+            }
+
+            let hit = null;
 
             const circle = svgNode("circle", {
-
                 cx: p.x,
                 cy: p.y,
 
-                r: isSelected ? 10 : 7,
+                r: s.pointSize,
 
-                fill: value === null
-                    ? "#ffffff"
-                    : baseColor,
+                fill: value === null ? s.emptyPointFill : baseColor,
 
-                stroke: isSelected ? BLUE : baseColor,
-
-                "stroke-width": isSelected ? 4 : 2,
+                stroke: baseColor,
+                "stroke-width": 2,
 
                 opacity: editable && !active ? 0.65 : 1
             });
@@ -363,9 +394,17 @@ export function renderIndividualRadar(
 
             if (active) {
 
-                circle.style.cursor = "grab";
+                hit = svgNode("circle", {
+                    cx: p.x,
+                    cy: p.y,
+                    r: Math.max(s.pointSize + 16, 26),
+                    fill: "transparent"
+                });
 
-                circle.addEventListener("pointerdown", event => {
+                hit.style.cursor = "grab";
+                circle.style.pointerEvents = "none";
+
+                hit.addEventListener("pointerdown", event => {
 
                     if (!event.isPrimary || event.button !== 0) return;
 
@@ -436,6 +475,8 @@ export function renderIndividualRadar(
             }
 
             svg.appendChild(circle);
+
+            if (hit) svg.appendChild(hit);
         });
     }
 
@@ -542,7 +583,7 @@ export function renderIndividualTriangle(svg, project, timepoint) {
             "font-size": 11,
             fill: "#737b85"
 
-        }, `${dimension.assessed}/5 Kriterien`));
+        }, `${dimension.assessed}/${dimension.total} Kriterien`));
     });
 
     if (dimensions.every(d => Number.isFinite(d.average))) {
@@ -602,7 +643,7 @@ export function renderIndividualChart(
     svg,
     project,
     selection = "dimensions",
-    criterionId = "E1"
+    criterionId = CRITERIA[0].id
 ) {
 
     svg.replaceChildren();

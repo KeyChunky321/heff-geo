@@ -9,6 +9,7 @@ import {
 
 import { renderRadar } from "./js/radar.js";
 import { renderTriangle } from "./js/triangle.js";
+import { onStyleChange } from "./js/diagram-settings.js";
 
 import {
     saveProject,
@@ -782,6 +783,12 @@ animation = createAnimation(
         }
     }
 );
+
+// Darstellung (Farben, Linienstärken) live anwenden
+
+onStyleChange(() => {
+    if (!previewMode) updateRadar();
+});
 
 // Website initialisieren
 

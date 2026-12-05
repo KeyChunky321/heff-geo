@@ -35,7 +35,7 @@ export function createChart(container) {
         DIMENSIONS.map(item => item.id)
     );
 
-    const selectedCriteria = new Set(["E1"]);
+    const selectedCriteria = new Set([CRITERIA[0].id]);
 
     container.innerHTML = `
 

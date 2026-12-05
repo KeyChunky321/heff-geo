@@ -1056,7 +1056,7 @@ function renderPresentation() {
 
         const angle =
 
-            (-78 + index * 24) *
+            (-90 + (index + 0.5) * 360 / CRITERIA.length) *
 
             Math.PI / 180;
 

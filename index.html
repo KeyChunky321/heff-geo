@@ -194,9 +194,62 @@
 
     HEFF-Modell – Interaktive Tourismusfolgenanalyse
 
+
+    <nav class="footer-links" aria-label="Rechtliches">
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+    </nav>
 </footer>
 
-<script type="module">
+<div id="startup-error" role="alert" hidden></div>
+
+<script>
+    // Startdiagnose: zeigt am oberen Rand, welche Datei fehlt oder welcher Fehler auftrat.
+    const REQUIRED_FILES = ["js/animation.js", "js/assessment-cleanup.js", "js/chart.js", "js/criteria.js", "js/design.js", "js/destinations.js", "js/diagram-design.js", "js/diagram-settings.js", "js/diagram-tools.js", "js/export.js", "js/graphic-export.js", "js/help.js", "js/history.js", "js/icons.js", "js/individual-app.js", "js/individual-export.js", "js/individual-graphics-core.js", "js/individual-graphics.js", "js/individual-model.js", "js/individual-storage.js", "js/individual-style.js", "js/individual-triangle.js", "js/labels.js", "js/methodology.js", "js/model.js", "js/navigation.js", "js/pdf-dialog.js", "js/pdf-report.js", "js/presentation.js", "js/project-files.js", "js/radar.js", "js/shared.js", "js/storage.js", "js/terminology.js", "js/timeline.js", "js/triangle.js", "js/variants.js", "js/view.js", "script.js", "style.css"];
+
+    let diagnosing = false;
+
+    async function showStartupError(text) {
+
+        const box = document.getElementById("startup-error");
+
+        if (diagnosing) return;
+
+        diagnosing = true;
+
+        const missing = [];
+
+        await Promise.all(REQUIRED_FILES.map(async path => {
+
+            try {
+
+                const response = await fetch(path, { method: "HEAD", cache: "no-store" });
+
+                if (!response.ok) missing.push(path);
+
+            } catch {
+                missing.push(path);
+            }
+        }));
+
+        box.textContent = missing.length
+            ? "Es fehlen Dateien: " + missing.join(", ") +
+                ". Bitte den gesamten Projektordner ersetzen (js/ muss alle Dateien enthalten) und mit Strg+F5 neu laden."
+            : text + " Bitte mit Strg+F5 neu laden. Besteht der Fehler weiter, hilft die Browser-Konsole (F12).";
+
+        box.hidden = false;
+    }
+
+    window.addEventListener("error", event => {
+        showStartupError("Fehler beim Start: " + event.message + ".");
+    });
+
+    window.addEventListener("unhandledrejection", event => {
+        showStartupError("Fehler beim Start: " + event.reason + ".");
+    });
+</script>
+
+<script type="module" onerror="showStartupError('Ein Skript konnte nicht geladen werden.')">
 
     import "./js/view.js";
 
@@ -215,6 +268,11 @@
     import "./js/variants.js";
 
     import "./js/shared.js";
+
+
+    for (const name of ["diagram-tools", "help"]) {
+        import("./js/" + name + ".js").catch(error => console.error(name, error));
+    }
 
 </script>
 

@@ -1,7 +1,32 @@
 
-import { createProject } from "./model.js";
+import { createProject, createAssessment } from "./model.js";
+import { CRITERIA, CATEGORY_MODE } from "./criteria.js";
 
-const STORAGE_KEY = "heff-project-v1";
+const STORAGE_KEY = CATEGORY_MODE === "custom"
+    ? "heff-project-custom-v1"
+    : "heff-project-v1";
+
+// Fehlende Kriterien (z. B. nach Änderung der Kategorien) ergänzen.
+
+function complete(project) {
+
+    project.baselineNotes ??= {};
+
+    CRITERIA.forEach(criterion => {
+        project.baselineNotes[criterion.id] ??= "";
+    });
+
+    project.timepoints.forEach(timepoint => {
+
+        timepoint.assessments ??= {};
+
+        CRITERIA.forEach(criterion => {
+            timepoint.assessments[criterion.id] ??= createAssessment();
+        });
+    });
+
+    return project;
+}
 
 export function saveProject(project) {
 
@@ -43,11 +68,25 @@ export function loadProject() {
             throw new Error("Ungültige Projektdatei");
         }
 
-        return project;
+        return complete(project);
 
     } catch (error) {
 
         console.error("Laden fehlgeschlagen:", error);
+
+        // Defekte Daten sichern, bevor sie überschrieben werden.
+
+        try {
+
+            const raw = localStorage.getItem(STORAGE_KEY);
+
+            if (raw) {
+                localStorage.setItem(STORAGE_KEY + "-defekt", raw);
+            }
+
+        } catch {
+            // Sicherung nicht möglich.
+        }
 
         return createProject();
     }

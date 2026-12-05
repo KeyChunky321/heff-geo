@@ -50,6 +50,19 @@ if (menu) {
                     ? '<span class="variant-active">Aktiv</span>'
                     : ''}
             </button>
+
+            <button type="button"
+                    class="variant-option"
+                    data-variant="C">
+
+                <span class="variant-title">
+                    Eigene Netzdiagramme
+                </span>
+
+                <span class="variant-description">
+                    Frei gestaltbares Netzdiagramm mit eigenen Kategorien
+                </span>
+            </button>
         `;
 
         modelButton.replaceWith(variants);
@@ -57,7 +70,7 @@ if (menu) {
         const caption = menu.querySelector(".menu-caption");
 
         if (caption) {
-            caption.textContent = "MODELLVARIANTEN";
+            caption.textContent = "MODELLE UND WERKZEUGE";
         }
 
         variants.querySelectorAll("button")
@@ -94,10 +107,11 @@ if (menu) {
                         return;
                     }
 
-                    window.location.href =
-                        button.dataset.variant === "A"
-                            ? "./index.html"
-                            : "./individual.html";
+                    window.location.href = {
+                        A: "./index.html",
+                        B: "./individual.html",
+                        C: "./diagramm.html"
+                    }[button.dataset.variant];
                 });
             });
     }

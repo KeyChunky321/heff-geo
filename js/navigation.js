@@ -1,5 +1,7 @@
 
-import { CRITERIA, DIMENSIONS } from "./criteria.js";
+import { CRITERIA, DIMENSIONS,
+    CATEGORY_MODE
+} from "./criteria.js";
 
 import {
     SCORE_LABELS,
@@ -313,7 +315,7 @@ function showInstructions() {
 
         "Bestimme das Untersuchungsjahr.",
 
-        "Wähle eines der 15 Bewertungskriterien aus.",
+        `Wähle eines der ${CRITERIA.length} Bewertungskriterien aus.`,
 
         "Untersuche die Ausgangssituation und die Situation im Untersuchungsjahr.",
 
@@ -461,7 +463,9 @@ function showCriteria() {
     addHeading("Bewertungskriterien", 1);
 
     addParagraph(
-        "Die 15 Kriterien sind den drei Nachhaltigkeitsdimensionen zugeordnet. Öffne ein Kriterium, um seine Definition, mögliche Indikatoren und Bewertungsbeispiele einzusehen."
+        (CATEGORY_MODE === "custom"
+            ? `Die ${CRITERIA.length} Kategorien sind ${DIMENSIONS.length} Gruppen zugeordnet. Öffne eine Kategorie, um ihre Beschreibung einzusehen.`
+            : "Die 15 Kriterien sind den drei Nachhaltigkeitsdimensionen zugeordnet. Öffne ein Kriterium, um seine Definition, mögliche Indikatoren und Bewertungsbeispiele einzusehen.")
     );
 
     DIMENSIONS.forEach(dimension => {

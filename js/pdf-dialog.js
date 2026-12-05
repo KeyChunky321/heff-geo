@@ -1,6 +1,8 @@
 
 import { loadProject } from "./storage.js";
 
+import { CATEGORY_MODE } from "./criteria.js";
+
 import {
     loadIndividualProject
 } from "./individual-storage.js";
@@ -10,7 +12,12 @@ import { printPDFReport } from "./pdf-report.js";
 const individual =
     document.body.dataset.modelVariant === "B";
 
-const variant = individual ? "B" : "A";
+const variant = (individual ? "B" : "A") +
+    (CATEGORY_MODE === "custom" ? "-custom" : "");
+
+const ANALYSIS = CATEGORY_MODE === "custom"
+    ? "Analyse"
+    : "Tourismusfolgenanalyse";
 
 let comparisonProjects = [];
 
@@ -141,9 +148,9 @@ export function openPDFDialog(projects, entries = []) {
 
     title.value = projects.length > 1
 
-        ? "Tourismusfolgenanalyse – Destinationsvergleich"
+        ? ANALYSIS + " – Vergleich"
 
-        : "Tourismusfolgenanalyse – " +
+        : ANALYSIS + " – " +
             (projects[0].destination || "Destination");
 
     dialog.querySelector("[data-report-date]").textContent =

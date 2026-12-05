@@ -4,10 +4,6 @@ import { createIcon } from "./icons.js";
 const individual =
     document.body.dataset.modelVariant === "B";
 
-const stylesheet = document.createElement("link");
-stylesheet.rel = "stylesheet";
-stylesheet.href = new URL("../design.css", import.meta.url).href;
-document.head.appendChild(stylesheet);
 
 const colors = [
     "#FF5252", "#FF7777", "#FF9999",
@@ -18,6 +14,7 @@ const colors = [
 
 const iconRules = [
     [/zurücksetzen/i, "reset"],
+    [/bewertungshilfe/i, "info"],
     [/destinationen/i, "pin"],
     [/öffnen|importieren/i, "folder"],
     [/speichern/i, "save"],
@@ -27,7 +24,6 @@ const iconRules = [
     [/kopieren|übernehmen/i, "copy"],
     [/rückgängig/i, "undo"],
     [/wiederholen/i, "redo"],
-    [/bewertungshilfe/i, "info"],
     [/schließen/i, "close"],
     [/bearbeitung/i, "edit"],
     [/präsentation/i, "presentation"],
@@ -53,6 +49,23 @@ function decorateButtons() {
         const menu =
             button.id === "main-menu-button" ||
             button.id === "b-menu-button";
+
+        if (menu) {
+
+            if (!button.querySelector("svg")) {
+
+                button.textContent = "";
+                button.append(createIcon("menu"));
+            }
+
+            button.classList.add("heff-icon-button");
+            button.setAttribute(
+                "aria-label",
+                button.getAttribute("aria-label") || "Menü öffnen"
+            );
+
+            return;
+        }
 
         const iconName = menu
             ? "menu"
@@ -354,7 +367,19 @@ function scheduleRefresh() {
     });
 }
 
-const observer = new MutationObserver(scheduleRefresh);
+const observer = new MutationObserver(records => {
+
+    const onlySvg = records.every(record => {
+
+        const target = record.target.nodeType === 1
+            ? record.target
+            : record.target.parentElement;
+
+        return target?.closest("svg");
+    });
+
+    if (!onlySvg) scheduleRefresh();
+});
 
 observer.observe(document.body, {
     childList: true,

@@ -3,6 +3,7 @@ import {
     CRITERIA,
     DIMENSIONS
 } from "./criteria.js";
+import { getStyle } from "./diagram-settings.js";
 
 const CENTER = 400;
 const BASE_RADIUS = 220;
@@ -49,7 +50,7 @@ function element(tag, attributes = {}) {
 
 function getAngle(index) {
 
-    return (-78 + index * 24) *
+    return (-90 + (index + 0.5) * 360 / CRITERIA.length) *
         Math.PI / 180;
 }
 
@@ -82,6 +83,8 @@ export function renderRadar(
 
     svg.replaceChildren();
 
+    const s = getStyle();
+
     // Platz für die neuen Beschriftungen
 
     svg.setAttribute(
@@ -93,12 +96,23 @@ export function renderRadar(
 
     DIMENSIONS.forEach((dimension, index) => {
 
+        const first = CRITERIA.findIndex(
+            item => item.dimension === dimension.id
+        );
+
+        if (first < 0) return;
+
+        const count = CRITERIA.filter(
+            item => item.dimension === dimension.id
+        ).length;
+
+        const span = count * 360 / CRITERIA.length;
+
         const start =
-            (-90 + index * 120) *
+            (-90 + first * 360 / CRITERIA.length) *
             Math.PI / 180;
 
-        const end =
-            start + 120 * Math.PI / 180;
+        const end = start + span * Math.PI / 180;
 
         const x1 =
             CENTER + MAX_RADIUS * Math.cos(start);
@@ -117,13 +131,13 @@ export function renderRadar(
             d: `M ${CENTER} ${CENTER}
                 L ${x1} ${y1}
                 A ${MAX_RADIUS} ${MAX_RADIUS}
-                0 0 1 ${x2} ${y2} Z`,
+                0 ${span > 180 ? 1 : 0} 1 ${x2} ${y2} Z`,
 
-            fill: dimension.color,
+            fill: (s["dim_" + dimension.id] ?? dimension.color),
 
             "fill-opacity": 0.06,
 
-            stroke: dimension.color,
+            stroke: (s["dim_" + dimension.id] ?? dimension.color),
 
             "stroke-opacity": 0.25
         }));
@@ -143,13 +157,9 @@ export function renderRadar(
 
             fill: "none",
 
-            stroke: value === 0
-                ? "#888888"
-                : "#dddddd",
+            stroke: value === 0 ? s.zeroColor : s.gridColor,
 
-            "stroke-width": value === 0
-                ? 3
-                : 0.8
+            "stroke-width": value === 0 ? s.zeroWidth : s.gridWidth
         }));
     }
 
@@ -175,9 +185,9 @@ export function renderRadar(
             x2: outer.x,
             y2: outer.y,
 
-            stroke: "#bfc5cc",
+            stroke: s.axisColor,
 
-            "stroke-width": 1
+            "stroke-width": s.axisWidth
         }));
 
         const labelX =
@@ -210,7 +220,7 @@ export function renderRadar(
 
             "font-weight": 600,
 
-            fill: dimension.color,
+            fill: (s["dim_" + dimension.id] ?? dimension.color),
 
             cursor: "pointer"
         });
@@ -230,7 +240,7 @@ export function renderRadar(
 
         const lines =
             SHORT_LABELS[criterion.id] ||
-            [criterion.name];
+            (criterion.short ? [criterion.short] : [criterion.name]);
 
         lines.forEach(line => {
 
@@ -332,17 +342,9 @@ export function renderRadar(
                 x2: q.x,
                 y2: q.y,
 
-                stroke: middle > 0
+                stroke: middle > 0 ? s.positive : middle < 0 ? s.negative : s.neutral,
 
-                    ? "#29864f"
-
-                    : middle < 0
-
-                        ? "#c74444"
-
-                        : "#888888",
-
-                "stroke-width": 3,
+                "stroke-width": s.lineWidth,
 
                 "stroke-linecap": "round"
             }));
@@ -364,30 +366,50 @@ export function renderRadar(
         const selected =
             criterion.id === selectedId;
 
+        if (selected) {
+
+            svg.appendChild(element("circle", {
+
+                cx: point.x,
+                cy: point.y,
+                r: s.pointSize + 10,
+                fill: s.selectColor,
+                "fill-opacity": 0.25,
+                "pointer-events": "none"
+            }));
+        }
+
         const circle = element("circle", {
 
             cx: point.x,
 
             cy: point.y,
 
-            r: selected ? 10 : 8,
+            r: s.pointSize,
 
-            fill: value === null
+            fill: value === null ? s.emptyPointFill : s.pointColor,
 
-                ? "#ffffff"
+            stroke: s.pointColor,
 
-                : "#222222",
-
-            stroke: selected
-
-                ? "#5383bb"
-
-                : "#222222",
-
-            "stroke-width": selected ? 4 : 2,
+            "stroke-width": 2,
 
             cursor: "grab"
         });
+
+        const hit = element("circle", {
+
+            cx: point.x,
+
+            cy: point.y,
+
+            r: Math.max(s.pointSize + 16, 26),
+
+            fill: "transparent",
+
+            cursor: "grab"
+        });
+
+        circle.setAttribute("pointer-events", "none");
 
         const tooltip = element("title");
 
@@ -399,9 +421,9 @@ export function renderRadar(
                 ? "Nicht bewertet"
                 : value);
 
-        circle.appendChild(tooltip);
+        hit.appendChild(tooltip);
 
-        circle.addEventListener(
+        hit.addEventListener(
             "pointerdown",
             event => {
 
@@ -537,5 +559,7 @@ export function renderRadar(
         );
 
         svg.appendChild(circle);
+
+        svg.appendChild(hit);
     });
 }

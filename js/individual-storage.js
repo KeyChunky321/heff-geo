@@ -4,9 +4,38 @@ import {
     isValidScore
 } from "./individual-model.js";
 
-import { CRITERIA } from "./criteria.js";
+import { CRITERIA, CATEGORY_MODE } from "./criteria.js";
 
-const STORAGE_KEY = "heff-individual-project-v1";
+const STORAGE_KEY = CATEGORY_MODE === "custom"
+    ? "heff-individual-project-custom-v1"
+    : "heff-individual-project-v1";
+
+// Fehlende Kriterien (z. B. nach Änderung der Kategorien) ergänzen.
+
+function complete(project) {
+
+    const fill = assessments => {
+
+        CRITERIA.forEach(criterion => {
+
+            if (assessments && !assessments[criterion.id]) {
+
+                assessments[criterion.id] = {
+                    value: null,
+                    situation: "",
+                    justification: "",
+                    sources: []
+                };
+            }
+        });
+    };
+
+    fill(project?.baselineAssessments);
+
+    project?.timepoints?.forEach?.(point => fill(point.assessments));
+
+    return project;
+}
 
 function validAssessments(assessments) {
 
@@ -69,7 +98,7 @@ export function loadIndividualProject() {
         return createIndividualProject();
     }
 
-    const project = JSON.parse(saved);
+    const project = complete(JSON.parse(saved));
 
     if (!validProject(project)) {
 

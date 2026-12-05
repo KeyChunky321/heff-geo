@@ -1,6 +1,7 @@
 
 import { calculateAllDimensions } from "./model.js";
 import { DIMENSIONS } from "./criteria.js";
+import { getStyle } from "./diagram-settings.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -23,7 +24,7 @@ function element(tag, attributes = {}) {
 
 function getPoint(index, value) {
 
-    const angle = (-90 + index * 120) * Math.PI / 180;
+    const angle = (-90 + index * 360 / DIMENSIONS.length) * Math.PI / 180;
 
     const radius = BASE_RADIUS + value * STEP_SIZE;
 
@@ -54,13 +55,15 @@ export function renderTriangle(svg, timepoint) {
 
     svg.replaceChildren();
 
+    const s = getStyle();
+
     const results = calculateAllDimensions(timepoint);
 
     // Hintergrund und Bewertungsskala
 
     for (let value = -5; value <= 5; value++) {
 
-        const points = [0, 1, 2].map(index => {
+        const points = DIMENSIONS.map((_, index) => {
 
             const point = getPoint(index, value);
 
@@ -109,10 +112,10 @@ export function renderTriangle(svg, timepoint) {
 
         svg.appendChild(element("polygon", {
             points: points,
-            fill: "#5383bb",
+            fill: s.triangleColor,
             "fill-opacity": 0.15,
-            stroke: "#5383bb",
-            "stroke-width": 2.5
+            stroke: s.triangleColor,
+            "stroke-width": s.triangleWidth
         }));
     }
 
@@ -136,11 +139,28 @@ export function renderTriangle(svg, timepoint) {
 
     // Beschriftungen
 
-    const labels = [
-        { x: 200, y: 10 },
-        { x: 310, y: 315 },
-        { x: 90, y: 315 }
-    ];
+    const count = DIMENSIONS.length;
+
+    svg.setAttribute(
+        "viewBox",
+        count === 3 ? "0 0 400 400" : "-70 -40 540 470"
+    );
+
+    const labels = count === 3
+        ? [
+            { x: 200, y: 10 },
+            { x: 310, y: 315 },
+            { x: 90, y: 315 }
+        ]
+        : DIMENSIONS.map((_, index) => {
+
+            const angle = (-90 + index * 360 / count) * Math.PI / 180;
+
+            return {
+                x: 200 + 175 * Math.cos(angle),
+                y: 205 + 175 * Math.sin(angle)
+            };
+        });
 
     results.forEach((result, index) => {
 
@@ -152,7 +172,7 @@ export function renderTriangle(svg, timepoint) {
             "text-anchor": "middle",
             "font-size": 12,
             "font-weight": 600,
-            fill: DIMENSIONS[index].color
+            fill: (s["dim_" + DIMENSIONS[index].id] ?? DIMENSIONS[index].color)
         });
 
         name.textContent = result.name;

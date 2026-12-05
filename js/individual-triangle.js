@@ -1,5 +1,6 @@
 
 import { CRITERIA, DIMENSIONS } from "./criteria.js";
+import { getStyle } from "./diagram-settings.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -102,7 +103,7 @@ export function renderIndividualTriangle(
     function point(index, value) {
 
         const angle =
-            (-90 + index * 120) * Math.PI / 180;
+            (-90 + index * 360 / DIMENSIONS.length) * Math.PI / 180;
 
         const radius = 95 + value * 14;
 
@@ -136,7 +137,7 @@ export function renderIndividualTriangle(
 
         svg.appendChild(node("polygon", {
 
-            points: [0, 1, 2].map(index => {
+            points: DIMENSIONS.map((_, index) => {
 
                 const p = point(index, value);
 
@@ -221,18 +222,27 @@ export function renderIndividualTriangle(
 
     drawShape("baseline", "#999999", 0.14);
 
-    drawShape("comparison", "#5383bb", 0.13);
+    drawShape("comparison", getStyle().triangleColor, 0.13);
 
     // Beschriftungen
 
-    const positions = [
+    const count = DIMENSIONS.length;
 
-        { x: 230, y: 16 },
+    if (count !== 3) {
+        svg.setAttribute("viewBox", "-90 -40 640 540");
+    }
 
-        { x: 350, y: 330 },
+    const positions = count === 3
+        ? [{ x: 230, y: 16 }, { x: 350, y: 330 }, { x: 110, y: 330 }]
+        : DIMENSIONS.map((_, index) => {
 
-        { x: 110, y: 330 }
-    ];
+            const a = (-90 + index * 360 / count) * Math.PI / 180;
+
+            return {
+                x: 230 + 185 * Math.cos(a),
+                y: 215 + 185 * Math.sin(a)
+            };
+        });
 
     dimensions.forEach((dimension, index) => {
 
@@ -250,7 +260,7 @@ export function renderIndividualTriangle(
 
             "font-weight": 700,
 
-            fill: dimension.color
+            fill: getStyle()["dim_" + dimension.id] ?? dimension.color
 
         }, dimension.name));
 
@@ -308,7 +318,7 @@ export function renderIndividualTriangle(
 
             fill: "#777777"
 
-        }, `Vergleichbar: ${dimension.pairedCount}/5`));
+        }, `Vergleichbar: ${dimension.pairedCount}/${CRITERIA.filter(item => item.dimension === dimension.id).length}`));
     });
 
     // Legende
@@ -342,7 +352,7 @@ export function renderIndividualTriangle(
 
         { x: 270, y: 418 },
 
-        "#5383bb",
+        getStyle().triangleColor,
 
         3
     );

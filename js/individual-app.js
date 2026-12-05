@@ -1,3 +1,4 @@
+import { onStyleChange } from "./diagram-settings.js";
 
 import { CRITERIA, DIMENSIONS } from "./criteria.js";
 
@@ -52,7 +53,7 @@ try {
     throw error;
 }
 
-let selected = "E1";
+let selected = CRITERIA[0].id;
 let layer = "comparison";
 let mode = "edit";
 
@@ -808,7 +809,13 @@ function renderAssessment() {
 
     guide.replaceChildren();
 
-    const data = METHODOLOGY[selected];
+    const data = METHODOLOGY[selected] ?? {
+        definition: "",
+        indicators: [],
+        sources: [],
+        positive: [],
+        negative: []
+    };
 
     function add(tag, text) {
 
@@ -1014,11 +1021,11 @@ function renderEditGraphics() {
 
     $("b-progress").textContent =
 
-        `Ausgang: ${baseCount}/15 · ` +
+        `Ausgang: ${baseCount}/${CRITERIA.length} · ` +
 
-        `Untersuchung: ${currentCount}/15 · ` +
+        `Untersuchung: ${currentCount}/${CRITERIA.length} · ` +
 
-        `Vergleichbar: ${pairs}/15`;
+        `Vergleichbar: ${pairs}/${CRITERIA.length}`;
 }
 
 // ======================================
@@ -1589,7 +1596,7 @@ function renderPresentation() {
 
         notes.appendChild(card);
 
-        const a = (-78 + index * 24) * Math.PI / 180;
+        const a = (-90 + (index + 0.5) * 360 / CRITERIA.length) * Math.PI / 180;
 
         const value = current.value;
 
@@ -2086,3 +2093,9 @@ function renderAll() {
 persist();
 
 showMode("edit");
+
+// Darstellung (Farben, Linienstärken) live anwenden
+
+onStyleChange(() => {
+    if ($("b-radar")) renderEditGraphics();
+});

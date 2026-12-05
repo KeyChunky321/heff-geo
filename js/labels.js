@@ -84,7 +84,7 @@ function svgElement(
 
 function getAngle(index) {
 
-    return (-78 + index * 24) *
+    return (-90 + (index + 0.5) * 360 / CRITERIA.length) *
         Math.PI / 180;
 }
 
@@ -711,7 +711,7 @@ progress.innerHTML = `
         <span>Analysefortschritt</span>
 
         <strong id="progress-count">
-            0/15 bewertet
+            0/${CRITERIA.length} bewertet
         </strong>
 
     </div>
@@ -725,11 +725,11 @@ progress.innerHTML = `
     <div class="progress-details">
 
         <span id="progress-justified">
-            0/15 begründet
+            0/${CRITERIA.length} begründet
         </span>
 
         <span id="progress-sources">
-            0/15 mit Quellen
+            0/${CRITERIA.length} mit Quellen
         </span>
 
     </div>

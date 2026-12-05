@@ -19,7 +19,7 @@ import {
     saveIndividualProject
 } from "./individual-storage.js";
 
-import { CRITERIA, DIMENSIONS } from "./criteria.js";
+import { CRITERIA, DIMENSIONS, CATEGORY_MODE } from "./criteria.js";
 
 import { renderRadar } from "./radar.js";
 
@@ -38,7 +38,8 @@ import {
 const individual =
     document.body.dataset.modelVariant === "B";
 
-const variant = individual ? "B" : "A";
+const variant = (individual ? "B" : "A") +
+    (CATEGORY_MODE === "custom" ? "-custom" : "");
 
 const KEY = "heff-destination-library-" + variant + "-v1";
 
@@ -616,7 +617,7 @@ function renderOverlay(svg, entries) {
 
     function p(index, value) {
 
-        const a = (-78 + index * 24) * Math.PI / 180;
+        const a = (-90 + (index + 0.5) * 360 / CRITERIA.length) * Math.PI / 180;
 
         const r = 220 + value / max * 150;
 
@@ -665,7 +666,7 @@ function renderOverlay(svg, entries) {
             stroke: "#cccccc"
         }));
 
-        const a = (-78 + index * 24) * Math.PI / 180;
+        const a = (-90 + (index + 0.5) * 360 / CRITERIA.length) * Math.PI / 180;
 
         const x = 400 + 405 * Math.cos(a);
 
