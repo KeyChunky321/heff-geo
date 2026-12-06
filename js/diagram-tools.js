@@ -560,6 +560,8 @@ function attachTools() {
 
     document.querySelectorAll(".diagram-header").forEach(header => {
 
+        if (header.closest("dialog")) return;
+
         if (header.querySelector(".diagram-tools")) return;
 
         const make = (text, title, handler) => el("button", { type: "button", textContent: text, title, onclick: () => handler() });

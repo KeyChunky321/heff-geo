@@ -615,7 +615,7 @@ style.textContent = `
 
         border-radius: 999px;
 
-        background: ${individual ? "#287B80" : "#3869A5"} !important;
+        background: #3869A5 !important;
 
         color: #FFFFFF !important;
 

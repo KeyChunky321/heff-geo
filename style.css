@@ -1,5 +1,27 @@
-/* Schrift „Outfit“ lokal ausliefern: Datei fonts/Outfit-Variable.woff2 ablegen (SIL Open Font License) */
+/* ==========================================================================
+   HEFF-Modell – gemeinsames Stylesheet für alle Seiten
 
+   Aufbau:
+    1  Schrift und Gestaltungswerte (Farben, Abstände)
+    2  Grundlagen (Text, Links, Fokus)
+    3  Kopfzeile und Hauptnavigation (site-nav.js)
+    4  Seitenaufbau: Titelbereich, Werkzeugleiste, Reiter
+    5  Bausteine: Karten, Formulare, Schaltflächen
+    6  Diagramm- und Arbeitsbereiche
+    7  Dialoge, Zeitleiste, Bewertungsskala
+    8  Informationsseiten, Anleitung, Bewertungshilfe
+    9  Rechtstexte
+   10  Fußbereich
+   11  Kleine Bildschirme
+   12  Drucken
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1  Schrift und Gestaltungswerte
+   ========================================================================== */
+
+/* Schrift „Outfit“ lokal ausliefern: Datei fonts/Outfit-Variable.woff2 ablegen (SIL Open Font License) */
 @font-face {
     font-family: "Outfit";
     font-style: normal;
@@ -8,47 +30,304 @@
     src: local("Outfit"), url("fonts/Outfit-Variable.woff2") format("woff2");
 }
 
-
 :root {
-    --background: #f4f5f7;
-    --surface: #ffffff;
-    --text: #20252b;
-    --muted: #737b85;
-    --border: #dfe3e8;
-    --positive: #29864f;
-    --negative: #c74444;
+
+    /* Flächen und Text */
+    --background: #F1F3F6;
+    --surface: #FFFFFF;
+    --text: #243247;
+    --muted: #55657A;          /* Kontrast ≥ 5,3 : 1 auf Hintergrund und Karten */
+    --border: #DCE1E7;
+
+    /* Akzent (Schaltflächen, aktive Seite) – auf allen Seiten gleich */
+    --accent: #3869A5;
+    --accent-text: #2F5E99;    /* Akzent für Text auf hellem Grund, Kontrast ≥ 5,2 : 1 */
+    --accent-light: #DCE7F4;
+
+    /* Nachhaltigkeitsdimensionen (Diagramme) */
+    --economy: #2563A6;
+    --ecology: #25834E;
+    --society: #D58A26;
+
+    /* Bewertung */
+    --positive: #35D05B;
+    --negative: #FF5252;
+    --neutral: #999999;
+    --point: #111111;
+
+    /* Warnungen und Löschen */
+    --danger: #B42323;
+    --danger-light: #FBECEC;
+
+    --panel-radius: 16px;
+    --panel-shadow: 0 4px 18px rgba(36, 50, 71, 0.09);
+
+    /* Höhe der festen Kopfzeile (für Sprungziele) */
+    --site-header-height: 64px;
 }
+
+
+/* ==========================================================================
+   2  Grundlagen
+   ========================================================================== */
 
 * {
     box-sizing: border-box;
+}
+
+html {
+    scroll-padding-top: calc(var(--site-header-height) + 16px);
 }
 
 body {
     margin: 0;
     background: var(--background);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont,
-        "Segoe UI", Arial, sans-serif;
+    font-family: "Outfit", Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
 }
 
-.header {
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 10px;
+}
+
+h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-top: 0;
+}
+
+h3,
+h4 {
+    font-weight: 600;
+}
+
+a {
+    color: var(--accent-text);
+}
+
+a:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+svg text {
+    font-family: "Outfit", Arial, sans-serif;
+}
+
+/* Sprunglink für Tastatur- und Screenreader-Nutzung */
+.skip-link {
+    position: absolute;
+    left: 16px;
+    top: -60px;
+    z-index: 2000;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    top: 12px;
+}
+
+main:focus {
+    outline: none;
+}
+
+
+/* ==========================================================================
+   3  Kopfzeile und Hauptnavigation
+   ========================================================================== */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
     background: var(--surface);
-    padding: 20px 5%;
-    border-bottom: 1px solid var(--border);
+    box-shadow: var(--panel-shadow);
+}
+
+.site-header-inner {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 28px;
+    max-width: 1500px;
+    min-height: var(--site-header-height);
+    margin: 0 auto;
+    padding: 0 30px;
 }
 
-.brand {
-    font-size: 28px;
-    font-weight: 800;
-    letter-spacing: 3px;
+.site-brand {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
 }
 
-.header p {
+.site-brand:hover {
+    color: var(--accent-text);
+}
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 8px;
+}
+
+.site-nav-section {
+    display: flex;
+    align-items: center;
+}
+
+.site-nav-section ul {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Trennlinie zwischen Werkzeugen und Hilfe/Hintergrund */
+.site-nav-tools {
+    margin-right: 8px;
+    padding-right: 16px;
+    border-right: 1px solid var(--border);
+}
+
+.site-nav-heading,
+.site-nav-description {
+    display: none;
+}
+
+.site-nav a,
+.site-nav-dropdown-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.site-nav a:hover,
+.site-nav-dropdown-toggle:hover,
+.site-nav-dropdown.is-open .site-nav-dropdown-toggle {
+    background: var(--accent-light);
+    color: var(--accent-text);
+    filter: none;
+}
+
+/* Aktuelle Seite */
+.site-nav a[aria-current="page"] {
+    background: var(--accent);
+    color: #FFFFFF;
+}
+
+/* „Hintergrund“, wenn eine seiner Unterseiten geöffnet ist */
+.site-nav-dropdown-toggle[data-current="true"] {
+    background: var(--accent-light);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+.site-nav-chevron {
+    font-size: 12px;
+    transition: transform 0.15s;
+}
+
+.site-nav-dropdown.is-open .site-nav-chevron {
+    transform: rotate(180deg);
+}
+
+/* Aufklappmenü „Hintergrund“ (Desktop) */
+.site-nav-dropdown {
+    position: relative;
+}
+
+.site-nav-dropdown ul {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 110;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 310px;
+    padding: 8px;
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 12px 32px rgba(36, 50, 71, 0.18);
+}
+
+.site-nav-dropdown.is-open ul {
+    display: flex;
+}
+
+.site-nav-dropdown ul a {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    white-space: normal;
+}
+
+.site-nav-dropdown .site-nav-description {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
     color: var(--muted);
 }
+
+.site-nav a[aria-current="page"] .site-nav-description {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+/* Menü-Schaltfläche (nur kleine Bildschirme) */
+.site-nav-toggle {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.site-nav-toggle:hover {
+    background: var(--accent-light);
+    filter: none;
+}
+
+
+/* ==========================================================================
+   4  Seitenaufbau: Titelbereich, Werkzeugleiste, Reiter
+   ========================================================================== */
 
 main {
     max-width: 1500px;
@@ -56,18 +335,18 @@ main {
     padding: 30px;
 }
 
+/* Titelbereich jeder Arbeitsseite */
 .intro {
-    margin-bottom: 30px;
+    margin-bottom: 20px;
 }
 
-h1 {
-    font-size: 34px;
-    margin-bottom: 10px;
-}
-
-h2 {
-    font-size: 21px;
-    margin-top: 0;
+.intro .eyebrow {
+    margin: 0 0 6px;
+    color: var(--accent-text);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 }
 
 .intro p,
@@ -76,12 +355,132 @@ h2 {
     line-height: 1.6;
 }
 
-.panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 24px;
+.intro p {
+    margin: 0 0 6px;
+}
+
+.intro .page-help {
+    font-size: 14px;
+}
+
+/* Werkzeugleiste unter dem Seitentitel (Projekt öffnen, speichern, exportieren …).
+   Die Schaltflächen werden von mehreren Skripten eingefügt; „Projekt zurücksetzen“
+   steht (als Umriss-Schaltfläche, siehe button.heff-danger) immer als Letztes. */
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.header #save-status {
+    margin-right: auto;
+}
+
+.header button {
+    font-size: 14px;
+    padding: 9px 16px;
+}
+
+/* Automatische Speicherung */
+#save-status {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+#save-status::before {
+    content: "✓ ";
+}
+
+#save-status.save-error {
+    color: var(--danger);
+}
+
+#save-status.save-error::before {
+    content: "! ";
+}
+
+/* Öffnen und Speichern (von project-files.js eingefügt) */
+#project-file-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+#project-file-controls button {
+    white-space: nowrap;
+}
+
+#project-file-message {
+    margin: -8px 0 20px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #EAF3ED;
+    color: #21783B;
+    font-size: 14px;
+}
+
+#project-file-message.error {
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+/* Reiter: Bearbeitungsmodus, Animationsmodus, Verlaufsanalyse, Präsentation */
+.mode-navigation,
+.b-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
     margin-bottom: 24px;
+    padding: 6px;
+    border-radius: var(--panel-radius);
+    background: var(--surface);
+    box-shadow: var(--panel-shadow);
+}
+
+.mode-navigation button,
+.b-navigation button {
+    flex: 1;
+    padding: 12px 10px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 10px 10px 0 0;
+    background: transparent;
+    color: var(--muted);
+}
+
+.mode-navigation button:hover:not(:disabled),
+.b-navigation button:hover:not(:disabled) {
+    background: var(--background);
+    filter: none;
+}
+
+.mode-navigation button[aria-pressed="true"],
+.mode-navigation button.active,
+.mode-navigation button.is-active,
+.b-navigation button.b-active,
+.b-navigation button[aria-pressed="true"] {
+    border-bottom-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+
+/* ==========================================================================
+   5  Bausteine: Karten, Formulare, Schaltflächen
+   ========================================================================== */
+
+.panel {
+    margin-bottom: 24px;
+    padding: 24px;
+    border: none;
+    border-radius: var(--panel-radius);
+    background: var(--surface);
+    box-shadow: var(--panel-shadow);
 }
 
 .project-settings {
@@ -97,8 +496,8 @@ h2 {
 }
 
 label {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 500;
 }
 
 input,
@@ -108,9 +507,17 @@ select {
     padding: 12px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    font: inherit;
-    background: white;
+    background: #FFFFFF;
     color: var(--text);
+    font: inherit;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea,
+select {
+    border-radius: 10px;
+    background: var(--background);
+    font-size: 16px;
 }
 
 textarea {
@@ -118,17 +525,102 @@ textarea {
     min-height: 80px;
 }
 
+input[type="range"],
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--accent);
+}
+
+/* Schaltflächen */
+button,
+.button {
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--accent-light);
+    color: var(--accent-text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled),
+.button:hover {
+    filter: brightness(0.96);
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+.button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Verweis, der wie eine Schaltfläche aussieht (z. B. PDF-Download) */
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.button-primary {
+    background: var(--accent);
+    color: #FFFFFF;
+}
+
+.button-primary:hover {
+    filter: brightness(1.08);
+}
+
+/* Zurücksetzen und Löschen: Umriss statt Vollfläche */
+button.heff-danger {
+    border-color: var(--danger);
+    background: #FFFFFF;
+    color: var(--danger);
+}
+
+button.heff-danger:hover:not(:disabled) {
+    background: var(--danger-light);
+    filter: none;
+}
+
+button .heff-icon {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+button.heff-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+
+/* ==========================================================================
+   6  Diagramm- und Arbeitsbereiche
+   ========================================================================== */
+
 .workspace {
     display: grid;
-    grid-template-columns: minmax(0, 2fr)
-        minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: 24px;
     align-items: start;
 }
 
 #radar {
-    width: 100%;
     display: block;
+    width: 100%;
     touch-action: none;
     user-select: none;
 }
@@ -144,21 +636,32 @@ textarea {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 15px;
-    font-size: 12px;
+    gap: 16px;
+    font-size: 13px;
 }
 
-.positive {
-    color: var(--positive);
+.legend span {
+    color: var(--text);
 }
 
-.negative {
-    color: var(--negative);
+.legend .positive::before,
+.legend .negative::before,
+.legend .neutral::before {
+    content: "";
+    display: inline-block;
+    width: 23px;
+    height: 2px;
+    margin-right: 7px;
+    vertical-align: middle;
 }
 
-.neutral {
-    color: var(--muted);
-}
+.legend .positive::before { background: var(--positive); }
+.legend .negative::before { background: var(--negative); }
+.legend .neutral::before { background: var(--neutral); }
+
+.positive { color: #21783B; }
+.negative { color: #B82E2E; }
+.neutral { color: var(--muted); }
 
 .assessment-panel {
     line-height: 1.6;
@@ -169,50 +672,13 @@ textarea {
     margin-top: 15px;
 }
 
-button {
-    font: inherit;
-    cursor: pointer;
-    padding: 10px 14px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: white;
-}
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: var(--muted);
-    font-size: 13px;
-}
-
-/* Automatische Speicherung */
-
-#save-status {
-    margin-left: auto;
-    font-size: 12px;
-    font-weight: 500;
-    color: #29864f;
-}
-
-#save-status::before {
-    content: "✓ ";
-}
-
-#save-status.save-error {
-    color: #c74444;
-}
-
-#save-status.save-error::before {
-    content: "! ";
-}
-
 /* Rückgängig und Wiederholen */
-
 .diagram-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 15px;
+    gap: 12px 15px;
 }
 
 .diagram-header h2 {
@@ -228,96 +694,16 @@ footer {
     width: 40px;
     height: 40px;
     padding: 0;
+    border-radius: 50%;
     font-size: 24px;
     line-height: 1;
-    transition: background 0.15s;
-}
-
-.history-controls button:hover:not(:disabled) {
-    background: #eef1f5;
 }
 
 .history-controls button:disabled {
     opacity: 0.3;
-    cursor: not-allowed;
-}
-
-/* Anpassung an kleinere Bildschirme */
-
-@media (max-width: 900px) {
-
-    .workspace {
-        grid-template-columns: 1fr;
-    }
-
-    .project-settings {
-        grid-template-columns: 1fr;
-    }
-
-    main {
-        padding: 15px;
-    }
-
-    .panel {
-        padding: 16px;
-    }
-
-    .header {
-        flex-wrap: wrap;
-        gap: 5px;
-    }
-
-    #save-status {
-        margin-left: 0;
-        width: 100%;
-    }
-}
-
-
-/* Rechtliches: Footer-Links und Textseiten */
-
-.footer-links {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-    margin-top: 8px;
-}
-
-.footer-links a,
-.brand a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.footer-links a:hover,
-.footer-links a:focus-visible {
-    text-decoration: underline;
-}
-
-.legal {
-    max-width: 760px;
-    line-height: 1.65;
-}
-
-.legal h2 {
-    margin-top: 32px;
-}
-
-.legal mark {
-    background: #fff3c4;
-    padding: 0 3px;
-    border-radius: 3px;
-}
-
-.legal .todo {
-    border-left: 3px solid #d58a26;
-    padding: 8px 12px;
-    background: #fff8ea;
-    font-size: 14px;
 }
 
 /* Darstellung anpassen und Grafik exportieren */
-
 .diagram-tools {
     display: flex;
     flex-wrap: wrap;
@@ -327,6 +713,61 @@ footer {
 
 #animation-diagrams .diagram-tools {
     display: none;
+}
+
+#startup-error {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    padding: 14px 5%;
+    background: var(--danger-light);
+    color: var(--danger);
+    font-size: 14px;
+}
+
+
+/* ==========================================================================
+   7  Dialoge, Zeitleiste, Bewertungsskala
+   ========================================================================== */
+
+dialog {
+    border: none;
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--panel-shadow);
+    color: var(--text);
+    font-family: inherit;
+}
+
+dialog::backdrop {
+    background: rgba(36, 50, 71, 0.24);
+}
+
+dialog.heff-side-window {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(540px, 94vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 24px;
+    border-radius: 16px 0 0 16px;
+    overflow-y: auto;
+}
+
+.heff-guide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.heff-guide-header h2 {
+    margin: 0;
 }
 
 .heff-tool-dialog {
@@ -343,8 +784,8 @@ footer {
 }
 
 .heff-tool-dialog details {
-    border-top: 1px solid var(--border);
     padding: 10px 0;
+    border-top: 1px solid var(--border);
 }
 
 .heff-tool-dialog summary {
@@ -371,302 +812,16 @@ footer {
     margin-top: 12px;
 }
 
+.heff-tool-form input[type="color"] {
+    height: 40px;
+    padding: 2px;
+}
+
 .heff-tool-form [role="alert"] {
-    color: var(--negative);
+    color: var(--danger);
 }
 
-
-/* ===== Design (früher design.css) ===== */
-
-
-:root {
-    --background: #F1F3F6;
-    --surface: #FFFFFF;
-    --text: #243247;
-    --muted: #64748B;
-    --border: #DCE1E7;
-    --accent: #3869A5;
-    --accent-light: #DCE7F4;
-
-    --economy: #2563A6;
-    --ecology: #25834E;
-    --society: #D58A26;
-
-    --positive: #35D05B;
-    --negative: #FF5252;
-    --neutral: #999999;
-    --point: #111111;
-
-    --panel-radius: 16px;
-    --panel-shadow: 0 4px 18px rgba(36, 50, 71, 0.09);
-}
-
-body[data-model-variant="B"] {
-    --accent: #287B80;
-    --accent-light: #DCEDEE;
-}
-
-body {
-    font-family: "Outfit", Arial, sans-serif;
-    font-size: 16px;
-    font-weight: 400;
-    background: var(--background);
-    color: var(--text);
-}
-
-.header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    padding: 16px 4%;
-    background: var(--surface);
-    box-shadow: var(--panel-shadow);
-    border: none;
-    gap: 14px;
-    flex-wrap: wrap;
-}
-
-.brand {
-    font-family: inherit;
-    font-size: 28px;
-    font-weight: 700;
-    letter-spacing: 0;
-    white-space: nowrap;
-}
-
-h1 {
-    font-size: 28px;
-    font-weight: 700;
-}
-
-h2 {
-    font-size: 20px;
-    font-weight: 600;
-}
-
-h3, h4 {
-    font-weight: 600;
-}
-
-label {
-    font-size: 15px;
-    font-weight: 500;
-}
-
-.panel {
-    background: var(--surface);
-    border: none;
-    border-radius: var(--panel-radius);
-    box-shadow: var(--panel-shadow);
-}
-
-button {
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--accent);
-    background: var(--accent-light);
-    border: 1px solid transparent;
-    border-radius: 999px;
-    padding: 10px 16px;
-    transition: none;
-}
-
-button:hover:not(:disabled) {
-    filter: brightness(0.96);
-}
-
-button:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-}
-
-button.heff-danger {
-    background: #D93636;
-    color: #FFFFFF;
-}
-
-button .heff-icon {
-    width: 17px;
-    height: 17px;
-    flex-shrink: 0;
-}
-
-button.heff-icon-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-}
-
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-textarea,
-select {
-    font-family: inherit;
-    font-size: 16px;
-    background: #F1F3F6;
-    border: 1px solid #DCE1E7;
-    border-radius: 10px;
-    color: var(--text);
-}
-
-input[type="range"],
-input[type="checkbox"],
-input[type="radio"] {
-    accent-color: var(--accent);
-}
-
-.mode-navigation,
-.b-navigation {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    background: var(--surface);
-    border-radius: 16px;
-    padding: 8px 16px;
-    margin-bottom: 24px;
-    box-shadow: var(--panel-shadow);
-}
-
-.mode-navigation button,
-.b-navigation button {
-    flex: 1;
-    border: none;
-    border-bottom: 3px solid transparent;
-    border-radius: 0;
-    background: transparent;
-    color: var(--muted);
-    padding: 14px 10px;
-}
-
-.mode-navigation button[aria-pressed="true"],
-.mode-navigation button.active,
-.mode-navigation button.is-active,
-.b-navigation button.b-active,
-.b-navigation button[aria-pressed="true"] {
-    color: var(--accent);
-    background: transparent;
-    border-bottom-color: var(--accent);
-    font-weight: 600;
-}
-
-#save-status {
-    color: var(--muted);
-    font-size: 13px;
-    font-weight: 400;
-}
-
-#save-status.save-error {
-    color: #B42323;
-}
-
-#save-status::before {
-    content: "✓ ";
-}
-
-#save-status.save-error::before {
-    content: "! ";
-}
-
-.legend {
-    gap: 16px;
-    font-size: 13px;
-}
-
-.legend span {
-    color: var(--text);
-}
-
-.legend .positive::before,
-.legend .negative::before,
-.legend .neutral::before {
-    content: "";
-    display: inline-block;
-    width: 23px;
-    height: 2px;
-    margin-right: 7px;
-    vertical-align: middle;
-}
-
-.legend .positive::before {
-    background: var(--positive);
-}
-
-.legend .negative::before {
-    background: var(--negative);
-}
-
-.legend .neutral::before {
-    background: var(--neutral);
-}
-
-.positive {
-    color: #21783B;
-}
-
-.negative {
-    color: #B82E2E;
-}
-
-.neutral {
-    color: var(--muted);
-}
-
-.history-controls button {
-    border-radius: 50%;
-    transition: none;
-}
-
-svg text {
-    font-family: "Outfit", Arial, sans-serif;
-}
-
-dialog {
-    color: var(--text);
-    background: var(--surface);
-    border: none;
-    border-radius: 16px;
-    box-shadow: var(--panel-shadow);
-    font-family: inherit;
-}
-
-dialog::backdrop {
-    background: rgba(36, 50, 71, 0.24);
-}
-
-dialog.heff-side-window {
-    position: fixed;
-    inset: 0 0 0 auto;
-    margin: 0;
-    width: min(540px, 94vw);
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    border-radius: 16px 0 0 16px;
-    padding: 24px;
-    overflow-y: auto;
-}
-
-.heff-guide-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 20px;
-}
-
-.heff-guide-header h2 {
-    margin: 0;
-}
-
+/* Bewertungsskala */
 .heff-score-scale {
     margin: 14px 0 18px;
 }
@@ -692,8 +847,8 @@ dialog.heff-side-window {
 .heff-score-grid button {
     min-width: 0;
     padding: 9px 0;
-    border-radius: 0;
     border: 2px solid transparent;
+    border-radius: 0;
     color: #243247;
     font-size: 12px;
     font-weight: 500;
@@ -704,21 +859,16 @@ dialog.heff-side-window {
     font-weight: 700;
 }
 
-.heff-score-grid button:first-child {
-    border-radius: 6px 0 0 6px;
-}
-
-.heff-score-grid button:last-child {
-    border-radius: 0 6px 6px 0;
-}
+.heff-score-grid button:first-child { border-radius: 6px 0 0 6px; }
+.heff-score-grid button:last-child { border-radius: 0 6px 6px 0; }
 
 .heff-score-labels {
     display: flex;
     justify-content: space-between;
     gap: 8px;
-    font-size: 12px;
-    color: var(--muted);
     margin-top: 7px;
+    color: var(--muted);
+    font-size: 12px;
 }
 
 .heff-score-clear {
@@ -726,6 +876,7 @@ dialog.heff-side-window {
     font-size: 13px;
 }
 
+/* Zeitleiste */
 .heff-timeline-scroll {
     overflow-x: auto;
     padding: 12px 4px;
@@ -773,64 +924,497 @@ dialog.heff-side-window {
     font-size: 13px;
 }
 
-@media (max-width: 900px) {
-    .header {
-        padding: 12px 16px;
-        gap: 8px;
+
+/* ==========================================================================
+   8  Informationsseiten, Anleitung, Bewertungshilfe
+   ========================================================================== */
+
+.info-page {
+    max-width: 880px;
+}
+
+.info-page article {
+    padding: 40px 44px 44px;
+    border-radius: var(--panel-radius);
+    background: var(--surface);
+    box-shadow: var(--panel-shadow);
+    line-height: 1.7;
+}
+
+.info-page h1 {
+    margin-bottom: 8px;
+}
+
+.info-page h2 {
+    margin: 36px 0 10px;
+}
+
+.info-page h3 {
+    margin: 24px 0 6px;
+    font-size: 17px;
+}
+
+.info-page .page-lead {
+    margin: 0 0 20px;
+    color: var(--muted);
+}
+
+.info-page ul,
+.info-page ol {
+    padding-left: 24px;
+}
+
+.info-page li {
+    margin-bottom: 6px;
+}
+
+/* Anleitung: PDF-Download */
+.guide-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 24px;
+}
+
+.guide-download {
+    padding: 12px 22px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.guide-actions-note {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Anleitung: Inhaltsverzeichnis */
+.guide-toc {
+    margin-bottom: 8px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: var(--background);
+}
+
+.guide-toc-title {
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.guide-toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.guide-toc li {
+    margin: 0;
+}
+
+/* Weiterlesen */
+.related-pages {
+    margin-top: 48px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+}
+
+.related-pages ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.related-pages a {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--accent-light);
+    color: var(--accent-text);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.related-pages a:hover {
+    filter: brightness(0.96);
+}
+
+/* Methodik und Kriterien */
+.method-formula {
+    padding: 18px;
+    border-radius: 8px;
+    background: var(--background);
+    font-weight: 600;
+    text-align: center;
+}
+
+.method-criterion-details {
+    margin: 10px 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.method-criterion-details summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.method-guide-content {
+    padding: 12px;
+    color: #3A4658;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.method-guide-content h4 {
+    margin: 18px 0 7px;
+    font-size: 14px;
+}
+
+.method-guide-content ul {
+    padding-left: 19px;
+}
+
+.method-guide-content li {
+    margin-bottom: 5px;
+}
+
+.method-anchor-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.method-anchor-table td {
+    padding: 10px 7px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+
+.method-anchor-table td:first-child {
+    width: 35px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.method-small {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Bewertungshilfe im Bewertungsbereich */
+#assessment-method-guide {
+    margin: 16px 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #F7F8FA;
+    overflow: hidden;
+}
+
+#assessment-method-guide > summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px;
+    color: var(--accent-text);
+    font-size: 14px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+
+#assessment-method-guide > summary::-webkit-details-marker {
+    display: none;
+}
+
+.guide-chevron {
+    margin-left: auto;
+    font-size: 18px;
+}
+
+#assessment-method-guide[open] .guide-chevron {
+    transform: rotate(180deg);
+}
+
+
+/* ==========================================================================
+   9  Rechtstexte
+   ========================================================================== */
+
+.legal {
+    max-width: 760px;
+    line-height: 1.65;
+}
+
+.legal h2 {
+    margin-top: 32px;
+}
+
+.legal mark {
+    padding: 0 3px;
+    border-radius: 3px;
+    background: #FFF3C4;
+}
+
+.legal .todo {
+    padding: 8px 12px;
+    border-left: 3px solid #D58A26;
+    background: #FFF8EA;
+    font-size: 14px;
+}
+
+
+/* ==========================================================================
+   10  Fußbereich
+   ========================================================================== */
+
+.site-footer {
+    padding: 28px 30px 36px;
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+.site-footer-title {
+    margin: 0 0 8px;
+}
+
+.site-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-footer a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.site-footer a:hover,
+.site-footer a:focus-visible {
+    color: var(--accent-text);
+    text-decoration: underline;
+}
+
+.site-footer a[aria-current="page"] {
+    color: var(--text);
+    font-weight: 600;
+}
+
+
+/* ==========================================================================
+   11  Kleine Bildschirme
+   ========================================================================== */
+
+/* Navigation: ab hier öffnet die Schaltfläche „Menü“ die Liste */
+@media (max-width: 1000px) {
+
+    :root {
+        --site-header-height: 56px;
     }
 
-    .brand {
-        font-size: 24px;
+    .site-header-inner {
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 16px;
     }
 
-    .header button {
+    .site-brand {
+        font-size: 22px;
+    }
+
+    .site-nav-toggle {
+        display: inline-flex;
+    }
+
+    .site-nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        max-height: calc(100dvh - var(--site-header-height));
+        padding: 4px 16px 20px;
+        overflow-y: auto;
+        background: var(--surface);
+        box-shadow: 0 14px 24px rgba(36, 50, 71, 0.18);
+    }
+
+    .site-header.is-open .site-nav {
+        display: flex;
+    }
+
+    .site-nav-section {
+        display: block;
+        margin: 0;
+        padding: 0;
+        border: none;
+    }
+
+    .site-nav-heading {
+        display: block;
+        margin: 18px 8px 6px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .site-nav-section ul {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .site-nav a {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        min-height: 44px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        white-space: normal;
+    }
+
+    .site-nav-description {
+        display: block;
+        color: var(--muted);
         font-size: 13px;
-        padding: 8px 12px;
+        font-weight: 400;
+    }
+
+    .site-nav-dropdown-toggle {
+        display: none;
+    }
+
+    .site-nav-dropdown ul {
+        display: flex;
+        position: static;
+        min-width: 0;
+        padding: 0;
+        box-shadow: none;
     }
 }
 
-@media print {
-    .panel {
-        box-shadow: none;
-        border: none;
+@media (max-width: 900px) {
+
+    main {
+        padding: 16px;
     }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .workspace,
+    .project-settings {
+        grid-template-columns: 1fr;
+    }
+
+    .header #save-status {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    /* Diagrammwerkzeuge in eine eigene Zeile, damit nichts über den Rand läuft */
+    .diagram-tools {
+        order: 3;
+        flex: 1 1 100%;
+        margin-left: 0;
+    }
+
+    .workspace > *,
+    .panel {
+        min-width: 0;
+    }
+
+    .header button {
+        padding: 9px 14px;
+    }
+
+    .info-page article {
+        padding: 24px 20px 28px;
+    }
+
+    .guide-toc ul {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 520px) {
+
+    .header {
+        gap: 8px;
+    }
+
+    .header button {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .mode-navigation button,
+    .b-navigation button {
+        flex: 1 1 45%;
+        font-size: 14px;
+    }
+
+    .guide-download {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+
+/* ==========================================================================
+   12  Drucken
+   ========================================================================== */
+
+@media print {
 
     body {
         background: white;
     }
 
-    .header {
-        position: static;
+    .panel,
+    .info-page article {
+        border: none;
         box-shadow: none;
     }
-}
 
+    .info-page article {
+        padding: 0;
+    }
 
-
-button.heff-danger,
-button.heff-danger:hover,
-button.heff-danger:focus,
-button.heff-danger * {
-    color: #FFFFFF !important;
-}
-
-button.heff-danger {
-    background: #D93636 !important;
-}
-
-#startup-error {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 1000;
-    padding: 14px 5%;
-    background: #fbecec;
-    color: #b82e2e;
-    font-size: 14px;
-}
-
-.heff-tool-form input[type="color"] {
-    height: 40px;
-    padding: 2px;
+    .site-header,
+    .site-footer,
+    .skip-link,
+    .header,
+    .guide-actions,
+    .guide-toc,
+    .related-pages {
+        display: none;
+    }
 }

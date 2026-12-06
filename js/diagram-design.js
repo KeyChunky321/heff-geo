@@ -16,9 +16,8 @@ const palette = {
     "#222222": "#111111"
 };
 
-const accent = individual
-    ? "#287B80"
-    : "#3869A5";
+// Gleiche Akzentfarbe auf allen Seiten (siehe --accent in style.css)
+const accent = "#3869A5";
 
 const style = document.createElement("style");
 

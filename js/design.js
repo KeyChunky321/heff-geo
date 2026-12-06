@@ -46,30 +46,7 @@ function decorateButtons() {
             ([pattern]) => pattern.test(label)
         );
 
-        const menu =
-            button.id === "main-menu-button" ||
-            button.id === "b-menu-button";
-
-        if (menu) {
-
-            if (!button.querySelector("svg")) {
-
-                button.textContent = "";
-                button.append(createIcon("menu"));
-            }
-
-            button.classList.add("heff-icon-button");
-            button.setAttribute(
-                "aria-label",
-                button.getAttribute("aria-label") || "Menü öffnen"
-            );
-
-            return;
-        }
-
-        const iconName = menu
-            ? "menu"
-            : match?.[1];
+        const iconName = match?.[1];
 
         button.classList.toggle(
             "heff-danger",

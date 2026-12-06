@@ -2,12 +2,13 @@
 
 const $ = selector => document.querySelector(selector);
 const N = 24;
-const KEY = "heff-netzdiagramm-v1";
+const KEY = "heff-netzdiagramm-v2";
 const E = text => String(text).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 
 const DEFAULTS = {
     title: "Mein Netzdiagramm", n: 6, max: 10, snap: true, vals: false,
-    lw: 3, lc: "#3869A5", fill: "#3869A5", fop: .15, smooth: false,
+    lw: 3, lc: "#3869A5", fill: "#3869A5", fop: .15, smooth: true,
+    two: false, bv: 50, co: "#35D05B", ci: "#FF5252", cn: "#999999", bl: true,
     ps: 9, pc: "#111111", R: 230, ring: 5, round: true, gw: 1.2, aw: 1,
     over: false, ext: 1.3, axes: true, gc: "#DDDDDD",
     fs: 17, ld: 32, tc: "#243247", bg: "#FFFFFF",
@@ -25,7 +26,7 @@ D.v = D.v.map(x => Math.min(x, mx()));
 
 const GROUPS = [
     ["Allgemein", [["title", "Titel", "text"], ["n", "Anzahl der Kategorien", "range", 3, 24, 1], ["max", "Skala bis", "range", 2, 20, 1], ["snap", "Auf ganze Werte einrasten", "check"], ["vals", "Werte am Punkt anzeigen", "check"]]],
-    ["Linie und Fläche", [["lw", "Liniendicke", "range", 0, 14, .5], ["lc", "Linienfarbe", "color"], ["fill", "Füllfarbe", "color"], ["fop", "Deckkraft der Füllung", "range", 0, 1, .05], ["smooth", "Linien abrunden", "check"]]],
+    ["Linie und Fläche", [["lw", "Liniendicke", "range", 0, 14, .5], ["lc", "Linienfarbe", "color"], ["fill", "Füllfarbe", "color"], ["fop", "Deckkraft der Füllung", "range", 0, 1, .05], ["smooth", "Linien abrunden", "check"], ["two", "Farbe je nach Lage zur Ausgangslage ändern", "check"], ["bv", "Ausgangslage (% des Kreisradius)", "range", 0, 100, 1], ["co", "Farbe außerhalb der Ausgangslage", "color"], ["ci", "Farbe innerhalb der Ausgangslage", "color"], ["cn", "Farbe auf der Ausgangslage", "color"], ["bl", "Ausgangslage gestrichelt anzeigen", "check"]]],
     ["Punkte", [["ps", "Punktgröße", "range", 3, 26, 1], ["pc", "Punktfarbe", "color"]]],
     ["Kreis und Raster", [["R", "Größe des Kreises", "range", 80, 270, 1], ["ring", "Anzahl der Ringe", "range", 1, 10, 1], ["gw", "Dicke des Kreises / der Ringe", "range", 0, 12, .5], ["aw", "Dicke der Achsenlinien", "range", 0, 12, .5], ["round", "Runde Ringe statt Vieleck", "check"], ["over", "Punkte dürfen über den Kreis hinaus", "check"], ["ext", "Maximaler Überstand (Faktor)", "range", 1.1, 2, .05], ["axes", "Achsenlinien", "check"], ["gc", "Rasterfarbe", "color"]]],
     ["Text und Hintergrund", [["fs", "Schriftgröße", "range", 10, 32, 1], ["sfs", "Schriftgröße der Unterüberschrift", "range", 8, 28, 1], ["sc", "Farbe der Unterüberschrift", "color"], ["ld", "Abstand der Beschriftung", "range", 10, 80, 1], ["tc", "Textfarbe", "color"], ["bg", "Hintergrundfarbe", "color"]]]
@@ -51,8 +52,12 @@ GROUPS.forEach(([title, rows], index) => {
 $("#side").innerHTML = html;
 
 const visibility = () => {
-    const field = document.querySelector('[data-k="ext"]');
-    if (field) field.closest("label").hidden = !D.over;
+    const show = (key, visible) => {
+        const field = document.querySelector(`[data-k="${key}"]`);
+        if (field) field.closest("label").hidden = !visible;
+    };
+    show("ext", D.over);
+    ["bv", "co", "ci", "cn", "bl"].forEach(key => show(key, D.two));
 };
 
 const output = element => {
@@ -85,7 +90,8 @@ $("#side").oninput = event => {
     if (key) {
         D[key] = element.type === "checkbox" ? element.checked : element.type === "range" ? +element.value : element.value;
         output(element);
-        if (key === "over" || key === "ext") { D.v = D.v.map(x => Math.min(x, mx())); visibility(); }
+        if (key === "over" || key === "ext") D.v = D.v.map(x => Math.min(x, mx()));
+        if (["over", "ext", "two"].includes(key)) visibility();
         if (["n", "max", "over", "ext"].includes(key)) categories();
     } else if (element.dataset.nm != null) {
         D.names[+element.dataset.nm] = element.value;
@@ -129,16 +135,71 @@ function render() {
 
     if (D.axes) for (let i = 0; i < n; i++) { const q = position(i, R); s += `<line x1="400" y1="420" x2="${q[0]}" y2="${q[1]}" stroke="${D.gc}" stroke-width="${D.aw}"/>`; }
 
-    let d = "M" + J(P[0]);
+    // Jedes Segment zwischen zwei Punkten ist ein Bézier-Stück (bei geraden Linien mit Kontrollpunkten auf der Geraden).
 
-    for (let i = 0; i < n; i++) {
+    const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+
+    const segments = Array.from({ length: n }, (_, i) => {
+
         const a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n], e = P[(i + 2) % n];
-        d += D.smooth
-            ? `C${b[0] + (c[0] - a[0]) / 6},${b[1] + (c[1] - a[1]) / 6} ${c[0] - (e[0] - b[0]) / 6},${c[1] - (e[1] - b[1]) / 6} ${J(c)}`
-            : "L" + J(c);
+
+        return D.smooth
+            ? [b, [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6], c]
+            : [b, mix(b, c, 1 / 3), mix(b, c, 2 / 3), c];
+    });
+
+    const split = ([p0, p1, p2, p3], t) => {
+        const a = mix(p0, p1, t), b = mix(p1, p2, t), c = mix(p2, p3, t), d = mix(a, b, t), f = mix(b, c, t), g = mix(d, f, t);
+        return [[p0, a, d, g], [g, f, c, p3]];
+    };
+
+    const part = (segment, t0, t1) => {
+        let result = segment;
+        if (t1 < 1) result = split(result, t1)[0];
+        if (t0 > 0) result = split(result, t0 / t1)[1];
+        return result;
+    };
+
+    const curve = ([p0, p1, p2, p3]) => `M${J(p0)}C${J(p1)} ${J(p2)} ${J(p3)}`;
+
+    const outline = segments.map((segment, i) => (i ? "" : "M" + J(segment[0])) + `C${J(segment[1])} ${J(segment[2])} ${J(segment[3])}`).join("") + "Z";
+
+    if (D.two && D.bl) {
+        s += `<circle cx="400" cy="420" r="${R * D.bv / 100}" fill="none" stroke="${D.cn}" stroke-width="1.5" stroke-dasharray="6 6"/>`;
     }
 
-    s += `<path d="${d}Z" fill="${D.fill}" fill-opacity="${D.fop}" stroke="${D.lc}" stroke-width="${D.lw}" stroke-linejoin="round"/>`;
+    if (!D.two) {
+
+        s += `<path d="${outline}" fill="${D.fill}" fill-opacity="${D.fop}" stroke="${D.lc}" stroke-width="${D.lw}" stroke-linejoin="round"/>`;
+
+    } else {
+
+        // Farbwechsel genau dort, wo der Wert zwischen zwei Punkten die Ausgangslage überschreitet.
+
+        const base = D.bv / 100;
+        const colour = value => Math.abs(value - base) < 1e-9 ? D.cn : value > base ? D.co : D.ci;
+
+        s += `<path d="${outline}" fill="${D.fill}" fill-opacity="${D.fop}" stroke="none"/>`;
+
+        segments.forEach((segment, i) => {
+
+            const v0 = D.v[i], v1 = D.v[(i + 1) % n];
+            const cuts = [0];
+
+            if ((v0 - base) * (v1 - base) < 0) cuts.push((base - v0) / (v1 - v0));
+
+            cuts.push(1);
+
+            for (let k = 0; k < cuts.length - 1; k++) {
+
+                if (cuts[k + 1] - cuts[k] < 1e-6) continue;
+
+                const middle = v0 + (v1 - v0) * (cuts[k] + cuts[k + 1]) / 2;
+
+                s += `<path d="${curve(part(segment, cuts[k], cuts[k + 1]))}" fill="none" stroke="${colour(middle)}" stroke-width="${D.lw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+            }
+        });
+    }
 
     if (dragging >= 0 && P[dragging]) s += `<circle data-halo="1" cx="${P[dragging][0]}" cy="${P[dragging][1]}" r="${D.ps + 10}" fill="${D.lc}" fill-opacity=".25"/>`;
 
