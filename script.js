@@ -71,7 +71,7 @@ const resetButton = document.createElement("button");
 
 resetButton.id = "reset-project";
 resetButton.type = "button";
-resetButton.textContent = "Alles zurücksetzen";
+resetButton.textContent = "Projekt zurücksetzen";
 resetButton.style.color = "#c74444";
 
 document.querySelector(".header")

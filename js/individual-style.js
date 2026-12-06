@@ -7,7 +7,6 @@ style.textContent = `
         display: none !important;
     }
 
-    .b-navigation,
     .b-controls,
     .b-layers,
     #b-years {
@@ -17,18 +16,6 @@ style.textContent = `
         gap: 10px;
 
         margin: 12px 0;
-    }
-
-    .b-navigation button {
-
-        flex: 1;
-    }
-
-    .b-active {
-
-        background: #edf3fa !important;
-        border-color: #5383bb !important;
-        color: #315f92 !important;
     }
 
     .b-project-settings {
@@ -239,57 +226,11 @@ style.textContent = `
         overflow: auto;
 
         padding: 24px;
-
-        background: white;
-
-        color: #20252b;
-
-        border: 1px solid #dfe3e8;
-        border-radius: 12px;
     }
 
     body[data-model-variant="B"] dialog::backdrop {
 
         background: rgba(20, 25, 35, 0.4);
-    }
-
-    #b-menu {
-
-        position: fixed;
-
-        inset: 0 auto 0 0;
-
-        margin: 0;
-
-        width: min(320px, 80vw);
-
-        height: 100dvh;
-
-        max-height: none;
-
-        border-radius: 0;
-    }
-
-    #b-menu > button {
-
-        display: block;
-
-        width: 100%;
-
-        text-align: left;
-
-        margin: 5px 0;
-
-        padding: 12px;
-
-        background: #f7f8fa;
-    }
-
-    #b-individual {
-
-        border-color: #5383bb;
-
-        color: #315f92;
     }
 
     #individual-print-report {
@@ -315,13 +256,6 @@ style.textContent = `
         .b-animation-diagrams {
 
             grid-template-columns: 1fr;
-        }
-
-        .b-navigation {
-
-            display: grid;
-
-            grid-template-columns: 1fr 1fr;
         }
 
         #b-presentation-selection {

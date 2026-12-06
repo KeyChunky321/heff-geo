@@ -88,7 +88,7 @@ function persist() {
     const success = saveIndividualProject(project);
 
     status.textContent = success
-        ? "Lokal gespeichert"
+        ? "Automatisch gespeichert"
         : "Speichern fehlgeschlagen";
 
     status.classList.toggle("save-error", !success);
@@ -161,16 +161,6 @@ app.innerHTML = `
         <button data-mode="presentation">Präsentation</button>
 
     </nav>
-
-    <section class="intro">
-
-        <h1>Individuelle Zustandsentwicklung</h1>
-
-        <p>
-            HEFF-Individualmodell · Variante B
-        </p>
-
-    </section>
 
     <section class="panel b-project-settings">
 
@@ -553,7 +543,7 @@ app.innerHTML = `
 `;
 
 // ======================================
-// KOPFZEILE UND HAUPTMENÜ
+// WERKZEUGLEISTE (Projekt öffnen, speichern, exportieren, zurücksetzen)
 // ======================================
 
 const header = document.querySelector(".header");
@@ -570,118 +560,13 @@ function button(text, action) {
     return node;
 }
 
-const menu = document.createElement("dialog");
-
-menu.id = "b-menu";
-
-menu.innerHTML = `
-
-    <div class="diagram-header">
-
-        <h2>HEFF</h2>
-
-        <button id="b-close-menu">×</button>
-
-    </div>
-
-    <p class="hint">MODELLVARIANTEN</p>
-
-    <button id="b-standard">HEFF-Standardmodell</button>
-
-    <button id="b-individual" aria-current="page">
-        HEFF-Individualmodell · Aktiv
-    </button>
-
-    <p class="hint">HINTERGRUND</p>
-
-    <button data-info="Über das HEFF-Modell">
-        Über das HEFF-Modell
-    </button>
-
-    <button data-info="Methodik">Methodik</button>
-
-    <button data-info="Bewertungskriterien">
-        Bewertungskriterien
-    </button>
-
-    <button data-info="Grenzen des Modells">
-        Grenzen des Modells
-    </button>
-
-    <p class="hint">WEITERES</p>
-
-    <button data-info="Bedienungsanleitung">
-        Bedienungsanleitung
-    </button>
-
-    <button data-info="Feedback & Support">
-        Feedback & Support
-    </button>
-
-    <button data-info="Sprache">Sprache</button>
-
-    <button data-info="Impressum & Datenschutz">
-        Impressum & Datenschutz
-    </button>
-`;
-
-document.body.appendChild(menu);
-
-const menuButton = button("☰", () => menu.showModal());
-
-menuButton.setAttribute("aria-label", "Hauptmenü öffnen");
-
-header.querySelector(".brand").before(menuButton);
-
-$("b-close-menu").onclick = () => menu.close();
-
-$("b-individual").onclick = () => menu.close();
-
-$("b-standard").onclick = () => {
-
-    if (persist()) location.href = "./index.html";
-};
-
-menu.querySelectorAll("[data-info]").forEach(node => {
-
-    node.onclick = () => {
-
-        menu.close();
-
-        const dialog = document.createElement("dialog");
-
-        const heading = document.createElement("h2");
-
-        heading.textContent = node.dataset.info;
-
-        const paragraph = document.createElement("p");
-
-        paragraph.textContent =
-            "Dieser Informationsbereich wird später ausgearbeitet.";
-
-        dialog.append(
-
-            heading,
-            paragraph,
-
-            button("Schließen", () => dialog.close())
-        );
-
-        dialog.addEventListener("close", () => dialog.remove());
-
-        document.body.appendChild(dialog);
-
-        dialog.showModal();
-    };
-});
-
 header.append(
 
     button("Projekt öffnen", () => $("b-import-file").click()),
 
     button("Projekt speichern", () => exportIndividualProject(project)),
 
-    button("Darstellung exportieren", openExport),
+    button("Analyse exportieren", openExport),
 
     button("Projekt zurücksetzen", () => {
 

@@ -1164,10 +1164,17 @@ const header = document.querySelector(".header");
 
 if (header) {
 
-    header.appendChild(button(
+    const destinationsButton = button(
 
         "Meine Destinationen",
 
         showLibrary
-    ));
+    );
+
+    // Vor „Projekt zurücksetzen“ einfügen, damit die Tab-Reihenfolge der
+    // sichtbaren Reihenfolge entspricht (Zurücksetzen steht immer zuletzt).
+    const resetButton = [...header.querySelectorAll("button")]
+        .find(item => /zurücksetzen/i.test(item.textContent));
+
+    header.insertBefore(destinationsButton, resetButton ?? null);
 }
