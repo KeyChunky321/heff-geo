@@ -1200,7 +1200,7 @@ function showPresentation() {
     editButton.click();
 
     document.querySelector(".intro")
-        .hidden = true;
+        .classList.add("intro-compact");
 
     document.querySelector(".project-settings")
         .hidden = true;
@@ -1500,7 +1500,7 @@ styles.textContent = `
 
     #presentation-subtitle {
 
-        color: #737b85;
+        color: #5B6675;
     }
 
     #presentation-radar {
@@ -1565,7 +1565,7 @@ styles.textContent = `
 
         font-size: 12px;
 
-        color: #737b85;
+        color: #5B6675;
     }
 
     .presentation-note p {

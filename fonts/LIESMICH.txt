@@ -1,2 +1,8 @@
-Hier die Datei Outfit-Variable.woff2 ablegen (Schrift "Outfit" von Google Fonts, Open Font License).
-Ohne die Datei nutzt die Seite eine Ersatzschrift; die Browser-Konsole meldet dann einen 404-Fehler fuer diese Datei.
+Optional: eigene Schrift ausliefern.
+
+Aktuell nutzt die Seite "Outfit" nur, wenn sie auf dem Geraet installiert ist, sonst Arial.
+Damit alle Besucher dieselbe Schrift sehen:
+1. Datei Outfit-Variable.woff2 hier ablegen (Schrift "Outfit" von Google Fonts, SIL Open Font License; den Lizenztext mitliefern).
+2. In style.css im @font-face-Block hinter local("Outfit") ergaenzen:
+   , url("fonts/Outfit-Variable.woff2") format("woff2")
+Ohne diese Schritte entsteht keine Fehlermeldung in der Browser-Konsole.

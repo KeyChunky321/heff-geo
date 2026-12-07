@@ -24,3 +24,12 @@ Der Text der Bedienungsanleitung steht NUR in js/guide-content.js. Die Seite anl
 Mit npm run check:guide lässt sich prüfen, ob das PDF noch zum Text passt. Der Ordner downloads/ muss mit veröffentlicht (bzw. ins Repo eingecheckt) werden, sonst funktioniert der Download-Button nicht.
 
 Fehlersuche: Bleibt die Seite leer, erscheint oben eine rote Meldung mit der fehlenden Datei. Danach mit Strg+F5 neu laden. Bei VS Code Live Server den Ordner öffnen, der index.html direkt enthält.
+
+Prüfen vor dem Veröffentlichen
+- npm run check: prüft ohne Browser Seitenstruktur (lang, Titel, Beschreibung), alle lokalen Links und Importe, die Dateiliste der Startdiagnose, externe Adressen im Code und ob das Anleitungs-PDF zum Text passt. Zeigt außerdem alle noch offenen Platzhalter an.
+- npm run check:release: wie oben, schlägt aber fehl, solange noch Platzhalter (z. B. im Impressum) vorhanden sind.
+
+Veröffentlichung (Cloudflare Pages)
+- Cloudflare Pages liefert Seiten ohne Endung aus (/anleitung statt /anleitung.html). Die Navigation erkennt beides.
+- Die Datei _headers setzt Sicherheits-Kopfzeilen, u. a. eine Content-Security-Policy, die nur Inhalte der eigenen Domain erlaubt. Wer externe Ressourcen einbinden möchte (z. B. eine Schrift von Google Fonts), muss sie dort freigeben und die Datenschutzerklärung anpassen.
+- Der gesamte Projektordner wird veröffentlicht, auch readme.md, package.json, tools/ und auto_update.sh.

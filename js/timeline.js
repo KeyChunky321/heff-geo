@@ -164,7 +164,7 @@ export function renderTimeline(container, project, actions) {
         (project.baselineYear ?? "Ausgangsjahr") + " · Referenz";
 
     baseline.style.padding = "12px";
-    baseline.style.color = "#777777";
+    baseline.style.color = "#6B6B6B";
 
     track.appendChild(baseline);
 

@@ -44,7 +44,20 @@ export function pageName(file) {
     return all.find(page => page.file === file)?.name ?? file;
 }
 
-// Dateiname der aktuell geöffneten Seite („index.html“ auch bei „/“).
+// Dateiname der aktuell geöffneten Seite.
+// Funktioniert auch, wenn der Webserver die Endung weglässt (z. B. Cloudflare Pages:
+// „/anleitung“ statt „/anleitung.html“) oder die Seite in einem Unterordner liegt.
 export function currentFile() {
-    return location.pathname.split("/").pop() || "index.html";
+
+    const known = new Set([
+        ...TOOLS,
+        GUIDE_PAGE,
+        ...BACKGROUND,
+        ...FOOTER_LINKS
+    ].map(page => page.file));
+
+    const last = location.pathname.split("/").filter(Boolean).pop() ?? "";
+    const file = last.endsWith(".html") ? last : last + ".html";
+
+    return known.has(file) ? file : "index.html";
 }

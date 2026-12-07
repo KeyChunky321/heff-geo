@@ -277,3 +277,42 @@ try {
 } catch {
     // Ungültige Einstellungen: Standardkategorien verwenden.
 }
+
+// Dimensionsfarben sind für Diagramme gewählt. Als Schriftfarbe auf weißem Grund
+// sind manche zu hell (Kontrast unter 4,5 : 1). Diese Funktion dunkelt eine Farbe
+// gerade so weit ab, dass Text gut lesbar ist; die Diagramme bleiben unverändert.
+export function readableColor(hex) {
+
+    const channels = String(hex).replace("#", "").match(/../g)?.map(
+        part => parseInt(part, 16)
+    );
+
+    if (!channels || channels.length !== 3 || channels.some(Number.isNaN)) {
+        return hex;
+    }
+
+    const luminance = values => {
+
+        const [r, g, b] = values.map(value => {
+            const c = value / 255;
+            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+
+    // Weiß hat die Leuchtdichte 1: Kontrast = 1,05 / (L + 0,05)
+    for (let factor = 1; factor > 0; factor -= 0.01) {
+
+        const dark = channels.map(value => Math.floor(value * factor));
+
+        if (1.05 / (luminance(dark) + 0.05) >= 4.5) {
+
+            return "#" + dark
+                .map(value => value.toString(16).padStart(2, "0"))
+                .join("");
+        }
+    }
+
+    return "#000000";
+}

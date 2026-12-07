@@ -19,7 +19,7 @@ export function createAnimation(container, project, actions) {
             <h2 id="animation-year"></h2>
 
             <p id="animation-status"
-               style="color:#737b85"></p>
+               style="color:#5B6675"></p>
 
             <input id="animation-slider"
                    type="range"

@@ -21,13 +21,16 @@
    1  Schrift und Gestaltungswerte
    ========================================================================== */
 
-/* Schrift „Outfit“ lokal ausliefern: Datei fonts/Outfit-Variable.woff2 ablegen (SIL Open Font License) */
+/* Schrift „Outfit“: wird nur verwendet, wenn sie auf dem Gerät installiert ist; sonst Arial.
+   Soll sie für alle Besucher ausgeliefert werden: Datei fonts/Outfit-Variable.woff2 ablegen
+   (SIL Open Font License, Lizenztext beilegen) und hinter local("Outfit") ergänzen:
+   , url("fonts/Outfit-Variable.woff2") format("woff2") */
 @font-face {
     font-family: "Outfit";
     font-style: normal;
     font-weight: 100 900;
     font-display: swap;
-    src: local("Outfit"), url("fonts/Outfit-Variable.woff2") format("woff2");
+    src: local("Outfit");
 }
 
 :root {
@@ -361,6 +364,21 @@ main {
 
 .intro .page-help {
     font-size: 14px;
+}
+
+/* In Animation, Verlauf und Präsentation bleibt nur der Titel stehen
+   (Orientierung), die Beschreibung wird ausgeblendet. */
+.intro.intro-compact {
+    margin-bottom: 12px;
+}
+
+.intro.intro-compact > :not(h1):not(.eyebrow) {
+    display: none;
+}
+
+.intro.intro-compact h1 {
+    margin-bottom: 0;
+    font-size: 22px;
 }
 
 /* Werkzeugleiste unter dem Seitentitel (Projekt öffnen, speichern, exportieren …).
@@ -849,7 +867,7 @@ dialog.heff-side-window {
     padding: 9px 0;
     border: 2px solid transparent;
     border-radius: 0;
-    color: #243247;
+    color: #111111;
     font-size: 12px;
     font-weight: 500;
 }
@@ -1195,13 +1213,15 @@ dialog.heff-side-window {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 4px 22px;
+    gap: 0 18px;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .site-footer a {
+    display: inline-block;
+    padding: 8px 4px;
     color: var(--muted);
     text-decoration: none;
 }
@@ -1315,6 +1335,17 @@ dialog.heff-side-window {
     }
 }
 
+/* Schmale Diagrammkarte (Laptop, Tablet, Smartphone):
+   Titel und Rückgängig/Wiederholen oben, Werkzeuge in einer eigenen Zeile. */
+@media (max-width: 1250px) {
+
+    .diagram-tools {
+        order: 3;
+        flex: 1 1 100%;
+        margin-left: 0;
+    }
+}
+
 @media (max-width: 900px) {
 
     main {
@@ -1337,13 +1368,6 @@ dialog.heff-side-window {
     .header #save-status {
         width: 100%;
         margin-right: 0;
-    }
-
-    /* Diagrammwerkzeuge in eine eigene Zeile, damit nichts über den Rand läuft */
-    .diagram-tools {
-        order: 3;
-        flex: 1 1 100%;
-        margin-left: 0;
     }
 
     .workspace > *,

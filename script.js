@@ -1,5 +1,5 @@
 
-import { CRITERIA } from "./js/criteria.js";
+import { CRITERIA, DIMENSIONS } from "./js/criteria.js";
 
 import {
     createProject,
@@ -182,6 +182,16 @@ function selectCriterion(criterionId) {
 
 // Bewertungsbereich
 
+// Eigene Kategorien stammen aus dem Browser-Speicher oder aus Projektdateien:
+// Text darf nie als HTML interpretiert werden.
+function escapeHtml(text) {
+
+    return String(text ?? "").replace(
+        /[&<>"']/g,
+        character => "&#" + character.charCodeAt(0) + ";"
+    );
+}
+
 function updateAssessment() {
 
     const criterion = CRITERIA.find(
@@ -193,16 +203,30 @@ function updateAssessment() {
     const current =
         timepoint.assessments[criterion.id];
 
+    // Auswahlliste für das Kriterium: Alternative zum Anklicken der Punkte im Diagramm
+    // (nötig für Tastatur, Screenreader und die kleinen Punkte auf dem Smartphone).
+    const criterionOptions = DIMENSIONS.map(dimension => `
+        <optgroup label="${escapeHtml(dimension.name)}">
+            ${CRITERIA.filter(item => item.dimension === dimension.id).map(item => `
+                <option value="${escapeHtml(item.id)}"${item.id === criterion.id ? " selected" : ""}>
+                    ${escapeHtml(item.name)}
+                </option>`).join("")}
+        </optgroup>`).join("");
+
     assessment.innerHTML = `
+
+        <label for="criterion-select">Kriterium auswählen</label>
+
+        <select id="criterion-select">${criterionOptions}</select>
 
         <p>
             ${criterion.id} ·
             ${timepoint.year ?? "Ohne Jahreszahl"}
         </p>
 
-        <h3>${criterion.name}</h3>
+        <h3>${escapeHtml(criterion.name)}</h3>
 
-        <p>${criterion.description}</p>
+        <p>${escapeHtml(criterion.description)}</p>
 
         <label for="score">Bewertung</label>
 
@@ -228,7 +252,7 @@ function updateAssessment() {
 
         <ul>
             ${criterion.aspects.map(aspect =>
-                `<li>${aspect}</li>`
+                `<li>${escapeHtml(aspect)}</li>`
             ).join("")}
         </ul>
 
@@ -254,6 +278,11 @@ function updateAssessment() {
 
         <textarea id="sources"></textarea>
     `;
+
+    document.getElementById("criterion-select")
+        .addEventListener("change", event => {
+            selectCriterion(event.target.value);
+        });
 
     const score = document.getElementById("score");
 
