@@ -334,11 +334,11 @@ styles.textContent = `
 
     .chart-detail-row small {
         grid-column: 2 / -1;
-        color: #737b85;
+        color: #5B6675;
     }
 
     #chart-empty {
-        color: #737b85;
+        color: #5B6675;
     }
 
     @media (max-width: 900px) {
@@ -466,7 +466,7 @@ function showEditMode() {
 
     chartView.hidden = true;
 
-    intro.hidden = false;
+    intro.classList.remove("intro-compact");
 
     projectSettings.hidden = false;
 
@@ -504,7 +504,7 @@ function showAnimationMode() {
         destinationInput.value.trim() ||
         "Unbenannte Destination";
 
-    intro.hidden = true;
+    intro.classList.add("intro-compact");
 
     projectSettings.hidden = true;
 
@@ -570,7 +570,7 @@ function showChartMode() {
 
     currentMode = "chart";
 
-    intro.hidden = true;
+    intro.classList.add("intro-compact");
 
     projectSettings.hidden = true;
 

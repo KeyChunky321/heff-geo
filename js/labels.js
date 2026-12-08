@@ -924,7 +924,7 @@ styles.textContent = `
 
         font-size: 12px;
 
-        color: #737b85;
+        color: #5B6675;
     }
 
     .progress-heading strong {
@@ -972,7 +972,7 @@ styles.textContent = `
 
         font-size: 11px;
 
-        color: #737b85;
+        color: #5B6675;
     }
 
     body.animation-mode #analysis-progress {

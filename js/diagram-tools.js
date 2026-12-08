@@ -438,6 +438,10 @@ function openCategoryDialog() {
 
             const remove = el("button", { type: "button", textContent: "Entfernen", disabled: rows.length <= 3 });
 
+            name.setAttribute("aria-label", "Name der Kategorie " + (index + 1));
+            short.setAttribute("aria-label", "Kurzname der Kategorie " + (index + 1));
+            group.setAttribute("aria-label", "Gruppe der Kategorie " + (index + 1));
+
             name.oninput = () => { row.name = name.value; };
             short.oninput = () => { row.short = short.value; };
             group.onchange = () => { row.dimension = group.value; };
@@ -455,6 +459,8 @@ function openCategoryDialog() {
 
             const name = el("input", { type: "text", value: item.name, maxLength: 40 });
 
+            name.setAttribute("aria-label", "Name der Gruppe " + (index + 1));
+
             name.oninput = () => { item.name = name.value; };
             name.onchange = () => { item.name = name.value.trim() || item.name; renderRows(); };
 
@@ -464,6 +470,8 @@ function openCategoryDialog() {
 
                 const color = el("input", { type: "color", value: item.color });
                 const remove = el("button", { type: "button", textContent: "Gruppe entfernen" });
+
+                color.setAttribute("aria-label", "Farbe der Gruppe " + (index + 1));
 
                 color.oninput = () => { item.color = color.value; };
 

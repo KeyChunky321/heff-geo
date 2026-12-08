@@ -23,5 +23,19 @@ function applyTitles() {
     });
 }
 
-new MutationObserver(applyTitles).observe(document.body, { childList: true, subtree: true });
+let scheduled = false;
+
+new MutationObserver(() => {
+
+    if (scheduled) return;
+
+    scheduled = true;
+
+    requestAnimationFrame(() => {
+        scheduled = false;
+        applyTitles();
+    });
+
+}).observe(document.body, { childList: true, subtree: true });
+
 applyTitles();

@@ -6,7 +6,8 @@
 import {
     CRITERIA,
     DIMENSIONS,
-    CATEGORY_MODE
+    CATEGORY_MODE,
+    readableColor
 } from "./criteria.js";
 
 import {
@@ -169,7 +170,7 @@ function showAbout() {
 
         const heading = createElement("h3", dimension.name);
 
-        heading.style.color = dimension.color;
+        heading.style.color = readableColor(dimension.color);
 
         content.appendChild(heading);
 
@@ -293,7 +294,7 @@ function showCriteria() {
 
         const heading = createElement("h2", dimension.name);
 
-        heading.style.color = dimension.color;
+        heading.style.color = readableColor(dimension.color);
 
         content.appendChild(heading);
 
@@ -352,7 +353,7 @@ function showLimitations() {
     ];
 
     limitations.forEach(([title, text]) => {
-        addHeading(title, 3);
+        addHeading(title, 2);
         addParagraph(text);
     });
 

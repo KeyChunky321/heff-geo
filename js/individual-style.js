@@ -77,7 +77,7 @@ style.textContent = `
         display: block;
 
         font-size: 10px;
-        color: #737b85;
+        color: #5B6675;
 
         margin-bottom: 8px;
     }
@@ -214,7 +214,7 @@ style.textContent = `
 
         font-size: 12px;
 
-        color: #737b85;
+        color: #5B6675;
     }
 
     body[data-model-variant="B"] dialog {

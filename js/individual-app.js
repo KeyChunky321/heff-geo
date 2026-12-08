@@ -1,6 +1,6 @@
 import { onStyleChange } from "./diagram-settings.js";
 
-import { CRITERIA, DIMENSIONS } from "./criteria.js";
+import { CRITERIA, DIMENSIONS, readableColor } from "./criteria.js";
 
 import {
     createIndividualProject,
@@ -150,7 +150,7 @@ function changeProject(action) {
 
 app.innerHTML = `
 
-    <nav class="mode-navigation b-navigation">
+    <nav class="mode-navigation b-navigation" aria-label="Ansichtsmodus">
 
         <button data-mode="edit">Bearbeitungsmodus</button>
 
@@ -168,7 +168,7 @@ app.innerHTML = `
 
             <label for="b-destination">Destination</label>
 
-            <input id="b-destination" type="text">
+            <input id="b-destination" type="text" placeholder="Name der Destination">
 
         </div>
 
@@ -176,7 +176,7 @@ app.innerHTML = `
 
             <label for="b-baseline-year">Ausgangsjahr</label>
 
-            <input id="b-baseline-year" type="number" step="1">
+            <input id="b-baseline-year" type="number" step="1" placeholder="z. B. 1980">
 
         </div>
 
@@ -184,7 +184,7 @@ app.innerHTML = `
 
             <label for="b-comparison-year">Untersuchungsjahr</label>
 
-            <input id="b-comparison-year" type="number" step="1">
+            <input id="b-comparison-year" type="number" step="1" placeholder="z. B. 2026">
 
         </div>
 
@@ -255,7 +255,7 @@ app.innerHTML = `
 
                 <h2>Bewertung</h2>
 
-                <select id="b-criterion"></select>
+                <select id="b-criterion" aria-label="Kriterium auswählen"></select>
 
                 <h3 id="b-criterion-name"></h3>
 
@@ -382,6 +382,7 @@ app.innerHTML = `
             <p id="b-animation-status" class="hint"></p>
 
             <input id="b-animation-slider"
+                   aria-label="Zeitpunkt der Animation"
                    type="range"
                    min="0"
                    max="1000"
@@ -395,7 +396,7 @@ app.innerHTML = `
 
                 <button id="b-animation-end">Zum Ende</button>
 
-                <select id="b-speed">
+                <select id="b-speed" aria-label="Abspielgeschwindigkeit">
 
                     <option value="0.5">0,5×</option>
                     <option value="1" selected>1×</option>
@@ -438,7 +439,7 @@ app.innerHTML = `
 
             <div class="b-controls">
 
-                <select id="b-chart-type">
+                <select id="b-chart-type" aria-label="Analyseebene">
 
                     <option value="dimensions">
                         Nachhaltigkeitsdimensionen
@@ -638,9 +639,9 @@ function renderAssessment() {
 
     $("b-criterion-name").textContent = criterion.name;
 
-    $("b-criterion-name").style.color = DIMENSIONS.find(
+    $("b-criterion-name").style.color = readableColor(DIMENSIONS.find(
         d => d.id === criterion.dimension
-    ).color;
+    ).color);
 
     $("b-assessment-year").textContent =
 
@@ -686,7 +687,7 @@ function renderAssessment() {
 
         difference > 0 ? "#29864f" :
 
-        difference < 0 ? "#c74444" : "#737b85";
+        difference < 0 ? "#c74444" : "#5B6675";
 
     $("b-guide").open = guideOpen;
 
@@ -1920,7 +1921,8 @@ function showMode(value) {
     document.querySelector(".b-project-settings").hidden =
         mode !== "edit";
 
-    document.querySelector(".intro").hidden = mode !== "edit";
+    document.querySelector(".intro")
+        .classList.toggle("intro-compact", mode !== "edit");
 
     if (mode === "animation") {
 
