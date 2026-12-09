@@ -128,7 +128,7 @@ function buildHeader() {
     dropdownToggle.setAttribute("aria-controls", "site-nav-background");
     dropdownToggle.append(
         create("span", "", "Hintergrund"),
-        create("span", "site-nav-chevron", "▾")
+        create("span", "site-nav-chevron")
     );
 
     const backgroundList = linkList(BACKGROUND, { withDescription: true });

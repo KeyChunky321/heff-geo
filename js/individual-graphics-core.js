@@ -1,5 +1,5 @@
 
-import { CRITERIA, DIMENSIONS, CATEGORY_MODE } from "./criteria.js";
+import { CRITERIA, DIMENSIONS, CATEGORY_MODE, readableColor } from "./criteria.js";
 import { getStyle } from "./diagram-settings.js";
 
 import {
@@ -153,7 +153,7 @@ export function renderIndividualRadar(
             d: `M 400 400 L ${x1} ${y1}
                 A 370 370 0 ${span > 180 ? 1 : 0} 1 ${x2} ${y2} Z`,
 
-            fill: (getStyle()["dim_" + dimension.id] ?? dimension.color),
+            fill: readableColor(getStyle()["dim_" + dimension.id] ?? dimension.color),
             "fill-opacity": 0.06,
             stroke: (getStyle()["dim_" + dimension.id] ?? dimension.color),
             "stroke-opacity": 0.25
@@ -227,6 +227,7 @@ export function renderIndividualRadar(
 
             text.appendChild(svgNode("tspan", {
 
+                class: "radar-criterion-name",
                 x,
                 dy: j === 0 ? 0 : 19
 
@@ -234,6 +235,16 @@ export function renderIndividualRadar(
         });
 
         if (editable) {
+
+            text.setAttribute("aria-label", criterion.name);
+            text.appendChild(svgNode("tspan", {
+                class: "radar-criterion-code",
+                x,
+                y,
+                display: "none",
+                "aria-hidden": "true"
+            }, criterion.id));
+            text.appendChild(svgNode("title", {}, criterion.name));
 
             text.style.cursor = "pointer";
 

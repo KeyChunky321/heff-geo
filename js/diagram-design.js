@@ -17,7 +17,7 @@ const palette = {
 };
 
 // Gleiche Akzentfarbe auf allen Seiten (siehe --accent in style.css)
-const accent = "#3869A5";
+const accent = "var(--accent)";
 
 const style = document.createElement("style");
 
@@ -32,7 +32,7 @@ const triangle = 'svg[id*="triangle"]';
 
 let css = `
     ${diagrams} text {
-        font-family: "Outfit", Arial, sans-serif;
+        font-family: system-ui, sans-serif;
     }
 `;
 

@@ -12,7 +12,7 @@
         @media (max-width: 900px) { .gen { grid-template-columns: 1fr; } }
         @media (min-width: 901px) { .gen-chart { position: sticky; top: 80px; } }
         .gen-chart { padding: 12px; }
-        #ch { display: block; width: 100%; height: auto; max-height: 85vh; margin: 0 auto; border-radius: 10px; touch-action: none; }
+        #ch { display: block; width: 100%; height: auto; max-height: min(590px, 85vh); margin: 0 auto; touch-action: none; }
         #ch text { pointer-events: none; user-select: none; }
         #ch text[data-e] { pointer-events: auto; cursor: text; }
         .gen aside { display: flex; flex-direction: column; gap: 16px; }
@@ -37,17 +37,8 @@
 <main>
 
     <section class="intro">
-
-        <p class="eyebrow">Eigene Netzdiagramme</p>
-
         <h1>Netzdiagramm gestalten</h1>
-
-        <p>Erstelle ein frei gestaltbares Netzdiagramm mit eigenen Kategorien.</p>
-
-        <p class="page-help">
-            Neu hier? Lies die <a href="anleitung.html">Bedienungsanleitung</a>.
-        </p>
-
+        <p>Lege eigene Kategorien und Werte fest.</p>
     </section>
 
     <div class="header" role="group" aria-label="Diagramm speichern">
@@ -59,7 +50,7 @@
     <div class="gen">
         <section class="panel gen-chart">
             <svg id="ch" viewBox="0 0 800 800" role="img" aria-label="Netzdiagramm" font-family="Outfit, Arial, sans-serif"></svg>
-            <p class="hint">Ziehe die Punkte nach außen (erfüllt) oder nach innen (nicht erfüllt). Doppelklick auf einen Text im Diagramm bearbeitet ihn direkt. Über „Kreis und Raster“ dürfen Punkte auch außerhalb des Kreises liegen. Alle Einstellungen bleiben in deinem Browser gespeichert.</p>
+            <p class="hint">Ziehe die Punkte, um Werte zu ändern. Doppelklick auf eine Beschriftung bearbeitet den Text.</p>
         </section>
         <aside id="side"></aside>
     </div>

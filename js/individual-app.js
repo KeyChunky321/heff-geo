@@ -197,13 +197,14 @@ app.innerHTML = `
 
                 <div class="diagram-header">
 
-                    <h2>HEFF-Individualmodell</h2>
+                    <h2>Netzdiagramm</h2>
 
                     <div class="history-controls">
+                        <a class="assessment-jump" href="#b-assessment-title" aria-label="Zur Bewertung">Bewertung</a>
 
-                        <button id="b-undo" title="Rückgängig">↶</button>
+                        <button id="b-undo" title="Rückgängig" aria-label="Rückgängig"></button>
 
-                        <button id="b-redo" title="Wiederholen">↷</button>
+                        <button id="b-redo" title="Wiederholen" aria-label="Wiederholen"></button>
 
                     </div>
 
@@ -213,13 +214,13 @@ app.innerHTML = `
 
                     <button id="b-baseline-layer">
 
-                        Ausgangssituation bearbeiten
+                        Ausgangssituation
 
                     </button>
 
                     <button id="b-comparison-layer">
 
-                        Untersuchungsjahr bearbeiten
+                        Untersuchungsjahr
 
                     </button>
 
@@ -231,15 +232,15 @@ app.innerHTML = `
 
                 <div class="legend">
 
-                    <span>● Ausgangssituation (grau)</span>
+                    <span class="neutral">Ausgangssituation</span>
 
-                    <span>● Untersuchungsjahr (schwarz)</span>
+                    <span class="legend-current">Untersuchungsjahr</span>
 
-                    <span class="positive">━ Verbesserung</span>
+                    <span class="positive">Verbesserung</span>
 
-                    <span class="negative">━ Verschlechterung</span>
+                    <span class="negative">Verschlechterung</span>
 
-                    <span>○ Nicht bewertet</span>
+                    <span class="legend-unrated">Nicht bewertet</span>
 
                 </div>
 
@@ -252,7 +253,7 @@ app.innerHTML = `
 
             <section class="panel assessment-panel">
 
-                <h2>Bewertung</h2>
+                <h2 id="b-assessment-title" tabindex="-1">Bewertung</h2>
 
                 <select id="b-criterion" aria-label="Kriterium auswählen"></select>
 
@@ -289,7 +290,7 @@ app.innerHTML = `
 
                 <details id="b-guide">
 
-                    <summary>ⓘ Bewertungshilfe</summary>
+                    <summary>Bewertungshilfe</summary>
 
                     <div id="b-guide-content"></div>
 
@@ -411,7 +412,7 @@ app.innerHTML = `
 
             <section class="panel">
 
-                <h2>HEFF-Individualmodell</h2>
+                <h2>Netzdiagramm</h2>
 
                 <svg id="b-animation-radar"></svg>
 
@@ -545,7 +546,7 @@ app.innerHTML = `
 // WERKZEUGLEISTE (Projekt öffnen, speichern, exportieren, zurücksetzen)
 // ======================================
 
-const header = document.querySelector(".header");
+const header = document.getElementById("project-actions");
 
 function button(text, action) {
 
@@ -907,9 +908,9 @@ function renderEditGraphics() {
 
         `Ausgang: ${baseCount}/${CRITERIA.length} · ` +
 
-        `Untersuchung: ${currentCount}/${CRITERIA.length} · ` +
+        `Jahr: ${currentCount}/${CRITERIA.length} · ` +
 
-        `Vergleichbar: ${pairs}/${CRITERIA.length}`;
+        `Paare: ${pairs}/${CRITERIA.length}`;
 }
 
 // ======================================
@@ -1801,19 +1802,8 @@ function renderAll() {
 
     $("b-comparison-year").value = activePoint().year ?? "";
 
-    $("b-baseline-layer").classList.toggle(
-
-        "b-active",
-
-        layer === "baseline"
-    );
-
-    $("b-comparison-layer").classList.toggle(
-
-        "b-active",
-
-        layer === "comparison"
-    );
+    $("b-baseline-layer").setAttribute("aria-pressed", String(layer === "baseline"));
+    $("b-comparison-layer").setAttribute("aria-pressed", String(layer === "comparison"));
 
     renderTimeline();
 

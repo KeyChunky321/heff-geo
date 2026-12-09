@@ -100,24 +100,12 @@ function showGuide() {
     download.className = "button button-primary guide-download";
     download.href = "./" + PDF_FILE;
     download.setAttribute("download", "HEFF-Bedienungsanleitung.pdf");
-    download.innerHTML = `
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
-             stroke="currentColor" stroke-width="1.9"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 4 V15"/><path d="M7 11 L12 16 L17 11"/><path d="M5 20 H19"/>
-        </svg>
-        <span>Anleitung als PDF herunterladen</span>
-    `;
+    download.textContent = "Anleitung als PDF herunterladen";
 
     const actions = document.createElement("div");
 
     actions.className = "guide-actions";
     actions.appendChild(download);
-    actions.appendChild(createElement(
-        "span",
-        "PDF zum Ausdrucken und Offline-Lesen – gleicher Inhalt wie diese Seite",
-        "guide-actions-note"
-    ));
 
     content.appendChild(actions);
 

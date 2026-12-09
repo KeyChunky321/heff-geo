@@ -16,7 +16,7 @@ import {
 // Bedienelemente erstellen
 
 const header =
-    document.querySelector(".header");
+    document.getElementById("project-actions");
 
 const resetButton =
     document.getElementById("reset-project");
@@ -91,7 +91,7 @@ header.insertBefore(
     resetButton
 );
 
-header.after(message);
+header.closest(".header").after(message);
 
 // Aussehen von #project-file-controls und #project-file-message: siehe style.css
 

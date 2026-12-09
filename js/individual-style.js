@@ -62,10 +62,10 @@ style.textContent = `
 
     .b-score-summary > div {
 
-        background: #f7f8fa;
+        background: var(--background);
 
-        border: 1px solid #e3e6ea;
-        border-radius: 8px;
+        border: 0;
+        border-top: 1px solid var(--border);
 
         padding: 10px;
 
@@ -91,10 +91,9 @@ style.textContent = `
 
     #b-guide {
 
-        background: #f7f8fa;
+        background: var(--background);
 
-        border: 1px solid #dfe3e8;
-        border-radius: 8px;
+        border: 1px solid var(--border);
 
         margin: 16px 0;
         padding: 12px;
@@ -104,7 +103,7 @@ style.textContent = `
 
         cursor: pointer;
 
-        color: #5383bb;
+        color: var(--accent-text);
 
         font-size: 13px;
         font-weight: 600;
@@ -142,7 +141,7 @@ style.textContent = `
         width: 18px;
         height: 18px;
 
-        accent-color: #5383bb;
+        accent-color: var(--accent-text);
     }
 
     .b-controls select,
@@ -192,10 +191,9 @@ style.textContent = `
 
     .b-note {
 
-        background: #f7f8fa;
+        background: var(--background);
 
-        border-left: 4px solid #888888;
-        border-radius: 8px;
+        border-top: 1px solid var(--border);
 
         padding: 16px;
 

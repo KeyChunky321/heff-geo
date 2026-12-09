@@ -241,15 +241,13 @@ style.textContent = `
 
         padding: 26px;
 
-        border: 0;
+        border: 1px solid var(--field-border);
 
-        border-radius: 16px;
 
-        background: #FFFFFF;
+        background: var(--surface);
 
-        color: #243247;
+        color: var(--text);
 
-        box-shadow: 0 12px 50px rgba(0,0,0,.18);
     }
 
     #heff-pdf-dialog::backdrop {
@@ -300,11 +298,10 @@ style.textContent = `
 
         padding: 12px;
 
-        background: #F1F3F6;
+        background: var(--background);
 
-        border: 1px solid #DCE1E7;
+        border: 1px solid var(--field-border);
 
-        border-radius: 10px;
     }
 
     .heff-pdf-description {
@@ -353,9 +350,8 @@ style.textContent = `
 
         padding: 14px;
 
-        border-radius: 999px;
 
-        background: #3869A5 !important;
+        background: var(--accent);
 
         color: #FFFFFF !important;
 

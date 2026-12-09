@@ -4,81 +4,23 @@ import { createIcon } from "./icons.js";
 const individual =
     document.body.dataset.modelVariant === "B";
 
+document.querySelector(individual ? "#b-undo" : "#undo-button")?.append(createIcon("undo"));
+document.querySelector(individual ? "#b-redo" : "#redo-button")?.append(createIcon("redo"));
 
-const colors = [
-    "#FF5252", "#FF7777", "#FF9999",
-    "#FFBBBB", "#FFDDDD", "#DDDDDD",
-    "#D5F5DC", "#ADEDBD", "#85E39C",
-    "#5DDA7C", "#35D05B"
-];
 
-const iconRules = [
-    [/zurücksetzen/i, "reset"],
-    [/bewertungshilfe/i, "info"],
-    [/destinationen/i, "pin"],
-    [/öffnen|importieren/i, "folder"],
-    [/speichern/i, "save"],
-    [/exportieren|herunterladen/i, "download"],
-    [/hinzufügen/i, "plus"],
-    [/löschen|entfernen/i, "trash"],
-    [/kopieren|übernehmen/i, "copy"],
-    [/rückgängig/i, "undo"],
-    [/wiederholen/i, "redo"],
-    [/schließen/i, "close"],
-    [/bearbeitung/i, "edit"],
-    [/präsentation/i, "presentation"],
-    [/verlauf/i, "chart"],
-    [/animation|abspielen/i, "play"],
-    [/pause/i, "pause"]
-];
+const projectMenu = document.querySelector(".project-menu-toggle");
 
-function decorateButtons() {
-    document.querySelectorAll("button").forEach(button => {
+projectMenu?.addEventListener("click", () => {
+    const open = projectMenu.getAttribute("aria-expanded") === "true";
+    projectMenu.setAttribute("aria-expanded", String(!open));
+});
 
-        if (
-            button.closest(".heff-score-scale") ||
-            button.closest(".heff-timeline-track")
-        ) return;
-
-        const label = button.textContent.trim();
-
-        const match = iconRules.find(
-            ([pattern]) => pattern.test(label)
-        );
-
-        const iconName = match?.[1];
-
-        button.classList.toggle(
-            "heff-danger",
-            /zurücksetzen/i.test(label)
-        );
-
-        if (!iconName) return;
-
-        if (
-            button.dataset.heffIcon === iconName &&
-            button.querySelector(".heff-icon")
-        ) return;
-
-        button.querySelector(".heff-icon")?.remove();
-
-        button.prepend(createIcon(iconName));
-
-        button.classList.add("heff-icon-button");
-
-        button.dataset.heffIcon = iconName;
-    });
-}
-
-function updateBrand() {
-    const brand = document.querySelector(".brand");
-
-    if (!brand) return;
-
-    if (brand.textContent.trim() !== "HEFF-Modell") {
-        brand.textContent = "HEFF-Modell";
-    }
-}
+projectMenu?.closest(".header").addEventListener("keydown", event => {
+    if (event.key !== "Escape" || projectMenu.getAttribute("aria-expanded") !== "true") return;
+    if (!projectMenu.getClientRects().length) return;
+    projectMenu.setAttribute("aria-expanded", "false");
+    projectMenu.focus();
+});
 
 function updateInformationWindows() {
     document.querySelectorAll("dialog").forEach(dialog => {
@@ -115,7 +57,7 @@ function getGuideDialog() {
     const close = document.createElement("button");
     close.type = "button";
     close.setAttribute("aria-label", "Schließen");
-    close.appendChild(createIcon("close"));
+    close.textContent = "Schließen";
 
     close.addEventListener("click", () => {
         dialog.close();
@@ -158,13 +100,8 @@ function updateGuide() {
     const button = document.createElement("button");
 
     button.type = "button";
-    button.className =
-        "heff-guide-button heff-icon-button";
-
-    button.append(
-        createIcon("info"),
-        document.createTextNode("Bewertungshilfe öffnen")
-    );
+    button.className = "heff-guide-button";
+    button.textContent = "Bewertungshilfe öffnen";
 
     button.addEventListener("click", () => {
         const dialog = getGuideDialog();
@@ -232,9 +169,6 @@ function updateScoreScale() {
 
             button.textContent =
                 score > 0 ? `+${score}` : String(score);
-
-            button.style.backgroundColor =
-                colors[score + 5];
 
             button.setAttribute(
                 "aria-label",
@@ -324,8 +258,6 @@ function updateScoreScale() {
 }
 
 function refresh() {
-    updateBrand();
-    decorateButtons();
     updateInformationWindows();
     updateGuide();
     updateScoreScale();

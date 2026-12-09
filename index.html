@@ -14,21 +14,8 @@
 <main>
 
     <section class="intro">
-
-        <p class="eyebrow">Standardmodell</p>
-
         <h1>Tourismusfolgen analysieren</h1>
-
-        <p>
-            Untersuche die ökonomischen, ökologischen und
-            sozialen Auswirkungen des Tourismus auf eine Destination.
-        </p>
-
-        <p class="page-help">
-            Neu hier? Lies die <a href="anleitung.html">Bedienungsanleitung</a>
-            oder die <a href="methodik.html">Methodik mit der Bewertungsskala</a>.
-        </p>
-
+        <p>Bewerte die Veränderung seit dem Ausgangsjahr.</p>
     </section>
 
     <div class="header" role="group" aria-label="Projekt">
@@ -37,6 +24,8 @@
             Speicher wird geladen …
         </div>
 
+        <button class="project-menu-toggle" type="button" aria-expanded="false" aria-controls="project-actions">Projektaktionen</button>
+        <div id="project-actions" class="project-actions"></div>
     </div>
 
 
@@ -114,31 +103,27 @@
 
             <div class="diagram-header">
 
-                <h2>HEFF-Modell</h2>
+                <h2>Netzdiagramm</h2>
 
                 <div class="history-controls">
+                    <a class="assessment-jump" href="#assessment-title" aria-label="Zur Bewertung">Bewertung</a>
 
                     <button id="undo-button"
                             type="button"
                             title="Rückgängig"
                             aria-label="Rückgängig"
-                            disabled>↶</button>
+                            disabled></button>
 
                     <button id="redo-button"
                             type="button"
                             title="Wiederholen"
                             aria-label="Wiederholen"
-                            disabled>↷</button>
+                            disabled></button>
 
                 </div>
 
             </div>
 
-            <p class="hint">
-
-                Verschiebe die Bewertungspunkte entlang ihrer Achsen.
-
-            </p>
 
             <svg id="radar"
                  viewBox="0 0 800 800"
@@ -146,13 +131,13 @@
 
             <div class="legend">
 
-                <span class="negative">● Verschlechterung</span>
+                <span class="negative">Verschlechterung</span>
 
-                <span class="neutral">● Keine Veränderung</span>
+                <span class="neutral">Keine Veränderung</span>
 
-                <span class="positive">● Verbesserung</span>
+                <span class="positive">Verbesserung</span>
 
-                <span>○ Nicht bewertet</span>
+                <span class="legend-unrated">Nicht bewertet</span>
 
             </div>
 
@@ -160,7 +145,7 @@
 
         <section class="panel assessment-panel">
 
-            <h2>Bewertung</h2>
+            <h2 id="assessment-title" tabindex="-1">Bewertung</h2>
 
             <div id="assessment">
 

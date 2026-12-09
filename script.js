@@ -73,9 +73,9 @@ const resetButton = document.createElement("button");
 resetButton.id = "reset-project";
 resetButton.type = "button";
 resetButton.textContent = "Projekt zurücksetzen";
-resetButton.style.color = "#c74444";
+resetButton.className = "heff-danger";
 
-document.querySelector(".header")
+document.getElementById("project-actions")
     .appendChild(resetButton);
 
 // Automatische Speicherung

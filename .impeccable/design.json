@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T19:07:54Z",
+  "title": "Design System: HEFF-Modell",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Pflaume",
+        "tonalRamp": [
+          "oklch(15% 0.07 303)",
+          "oklch(26% 0.093 303)",
+          "oklch(38% 0.116 303)",
+          "oklch(50% 0.116 303)",
+          "oklch(62% 0.116 303)",
+          "oklch(74% 0.093 303)",
+          "oklch(85% 0.064 303)",
+          "oklch(95% 0.029 303)"
+        ]
+      },
+      "primary-light": {
+        "role": "primary",
+        "displayName": "Helles Pflaumenviolett",
+        "tonalRamp": [
+          "oklch(15% 0.024 305)",
+          "oklch(26% 0.032 305)",
+          "oklch(38% 0.04 305)",
+          "oklch(50% 0.04 305)",
+          "oklch(62% 0.04 305)",
+          "oklch(74% 0.032 305)",
+          "oklch(85% 0.022 305)",
+          "oklch(95% 0.01 305)"
+        ]
+      },
+      "masthead": {
+        "role": "primary",
+        "displayName": "Dunkle Pflaume",
+        "tonalRamp": [
+          "oklch(15% 0.042 306)",
+          "oklch(26% 0.056 306)",
+          "oklch(38% 0.07 306)",
+          "oklch(50% 0.07 306)",
+          "oklch(62% 0.07 306)",
+          "oklch(74% 0.056 306)",
+          "oklch(85% 0.039 306)",
+          "oklch(95% 0.018 306)"
+        ]
+      },
+      "masthead-text": {
+        "role": "neutral",
+        "displayName": "Heller Kopfzeilentext",
+        "tonalRamp": [
+          "oklch(15% 0.015 308)",
+          "oklch(26% 0.02 308)",
+          "oklch(38% 0.025 308)",
+          "oklch(50% 0.025 308)",
+          "oklch(62% 0.025 308)",
+          "oklch(74% 0.02 308)",
+          "oklch(85% 0.014 308)",
+          "oklch(95% 0.006 308)"
+        ]
+      },
+      "selection": {
+        "role": "secondary",
+        "displayName": "Helles Auswahlgrün",
+        "tonalRamp": [
+          "oklch(15% 0.087 113)",
+          "oklch(26% 0.116 113)",
+          "oklch(38% 0.145 113)",
+          "oklch(50% 0.145 113)",
+          "oklch(62% 0.145 113)",
+          "oklch(74% 0.116 113)",
+          "oklch(85% 0.08 113)",
+          "oklch(95% 0.036 113)"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Fliedergrund",
+        "tonalRamp": [
+          "oklch(15% 0.009 301)",
+          "oklch(26% 0.012 301)",
+          "oklch(38% 0.015 301)",
+          "oklch(50% 0.015 301)",
+          "oklch(62% 0.015 301)",
+          "oklch(74% 0.012 301)",
+          "oklch(85% 0.008 301)",
+          "oklch(95% 0.004 301)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Helle Arbeitsfläche",
+        "tonalRamp": [
+          "oklch(15% 0.006 300)",
+          "oklch(26% 0.008 300)",
+          "oklch(38% 0.01 300)",
+          "oklch(50% 0.01 300)",
+          "oklch(62% 0.01 300)",
+          "oklch(74% 0.008 300)",
+          "oklch(85% 0.006 300)",
+          "oklch(95% 0.003 300)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Pflaumentinte",
+        "tonalRamp": [
+          "oklch(15% 0.024 300)",
+          "oklch(26% 0.032 300)",
+          "oklch(38% 0.04 300)",
+          "oklch(50% 0.04 300)",
+          "oklch(62% 0.04 300)",
+          "oklch(74% 0.032 300)",
+          "oklch(85% 0.022 300)",
+          "oklch(95% 0.01 300)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Gedämpfte Pflaumentinte",
+        "tonalRamp": [
+          "oklch(15% 0.021 302)",
+          "oklch(26% 0.028 302)",
+          "oklch(38% 0.035 302)",
+          "oklch(50% 0.035 302)",
+          "oklch(62% 0.035 302)",
+          "oklch(74% 0.028 302)",
+          "oklch(85% 0.019 302)",
+          "oklch(95% 0.009 302)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Feine Kontur",
+        "tonalRamp": [
+          "oklch(15% 0.015 302)",
+          "oklch(26% 0.02 302)",
+          "oklch(38% 0.025 302)",
+          "oklch(50% 0.025 302)",
+          "oklch(62% 0.025 302)",
+          "oklch(74% 0.02 302)",
+          "oklch(85% 0.014 302)",
+          "oklch(95% 0.006 302)"
+        ]
+      },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Deutliche Feldkontur",
+        "tonalRamp": [
+          "oklch(15% 0.027 300)",
+          "oklch(26% 0.036 300)",
+          "oklch(38% 0.045 300)",
+          "oklch(50% 0.045 300)",
+          "oklch(62% 0.045 300)",
+          "oklch(74% 0.036 300)",
+          "oklch(85% 0.025 300)",
+          "oklch(95% 0.011 300)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Rot für Fehler und Löschen",
+        "tonalRamp": [
+          "oklch(15% 0.078 15)",
+          "oklch(26% 0.104 15)",
+          "oklch(38% 0.13 15)",
+          "oklch(50% 0.13 15)",
+          "oklch(62% 0.13 15)",
+          "oklch(74% 0.104 15)",
+          "oklch(85% 0.072 15)",
+          "oklch(95% 0.033 15)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Weiß",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(85% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Seitentitel",
+        "purpose": "Kennzeichnet die aktuelle Seite oder das Werkzeug."
+      },
+      "headline": {
+        "displayName": "Überschrift",
+        "purpose": "Gliedert Bewertungsbereiche und Leseabschnitte."
+      },
+      "body": {
+        "displayName": "Lesetext",
+        "purpose": "Fließtexte, Diagramme und Bedienelemente."
+      },
+      "label": {
+        "displayName": "Feldbeschriftung",
+        "purpose": "Beschriftung oberhalb eines Eingabefelds."
+      }
+    },
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.2, .75, .25, 1)",
+        "purpose": "Gemeinsame Kurve für Rückmeldungen der Oberfläche."
+      },
+      {
+        "name": "action-transition",
+        "value": "140ms",
+        "purpose": "Farbwechsel von Schaltflächen bei Interaktion."
+      },
+      {
+        "name": "guide-enter",
+        "value": "220ms",
+        "purpose": "Die Bewertungshilfe fährt seitlich ein und blendet auf."
+      },
+      {
+        "name": "reduced-motion",
+        "value": ".01ms",
+        "purpose": "Nahezu sofortige Zustandswechsel bei reduzierter Bewegung."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "navigation",
+        "value": "1000px"
+      },
+      {
+        "name": "workspace",
+        "value": "900px"
+      },
+      {
+        "name": "project-actions",
+        "value": "680px"
+      },
+      {
+        "name": "criterion-codes",
+        "value": "540px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "PDF-Aktion",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Gefüllte Hauptaktion für den PDF-Download.",
+      "html": "<button class=\"ds-primary\" type=\"button\">Anleitung als PDF herunterladen</button>",
+      "css": ".ds-primary{font:550 .9rem/1.35 system-ui,sans-serif;border:1px solid var(--border,#cfc7db);border-radius:0;padding:8px 13px;color:var(--accent-text,#513477);background:var(--surface,#fcfbfe);cursor:pointer;padding:12px 22px;background:var(--accent,#513477);color:#fff;font-size:16px;font-weight:600}.ds-primary:hover{background:var(--masthead,#352247)}.ds-primary:focus-visible{outline:2px solid var(--accent,#513477);outline-offset:3px}"
+    },
+    {
+      "name": "Standardaktion",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Kontur und Text für wiederkehrende Aktionen.",
+      "html": "<button class=\"ds-secondary\" type=\"button\">Darstellung anpassen</button>",
+      "css": ".ds-secondary{font:550 .9rem/1.35 system-ui,sans-serif;border:1px solid var(--border,#cfc7db);border-radius:0;padding:8px 13px;color:var(--accent-text,#513477);background:var(--surface,#fcfbfe);cursor:pointer}.ds-secondary:hover{border-color:var(--field-border,#8d809d);background:var(--accent-light,#e6ddf1)}.ds-secondary:focus-visible{outline:2px solid var(--accent,#513477);outline-offset:3px}"
+    },
+    {
+      "name": "Projektfeld",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Beschriftetes Feld mit klarer Kontur.",
+      "html": "<label class=\"ds-label\">Destination<input class=\"ds-input\" placeholder=\"Name der Destination\"></label>",
+      "css": ".ds-label{display:flex;flex-direction:column;gap:4px;font:500 15px system-ui,sans-serif;color:var(--text,#282036)}.ds-input{box-sizing:border-box;min-height:42px;padding:8px 10px;border:1px solid var(--field-border,#8d809d);border-radius:0;background:var(--surface,#fcfbfe);color:var(--text,#282036);font:400 16px system-ui,sans-serif}.ds-input::placeholder{color:var(--muted,#5a5068);opacity:1}.ds-input:focus-visible{outline:2px solid var(--accent,#513477);outline-offset:3px}"
+    },
+    {
+      "name": "Hauptnavigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Pflaumenfarbene Leiste mit hellgrüner Kennzeichnung der aktuellen Seite.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Hauptnavigation\"><a href=\"#standard\" aria-current=\"page\">Standardmodell</a><a href=\"#individual\">Individualmodell</a></nav>",
+      "css": ".ds-nav{display:flex;flex-wrap:wrap;gap:4px;background:var(--masthead,#352247);padding:8px}.ds-nav a{display:inline-flex;align-items:center;min-height:42px;padding:0 11px;border-bottom:2px solid transparent;color:var(--masthead-text,#f7f2fc);font:500 .9rem system-ui,sans-serif;text-decoration:none}.ds-nav a:hover{background:#503960}.ds-nav a[aria-current=page]{border-bottom-color:var(--signal,#dded77);color:var(--signal,#dded77);font-weight:650}.ds-nav a:focus-visible{outline:2px solid var(--signal,#dded77);outline-offset:3px}"
+    },
+    {
+      "name": "Arbeitsfläche",
+      "kind": "card",
+      "refersTo": "workspace",
+      "description": "Zusammengehörige Bereiche auf einer gemeinsamen Fläche.",
+      "html": "<div class=\"ds-workspace\"><section>Netzdiagramm</section><section>Bewertung</section></div>",
+      "css": ".ds-workspace{display:grid;grid-template-columns:1.6fr 1fr;border:1px solid var(--border,#cfc7db);background:var(--surface,#fcfbfe);color:var(--text,#282036);font:620 1.35rem/1.2 Outfit,system-ui,sans-serif}.ds-workspace section{padding:clamp(14px,1.7vw,24px)}.ds-workspace section+section{border-left:1px solid var(--border,#cfc7db)}"
+    },
+    {
+      "name": "Bewertungswert",
+      "kind": "custom",
+      "refersTo": "score-selected",
+      "description": "Ausgewählte Zahl in der Bewertungsskala.",
+      "html": "<button class=\"ds-score\" type=\"button\" aria-label=\"Bewertung plus zwei\" aria-pressed=\"true\">+2</button>",
+      "css": ".ds-score{min-height:40px;padding:4px 10px;border:1px solid var(--masthead,#352247);background:var(--signal,#dded77);color:var(--text,#282036);font:750 .85rem system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}.ds-score:focus-visible{outline:2px solid var(--accent,#513477);outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Der fliederfarbene Arbeitsbogen",
+    "overview": "Linien und Flächen gliedern die Analyse. Das Netzdiagramm und die Bewertung stehen auf einer gemeinsamen Arbeitsfläche. Anleitungen und Hintergrundseiten verwenden dieselbe Typografie in einer schmaleren Lesespalte.",
+    "keyCharacteristics": [
+      "Dunkle Pflaume in der Kopfleiste, helles Flieder als Seitengrund.",
+      "Rechteckige Felder mit feinen Linien.",
+      "Sichtbare Auswahl in Hellgrün."
+    ],
+    "rules": [
+      {
+        "name": "The Selection Rule",
+        "body": "Auswahl bleibt durch Text, Rahmen oder Unterstreichung erkennbar. Farbe unterstützt diese Kennzeichnung.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do benutze feine Linien, um zusammengehörige Bereiche zu gliedern.",
+      "Do setze Hellgrün für aktuelle Auswahlzustände ein."
+    ],
+    "donts": [
+      "Don't ergänze dekorative Verläufe, Abzeichen oder Symbole."
+    ]
+  }
+}

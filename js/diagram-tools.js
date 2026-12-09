@@ -561,11 +561,11 @@ function openCategoryDialog() {
 
 function attachTools() {
 
-    document.querySelectorAll(".diagram-header").forEach(header => {
+    document.querySelectorAll(".diagram-panel").forEach(panel => {
 
-        if (header.closest("dialog")) return;
+        if (panel.closest("dialog")) return;
 
-        if (header.querySelector(".diagram-tools")) return;
+        if (panel.querySelector(".diagram-tools")) return;
 
         const make = (text, title, handler) => el("button", { type: "button", textContent: text, title, onclick: () => handler() });
 
@@ -574,7 +574,7 @@ function attachTools() {
             make("Darstellung anpassen", "Farben und Linienstärken ändern", openStyleDialog),
             make("Grafik exportieren", "Netzdiagramm, Dreieck, Verlauf als PNG oder SVG, Daten als CSV, Animation als Video", openExportDialog));
 
-        header.insertBefore(tools, header.querySelector(".history-controls"));
+        panel.append(tools);
     });
 }
 

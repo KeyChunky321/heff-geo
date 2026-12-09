@@ -210,13 +210,12 @@ style.textContent = `
 
         padding: 24px;
 
-        background: white;
+        background: var(--surface);
 
         color: #222;
 
-        border: 1px solid #ddd;
+        border: 1px solid var(--border);
 
-        border-radius: 12px;
     }
 
     .heff-library-dialog::backdrop {
@@ -265,9 +264,8 @@ style.textContent = `
 
     .heff-comparison-card {
 
-        border: 1px solid #ddd;
+        border: 1px solid var(--border);
 
-        border-radius: 8px;
 
         padding: 12px;
 
@@ -1056,7 +1054,7 @@ function showComparison(projects) {
     render();
 }
 
-const header = document.querySelector(".header");
+const header = document.getElementById("project-actions");
 
 if (header) {
 

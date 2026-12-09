@@ -1,7 +1,8 @@
 
 import {
     CRITERIA,
-    DIMENSIONS
+    DIMENSIONS,
+    readableColor
 } from "./criteria.js";
 
 import {
@@ -54,7 +55,8 @@ const SHORT_LABELS = {
 
 function svgElement(
     tag,
-    attributes = {}
+    attributes = {},
+    text = ""
 ) {
 
     const element =
@@ -73,6 +75,7 @@ function svgElement(
         }
     );
 
+    element.textContent = text;
     return element;
 }
 
@@ -204,7 +207,7 @@ function improveRadarLabels(svg) {
 
         label.setAttribute(
             "fill",
-            dimension.color
+            readableColor(dimension.color)
         );
 
         // Weißer Texthintergrund:
@@ -240,6 +243,7 @@ function improveRadarLabels(svg) {
 
             const span = svgElement("tspan", {
 
+                class: "radar-criterion-name",
                 x: x,
 
                 dy: lineIndex === 0
@@ -251,6 +255,15 @@ function improveRadarLabels(svg) {
 
             label.appendChild(span);
         });
+
+        label.appendChild(svgElement("tspan", {
+            class: "radar-criterion-code",
+            x,
+            y,
+            display: "none",
+            "aria-hidden": "true"
+        }, criterionId));
+        label.appendChild(svgElement("title", {}, criterion.name));
 
         label.setAttribute(
             "aria-label",
@@ -736,12 +749,7 @@ const diagramPanel =
         ".diagram-panel"
     );
 
-const diagramHeader =
-    diagramPanel.querySelector(
-        ".diagram-header"
-    );
-
-diagramHeader.after(progress);
+diagramPanel.querySelector(".legend").after(progress);
 
 let lastProgressState = "";
 
@@ -894,18 +902,9 @@ const styles =
 styles.textContent = `
 
     #analysis-progress {
-
-        margin-top: 16px;
-
-        margin-bottom: 12px;
-
-        padding: 11px 13px;
-
-        background: #f7f8fa;
-
-        border: 1px solid #e7e9ed;
-
-        border-radius: 8px;
+        margin: 8px 0 0;
+        padding: 0 0 6px;
+        border-bottom: 1px solid var(--border);
     }
 
     .progress-heading {
@@ -934,9 +933,8 @@ styles.textContent = `
 
         height: 5px;
 
-        background: #e2e5e9;
+        background: var(--accent-light);
 
-        border-radius: 10px;
 
         margin: 8px 0;
 
@@ -949,11 +947,10 @@ styles.textContent = `
 
         height: 100%;
 
-        background: #5383bb;
+        background: var(--accent);
 
-        border-radius: 10px;
 
-        transition: width 0.2s;
+        transition: width 180ms var(--ease-out);
     }
 
     .progress-details {
@@ -980,7 +977,7 @@ styles.textContent = `
 
         #analysis-progress {
 
-            padding: 9px 10px;
+            padding: 0 0 6px;
         }
 
         .progress-heading {
