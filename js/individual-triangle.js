@@ -32,7 +32,7 @@ function format(value) {
         value.toFixed(1).replace(".", ",");
 }
 
-export function calculateTriangleStates(project, timepoint) {
+function calculateTriangleStates(project, timepoint) {
 
     return DIMENSIONS.map(dimension => {
 

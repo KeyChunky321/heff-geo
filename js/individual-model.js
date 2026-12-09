@@ -1,26 +1,6 @@
 
 import { CRITERIA, DIMENSIONS } from "./criteria.js";
-
-export const INDIVIDUAL_SCALE = {
-    min: -5,
-    max: 5,
-    step: 1
-};
-
-export const DEVELOPMENT_SCALE = {
-    min: -10,
-    max: 10
-};
-
-function createAssessment() {
-
-    return {
-        value: null,
-        situation: "",
-        justification: "",
-        sources: []
-    };
-}
+import { createAssessment } from "./model.js";
 
 function createAssessments() {
 

@@ -7,6 +7,5 @@ export {
 } from "./individual-graphics-core.js";
 
 export {
-    renderIndividualTriangle,
-    calculateTriangleStates
+    renderIndividualTriangle
 } from "./individual-triangle.js";

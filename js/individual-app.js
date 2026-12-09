@@ -25,11 +25,10 @@ import {
 
 import {
     exportIndividualProject,
-    importIndividualProject,
-    exportIndividualGraphic,
-    printIndividualReport
+    importIndividualProject
 } from "./individual-export.js";
 
+import { openCurrentPDF } from "./pdf-dialog.js";
 import { METHODOLOGY } from "./methodology.js";
 
 import "./individual-style.js";
@@ -329,15 +328,14 @@ app.innerHTML = `
 
         <section class="panel">
 
-            <h2>Nachhaltigkeitsentwicklungsdreieck</h2>
+            <h2>Nachhaltigkeitsdreieck</h2>
 
             <svg id="b-triangle"></svg>
 
             <p class="hint">
-                Tatsächliche mittlere Zustandsveränderung:
-                −10 bis +10.
-                Nur vollständig bewertete Kriterienpaare
-                werden berücksichtigt.
+                Zustandsbewertung: −5 bis +5. Entwicklung: −10 bis +10.
+                Für die Entwicklung werden ausschließlich vollständig
+                bewertete Kriterienpaare berücksichtigt.
             </p>
 
         </section>
@@ -529,7 +527,7 @@ app.innerHTML = `
 
             <div id="b-presentation-notes"></div>
 
-            <h2>Nachhaltigkeitsentwicklungsdreieck</h2>
+            <h2>Nachhaltigkeitsdreieck</h2>
 
             <svg id="b-presentation-triangle"></svg>
 
@@ -567,7 +565,7 @@ header.append(
 
     button("Projekt speichern", () => exportIndividualProject(project)),
 
-    button("Analyse exportieren", openExport),
+    button("Analyse exportieren", openCurrentPDF),
 
     button("Projekt zurücksetzen", () => {
 
@@ -1730,157 +1728,6 @@ $("b-import-file").onchange = async event => {
         event.target.value = "";
     }
 };
-
-function openExport() {
-
-    if (mode === "animation") {
-
-        alert("Bitte exportiere einen festen Untersuchungszeitpunkt.");
-
-        return;
-    }
-
-    const dialog = document.createElement("dialog");
-
-    dialog.innerHTML = `
-
-        <h2>Darstellung exportieren</h2>
-
-        <div class="field">
-
-            <label>Dateiformat</label>
-
-            <select id="b-export-format">
-
-                <option value="png">PNG</option>
-                <option value="svg">SVG</option>
-                <option value="pdf">PDF – vollständige Analyse</option>
-
-            </select>
-
-        </div>
-
-        <div class="field">
-
-            <label>Darstellung</label>
-
-            <select id="b-export-target">
-
-                <option value="radar">HEFF-Modell</option>
-
-                <option value="triangle">Nachhaltigkeitsdreieck</option>
-
-                <option value="chart">Verlaufsdiagramm</option>
-
-                <option value="presentation">Präsentation</option>
-
-            </select>
-
-        </div>
-
-        <div class="b-controls">
-
-            <button id="b-export-confirm">Exportieren</button>
-
-            <button id="b-export-cancel">Schließen</button>
-
-        </div>
-    `;
-
-    document.body.appendChild(dialog);
-
-    $("b-export-target").value =
-
-        mode === "presentation" ? "presentation" :
-
-        mode === "chart" ? "chart" : "radar";
-
-    $("b-export-cancel").onclick = () => dialog.close();
-
-    $("b-export-confirm").onclick = async () => {
-
-        $("b-export-confirm").disabled = true;
-
-        try {
-
-            renderEditGraphics();
-
-            renderChart();
-
-            renderPresentation();
-
-            const target = $("b-export-target").value;
-
-            const format = $("b-export-format").value;
-
-            const ids = {
-
-                radar: "b-radar",
-
-                triangle: "b-triangle",
-
-                chart: "b-chart",
-
-                presentation: "b-presentation-radar"
-            };
-
-            const svg = $(ids[target]);
-
-            const year = target === "presentation"
-
-                ? project.timepoints.find(
-
-                    p => p.id === $("b-presentation-year").value
-
-                )?.year
-
-                : activePoint().year;
-
-            const subtitle = target === "chart"
-
-                ? "Zeitliche Entwicklung"
-
-                : `Ausgang: ${project.baselineYear ?? "–"} · ` +
-
-                  `Untersuchung: ${year ?? "–"}`;
-
-            if (format === "pdf") {
-
-                dialog.close();
-
-                printIndividualReport(project, [
-
-                    { svg, subtitle }
-
-                ]);
-
-            } else {
-
-                await exportIndividualGraphic(
-
-                    svg, project, format, subtitle
-                );
-
-                dialog.close();
-            }
-
-        } catch (error) {
-
-            alert(error.message);
-
-        } finally {
-
-            if ($("b-export-confirm")) {
-
-                $("b-export-confirm").disabled = false;
-            }
-        }
-    };
-
-    dialog.addEventListener("close", () => dialog.remove());
-
-    dialog.showModal();
-}
 
 // ======================================
 // ANSICHTEN UND INITIALISIERUNG

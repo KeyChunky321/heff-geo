@@ -2,6 +2,8 @@
 import { CRITERIA, DIMENSIONS, CATEGORY_MODE } from "./criteria.js";
 
 const custom = CATEGORY_MODE === "custom";
+import { calculateDimension } from "./model.js";
+import { calculateDevelopment, calculateIndividualDimension } from "./individual-model.js";
 import { renderRadar } from "./radar.js";
 import { renderTriangle } from "./triangle.js";
 
@@ -93,33 +95,16 @@ function sortedPoints(project) {
 
 function development(project, point, criterion) {
 
-    const current = point.assessments[criterion.id]?.value;
-
-    if (!isIndividual(project)) return current;
-
-    const baseline =
-        project.baselineAssessments[criterion.id]?.value;
-
-    return Number.isFinite(current) &&
-        Number.isFinite(baseline)
-        ? current - baseline
-        : null;
+    return isIndividual(project)
+        ? calculateDevelopment(project, point, criterion.id)
+        : point.assessments[criterion.id]?.value;
 }
 
 function dimensionResult(project, point, dimension) {
 
-    const values = CRITERIA
-        .filter(c => c.dimension === dimension.id)
-        .map(c => development(project, point, c))
-        .filter(Number.isFinite);
-
-    return {
-        average: values.length
-            ? values.reduce((a, b) => a + b, 0) / values.length
-            : null,
-
-        count: values.length
-    };
+    return isIndividual(project)
+        ? calculateIndividualDimension(project, point, dimension.id)
+        : calculateDimension(point, dimension.id);
 }
 
 function addField(parent, label, value) {
@@ -602,7 +587,7 @@ function addYear(parent, project, point, registry) {
             return [
                 dimension.name,
                 score(result.average, 1),
-                `${result.count}/5`
+                `${result.assessed}/${result.total}`
             ];
         })
     );
@@ -696,7 +681,7 @@ function addDevelopment(parent, project) {
                     dimensionResult(project, point, dimension);
 
                 return score(result.average, 1) +
-                    ` (${result.count}/5)`;
+                    ` (${result.assessed}/${result.total})`;
             })
         ])
     );
@@ -948,7 +933,7 @@ function addComparison(parent, entries) {
                     dimensionResult(project, point, dimension);
 
                 return score(result.average, 1) +
-                    ` (${result.count}/5)`;
+                    ` (${result.assessed}/${result.total})`;
             })
         ])
     );

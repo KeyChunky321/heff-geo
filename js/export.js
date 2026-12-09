@@ -44,27 +44,21 @@ export function exportProject(project) {
         }
     );
 
+    download(blob, createFilename(project));
+}
+
+export function download(blob, filename) {
+
     const url = URL.createObjectURL(blob);
-
-    const link =
-        document.createElement("a");
-
+    const link = document.createElement("a");
     link.href = url;
-
-    link.download =
-        createFilename(project);
+    link.download = filename;
 
     document.body.appendChild(link);
-
     link.click();
-
     link.remove();
 
-    setTimeout(() => {
-
-        URL.revokeObjectURL(url);
-
-    }, 30000);
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
 // Gültige Jahreszahl überprüfen

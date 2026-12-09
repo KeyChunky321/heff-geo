@@ -1,5 +1,6 @@
 // Bedienelemente am Netzdiagramm: Darstellung anpassen und Grafik exportieren.
 
+import { download } from "./export.js";
 import { CRITERIA, DIMENSIONS } from "./criteria.js";
 import { loadProject } from "./storage.js";
 import { loadIndividualProject } from "./individual-storage.js";
@@ -7,10 +8,6 @@ import { DEFAULTS, getStyle, setStyle, resetStyle } from "./diagram-settings.js"
 
 const NS = "http://www.w3.org/2000/svg";
 const B = document.body.dataset.modelVariant === "B";
-
-const IDS = B
-    ? { radar: "b-radar", triangle: "b-triangle" }
-    : { radar: "radar", triangle: "triangle" };
 
 const destinationName = () => (
     document.getElementById(B ? "b-destination" : "destination")?.value || ""
@@ -119,15 +116,6 @@ const slug = text => text.replace(/[^\p{L}\p{N}-]+/gu, "-").replace(/^-+|-+$/g, 
 
 const fileName = (base, extension) =>
     `HEFF-${base}-${slug(destinationName()) || "Analyse"}.${extension}`;
-
-function download(blob, name) {
-    const url = URL.createObjectURL(blob);
-    const link = el("a", { href: url, download: name });
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
-}
 
 function svgSize(svg) {
     const box = svg.getAttribute("viewBox");
@@ -241,11 +229,9 @@ async function exportAnimation({ seconds, withTitle }) {
     const chunks = [];
     const stream = canvas.captureStream(30);
     const track = stream.getVideoTracks()[0];
-    const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
-    const finished = new Promise(resolve => { recorder.onstop = resolve; });
+    let recorder;
+    let finished;
     const previous = slider.value;
-
-    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
 
     function place(item, x, y, w, h) {
         const ratio = Math.min(w / item.width, h / item.height);
@@ -271,6 +257,9 @@ async function exportAnimation({ seconds, withTitle }) {
 
     try {
         await frame();
+        recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+        finished = new Promise(resolve => { recorder.onstop = resolve; });
+        recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
         recorder.start(250);
         const start = performance.now();
         for (;;) {
@@ -283,10 +272,16 @@ async function exportAnimation({ seconds, withTitle }) {
         }
         await new Promise(resolve => setTimeout(resolve, 300));
     } finally {
-        if (recorder.state !== "inactive") recorder.stop();
-        await finished;
-        slider.value = previous;
-        slider.dispatchEvent(new Event("input", { bubbles: true }));
+        try {
+            if (recorder && recorder.state !== "inactive") {
+                recorder.stop();
+                await finished;
+            }
+        } finally {
+            track.stop();
+            slider.value = previous;
+            slider.dispatchEvent(new Event("input", { bubbles: true }));
+        }
     }
 
     download(new Blob(chunks, { type: mime }), fileName("Animation", mime.startsWith("video/mp4") ? "mp4" : "webm"));

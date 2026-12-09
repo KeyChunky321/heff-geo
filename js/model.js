@@ -96,7 +96,7 @@ export function calculateDimension(
 
     const values = criteria
         .map(criterion =>
-            timepoint.assessments[criterion.id].value
+            timepoint.assessments[criterion.id]?.value
         )
         .filter(value => Number.isFinite(value));
 

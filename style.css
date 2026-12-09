@@ -1142,30 +1142,12 @@ dialog.heff-side-window {
 }
 
 #assessment-method-guide > summary {
-    display: flex;
-    align-items: center;
-    gap: 9px;
     padding: 12px;
     color: var(--accent-text);
     font-size: 14px;
     font-weight: 600;
-    list-style: none;
     cursor: pointer;
 }
-
-#assessment-method-guide > summary::-webkit-details-marker {
-    display: none;
-}
-
-.guide-chevron {
-    margin-left: auto;
-    font-size: 18px;
-}
-
-#assessment-method-guide[open] .guide-chevron {
-    transform: rotate(180deg);
-}
-
 
 /* ==========================================================================
    9  Rechtstexte

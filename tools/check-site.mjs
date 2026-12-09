@@ -40,6 +40,8 @@ for (const file of htmlFiles) {
 
     const html = read(file);
 
+    if (/^google[0-9a-f]+\.html$/.test(file) && html.trim() === "google-site-verification: " + file) continue;
+
     if (!/<html[^>]*\slang="de"/.test(html)) fail(`${file}: lang="de" fehlt`);
     if (!/<meta charset="UTF-8">/i.test(html)) fail(`${file}: meta charset fehlt`);
     if (!/<meta name="viewport"/.test(html)) fail(`${file}: meta viewport fehlt`);

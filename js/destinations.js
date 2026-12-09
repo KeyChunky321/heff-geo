@@ -1,22 +1,27 @@
 
 import {
     createProject,
-    getActiveTimepoint
+    getActiveTimepoint,
+    calculateDimension
 } from "./model.js";
 
 import {
     loadProject,
-    saveProject
+    saveProject,
+    completeProjectAssessments
 } from "./storage.js";
 
 import {
     createIndividualProject,
-    getIndividualActiveTimepoint
+    getIndividualActiveTimepoint,
+    calculateDevelopment,
+    calculateIndividualDimension
 } from "./individual-model.js";
 
 import {
     loadIndividualProject,
-    saveIndividualProject
+    saveIndividualProject,
+    completeIndividualAssessments
 } from "./individual-storage.js";
 
 import { CRITERIA, DIMENSIONS, CATEGORY_MODE } from "./criteria.js";
@@ -31,9 +36,7 @@ import {
     svgNode
 } from "./individual-graphics.js";
 
-import {
-    exportIndividualGraphic
-} from "./individual-export.js";
+import { openPDFDialog } from "./pdf-dialog.js";
 
 const individual =
     document.body.dataset.modelVariant === "B";
@@ -65,11 +68,6 @@ const colors = [
     "#41936b",
     "#9257a5"
 ];
-
-function clone(value) {
-
-    return JSON.parse(JSON.stringify(value));
-}
 
 function library() {
 
@@ -119,16 +117,16 @@ function archiveCurrent() {
 
     if (index >= 0) {
 
-        items[index] = clone(project);
+        items[index] = project;
 
     } else {
 
-        items.push(clone(project));
+        items.push(project);
     }
 
     saveLibrary(items);
 
-    return project;
+    return { currentId: project.id, items };
 }
 
 function element(tag, text = "") {
@@ -170,7 +168,7 @@ function openProject(project) {
 
     archiveCurrent();
 
-    if (!save(clone(project))) {
+    if (!save(project)) {
 
         throw new Error("Projekt konnte nicht geöffnet werden.");
     }
@@ -333,43 +331,6 @@ style.textContent = `
 
         overflow-x: auto;
     }
-
-    @media print {
-
-        body.heff-comparison-print > :not(
-            .heff-library-dialog[open]
-        ) {
-
-            display: none !important;
-        }
-
-        body.heff-comparison-print .heff-library-dialog {
-
-            position: static;
-
-            width: 100%;
-
-            max-height: none;
-
-            overflow: visible;
-
-            border: 0;
-
-            padding: 0;
-        }
-
-        body.heff-comparison-print
-        .heff-library-controls {
-
-            display: none !important;
-        }
-
-        body.heff-comparison-print
-        .heff-comparison-card {
-
-            break-inside: avoid;
-        }
-    }
 `;
 
 document.head.appendChild(style);
@@ -394,9 +355,7 @@ function openDialog() {
 
 function showLibrary() {
 
-    const current = archiveCurrent();
-
-    const items = library();
+    const { currentId, items } = archiveCurrent();
 
     const dialog = openDialog();
 
@@ -428,7 +387,11 @@ function showLibrary() {
 
     const selected = new Set();
 
+    const complete = individual ? completeIndividualAssessments : completeProjectAssessments;
+
     items.forEach(project => {
+
+        complete(project);
 
         const row = element("div");
 
@@ -472,7 +435,7 @@ function showLibrary() {
 
         row.append(checkbox, title);
 
-        if (project.id === current.id) {
+        if (project.id === currentId) {
 
             row.appendChild(element("span", "Aktiv"));
 
@@ -585,15 +548,7 @@ function criterionValue(project, point, criterion) {
         return point.assessments[criterion.id].value;
     }
 
-    const a = project.baselineAssessments[criterion.id].value;
-
-    const b = point.assessments[criterion.id].value;
-
-    return Number.isFinite(a) && Number.isFinite(b)
-
-        ? b - a
-
-        : null;
+    return calculateDevelopment(project, point, criterion.id);
 }
 
 function format(value) {
@@ -1051,23 +1006,9 @@ function showComparison(projects) {
 
             entries.forEach(entry => {
 
-                const values = CRITERIA.filter(
-
-                    c => c.dimension === dimension.id
-
-                ).map(c =>
-
-                    criterionValue(entry.project, entry.point, c)
-
-                ).filter(Number.isFinite);
-
-                const average = values.length
-
-                    ? values.reduce((a, b) => a + b, 0) /
-
-                        values.length
-
-                    : null;
+                const { average, assessed, total } = individual
+                    ? calculateIndividualDimension(entry.project, entry.point, dimension.id)
+                    : calculateDimension(entry.point, dimension.id);
 
                 row.appendChild(element(
 
@@ -1075,7 +1016,7 @@ function showComparison(projects) {
 
                     format(average) +
 
-                    ` (${values.length}/5)`
+                    ` (${assessed}/${total})`
                 ));
             });
 
@@ -1098,55 +1039,10 @@ function showComparison(projects) {
 
     controls.append(
 
-        button("PNG", () => exportOverlay("png")),
-
-        button("SVG", () => exportOverlay("svg")),
-
-        button("PDF / Drucken", () => {
-
-            document.body.classList.add(
-
-                "heff-comparison-print"
-            );
-
-            try {
-
-                window.print();
-
-            } finally {
-
-                document.body.classList.remove(
-
-                    "heff-comparison-print"
-                );
-            }
-        }),
+        button("Vergleich exportieren", () => openPDFDialog(projects, entries)),
 
         button("Schließen", () => dialog.close())
     );
-
-    async function exportOverlay(format) {
-
-        try {
-
-            renderOverlay(overlay, entries);
-
-            await exportIndividualGraphic(
-
-                overlay,
-
-                { destination: "Destinationsvergleich-" + variant },
-
-                format,
-
-                "Vergleich der Entwicklungen"
-            );
-
-        } catch (error) {
-
-            alert(error.message);
-        }
-    }
 
     dialog.append(
 

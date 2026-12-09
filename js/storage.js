@@ -8,7 +8,7 @@ const STORAGE_KEY = CATEGORY_MODE === "custom"
 
 // Fehlende Kriterien (z. B. nach Änderung der Kategorien) ergänzen.
 
-function complete(project) {
+export function completeProjectAssessments(project) {
 
     project.baselineNotes ??= {};
 
@@ -68,7 +68,7 @@ export function loadProject() {
             throw new Error("Ungültige Projektdatei");
         }
 
-        return complete(project);
+        return completeProjectAssessments(project);
 
     } catch (error) {
 

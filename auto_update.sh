@@ -16,7 +16,7 @@ while true; do
 
         elif [ "$(git rev-list --count 'HEAD..@{u}')" -gt 0 ]; then
             echo "Neue Updates verfügbar."
-            git pull --ff-only
+            git merge --ff-only '@{u}'
 
         else
             echo "Keine neuen Updates verfügbar."

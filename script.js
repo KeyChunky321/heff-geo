@@ -1,5 +1,6 @@
 
 import { CRITERIA, DIMENSIONS } from "./js/criteria.js";
+import { createCriterionGuide, METHODOLOGY } from "./js/methodology.js";
 
 import {
     createProject,
@@ -226,8 +227,6 @@ function updateAssessment() {
 
         <h3>${escapeHtml(criterion.name)}</h3>
 
-        <p>${escapeHtml(criterion.description)}</p>
-
         <label for="score">Bewertung</label>
 
         <select id="score">
@@ -247,14 +246,6 @@ function updateAssessment() {
             }).join("")}
 
         </select>
-
-        <h4>Bewertungshilfen</h4>
-
-        <ul>
-            ${criterion.aspects.map(aspect =>
-                `<li>${escapeHtml(aspect)}</li>`
-            ).join("")}
-        </ul>
 
         <label for="baseline-note">
             Ausgangssituation
@@ -302,6 +293,16 @@ function updateAssessment() {
 
     const baseline =
         document.getElementById("baseline-note");
+
+    if (METHODOLOGY[criterion.id]) {
+        const guide = document.createElement("details");
+        guide.id = "assessment-method-guide";
+
+        const summary = document.createElement("summary");
+        summary.textContent = "Bewertungshilfe";
+        guide.append(summary, createCriterionGuide(criterion.id));
+        document.querySelector('label[for="baseline-note"]').before(guide);
+    }
 
     baseline.value =
         project.baselineNotes[criterion.id];

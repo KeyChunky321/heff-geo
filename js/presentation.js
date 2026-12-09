@@ -196,7 +196,7 @@ view.innerHTML = `
         <div id="presentation-triangle-panel">
 
             <h3>
-                Nachhaltigkeitsentwicklungsdreieck
+                Nachhaltigkeitsdreieck
             </h3>
 
             <svg id="presentation-triangle"

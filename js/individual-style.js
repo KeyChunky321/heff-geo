@@ -233,11 +233,6 @@ style.textContent = `
         background: rgba(20, 25, 35, 0.4);
     }
 
-    #individual-print-report {
-
-        display: none;
-    }
-
     @media(max-width: 900px) {
 
         .b-project-settings {
@@ -266,59 +261,6 @@ style.textContent = `
         .b-score-summary strong {
 
             font-size: 13px;
-        }
-    }
-
-    @media print {
-
-        @page {
-
-            size: A4;
-
-            margin: 15mm;
-        }
-
-        body > :not(#individual-print-report) {
-
-            display: none !important;
-        }
-
-        #individual-print-report {
-
-            display: block !important;
-
-            font-family: Arial, sans-serif;
-
-            font-size: 11pt;
-
-            color: #222222;
-        }
-
-        #individual-print-report svg {
-
-            width: 100%;
-
-            height: auto;
-
-            max-height: 230mm;
-
-            break-inside: avoid;
-        }
-
-        #individual-print-report section {
-
-            break-inside: avoid;
-
-            border-bottom: 1px solid #dddddd;
-
-            padding: 10px 0;
-
-            overflow-wrap: anywhere;
-        }
-
-        #individual-print-report p {
-
-            white-space: pre-wrap;
         }
     }
 `;

@@ -5,6 +5,7 @@ import {
 } from "./individual-model.js";
 
 import { CRITERIA, CATEGORY_MODE } from "./criteria.js";
+import { createAssessment } from "./model.js";
 
 const STORAGE_KEY = CATEGORY_MODE === "custom"
     ? "heff-individual-project-custom-v1"
@@ -12,7 +13,7 @@ const STORAGE_KEY = CATEGORY_MODE === "custom"
 
 // Fehlende Kriterien (z. B. nach Änderung der Kategorien) ergänzen.
 
-function complete(project) {
+export function completeIndividualAssessments(project) {
 
     const fill = assessments => {
 
@@ -20,12 +21,7 @@ function complete(project) {
 
             if (assessments && !assessments[criterion.id]) {
 
-                assessments[criterion.id] = {
-                    value: null,
-                    situation: "",
-                    justification: "",
-                    sources: []
-                };
+                assessments[criterion.id] = createAssessment();
             }
         });
     };
@@ -98,7 +94,7 @@ export function loadIndividualProject() {
         return createIndividualProject();
     }
 
-    const project = complete(JSON.parse(saved));
+    const project = completeIndividualAssessments(JSON.parse(saved));
 
     if (!validProject(project)) {
 
@@ -137,9 +133,4 @@ export function saveIndividualProject(project) {
 
         return false;
     }
-}
-
-export function clearIndividualProject() {
-
-    localStorage.removeItem(STORAGE_KEY);
 }

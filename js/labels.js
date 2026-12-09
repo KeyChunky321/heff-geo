@@ -15,10 +15,6 @@ const CENTER = 400;
 
 const LABEL_RADIUS = 405;
 
-const BASE_RADIUS = 220;
-
-const STEP_SIZE = 30;
-
 // Kurze, verständliche Achsenbeschriftungen
 
 const SHORT_LABELS = {
