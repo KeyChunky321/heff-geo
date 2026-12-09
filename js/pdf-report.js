@@ -564,7 +564,7 @@ function addYear(parent, project, point, registry) {
 
     element(
         "p",
-        `Auswertbare Entwicklungen: ${assessed}/15`,
+        `Auswertbare Entwicklungen: ${assessed}/${CRITERIA.length}`,
         section,
         "muted"
     );
@@ -938,7 +938,7 @@ function addComparison(parent, entries) {
         ])
     );
 
-    element("h3", "Vergleich aller 15 Kriterien", section);
+    element("h3", `Vergleich aller ${CRITERIA.length} Kriterien`, section);
 
     table(
         section,
