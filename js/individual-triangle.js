@@ -84,7 +84,8 @@ function calculateTriangleStates(project, timepoint) {
 export function renderIndividualTriangle(
     svg,
     project,
-    timepoint
+    timepoint,
+    { interpolated = false } = {}
 ) {
 
     svg.replaceChildren();
@@ -96,9 +97,6 @@ export function renderIndividualTriangle(
     const dimensions = calculateTriangleStates(
         project, timepoint
     );
-
-    const interpolated = !Number.isInteger(timepoint.year)
-        && Number.isFinite(timepoint.year);
 
     function point(index, value) {
 

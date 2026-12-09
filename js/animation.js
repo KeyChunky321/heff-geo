@@ -1,6 +1,27 @@
 
 import { CRITERIA } from "./criteria.js";
 
+export function animationSliderStep(firstYear, lastYear) {
+    // Auch bei langen Zeiträumen braucht jedes Jahr eine eigene Reglerstufe.
+    return 10 ** -Math.max(3, Math.ceil(Math.log10(lastYear - firstYear)));
+}
+
+export function findAnimationPoint(points, year, sliderStep = 0) {
+    const span = points.at(-1).year - points[0].year;
+    let distance = span * sliderStep / 2 + 1e-7;
+    let nearest;
+
+    for (const point of points) {
+        const difference = Math.abs(point.year - year);
+        if (difference < distance) {
+            distance = difference;
+            nearest = point;
+        }
+    }
+
+    return nearest;
+}
+
 export function createAnimation(container, project, actions) {
 
     let frameId = null;
@@ -176,7 +197,7 @@ export function createAnimation(container, project, actions) {
         };
     }
 
-    function display() {
+    function display(sliderStep = 0) {
 
         if (points.length < 2) return;
 
@@ -188,9 +209,10 @@ export function createAnimation(container, project, actions) {
         const year = firstYear +
             (lastYear - firstYear) * position;
 
-        const exact = points.find(
-            item => Math.abs(item.year - year) < 0.00001
-        );
+        const exact = findAnimationPoint(points, year, sliderStep);
+        if (exact && sliderStep) {
+            position = (exact.year - firstYear) / (lastYear - firstYear);
+        }
 
         let preview;
         let isExact = false;
@@ -221,7 +243,7 @@ export function createAnimation(container, project, actions) {
         }
 
         yearDisplay.textContent =
-            "Jahr " + Math.floor(year + 0.00001);
+            "Jahr " + (exact?.year ?? Math.floor(year + 1e-7));
 
         if (exact?.id === "baseline") {
 
@@ -305,7 +327,7 @@ export function createAnimation(container, project, actions) {
         frameId = requestAnimationFrame(tick);
     }
 
-    function seek(value) {
+    function seek(value, sliderStep = 0) {
 
         pause();
 
@@ -316,7 +338,7 @@ export function createAnimation(container, project, actions) {
             Math.min(1, value)
         );
 
-        display();
+        display(sliderStep);
     }
 
     function refresh() {
@@ -343,6 +365,8 @@ export function createAnimation(container, project, actions) {
 
             const last =
                 points[points.length - 1].year;
+
+            slider.step = animationSliderStep(first, last);
 
             position = Number.isInteger(active?.year)
                 ? (active.year - first) / (last - first)
@@ -378,7 +402,7 @@ export function createAnimation(container, project, actions) {
 
     slider.addEventListener("input", () => {
 
-        seek(Number(slider.value));
+        seek(Number(slider.value), Number(slider.step));
     });
 
     startButton.addEventListener("click", () => {

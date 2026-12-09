@@ -53,6 +53,7 @@ function openDialog(id, title, body) {
     dialog.addEventListener("close", () => dialog.remove());
     document.body.append(dialog);
     dialog.showModal();
+    return dialog;
 }
 
 // ---------- Darstellung anpassen ----------
@@ -203,7 +204,9 @@ async function exportGraphic({ target, format, scale, transparent, withTitle }) 
 
 // Animation als Video: der Zeitregler wird durchgefahren, jedes Bild aus Netzdiagramm und Dreieck zusammengesetzt.
 
-async function exportAnimation({ seconds, withTitle }) {
+let recordingAnimation = false;
+
+async function exportAnimation({ seconds, withTitle, dialog }) {
 
     const slider = document.getElementById(ANIM.slider);
 
@@ -213,6 +216,10 @@ async function exportAnimation({ seconds, withTitle }) {
 
     if (slider.offsetParent === null) {
         throw new Error("Bitte zuerst in den Animationsmodus wechseln.");
+    }
+
+    if (recordingAnimation) {
+        throw new Error("Bitte warte, bis die vorige Aufnahme beendet ist.");
     }
 
     const mime = typeof MediaRecorder === "undefined"
@@ -233,6 +240,13 @@ async function exportAnimation({ seconds, withTitle }) {
     let finished;
     const previous = slider.value;
 
+    const active = () => dialog.isConnected && dialog.open && !slider.disabled && slider.offsetParent !== null;
+
+    function seek(value) {
+        slider.value = value;
+        slider.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
     function place(item, x, y, w, h) {
         const ratio = Math.min(w / item.width, h / item.height);
         const dw = item.width * ratio, dh = item.height * ratio;
@@ -241,6 +255,8 @@ async function exportAnimation({ seconds, withTitle }) {
 
     async function frame() {
         const [a, b] = await Promise.all([toImage(radar), toImage(triangle)]);
+        if (!active()) return;
+
         context.fillStyle = "#ffffff";
         context.fillRect(0, 0, W, H);
         context.fillStyle = "#243247";
@@ -255,22 +271,25 @@ async function exportAnimation({ seconds, withTitle }) {
         track.requestFrame?.();
     }
 
+    recordingAnimation = true;
     try {
+        seek(0);
         await frame();
+        if (!active()) return;
+
         recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
         finished = new Promise(resolve => { recorder.onstop = resolve; });
         recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
         recorder.start(250);
         const start = performance.now();
-        for (;;) {
+        while (active()) {
             const progress = Math.min(1, (performance.now() - start) / (seconds * 1000));
-            slider.value = String(progress);
-            slider.dispatchEvent(new Event("input", { bubbles: true }));
+            seek(progress);
             await frame();
             if (progress >= 1) break;
             await new Promise(resolve => setTimeout(resolve, 4));
         }
-        await new Promise(resolve => setTimeout(resolve, 300));
+        if (active()) await new Promise(resolve => setTimeout(resolve, 300));
     } finally {
         try {
             if (recorder && recorder.state !== "inactive") {
@@ -279,10 +298,13 @@ async function exportAnimation({ seconds, withTitle }) {
             }
         } finally {
             track.stop();
-            slider.value = previous;
-            slider.dispatchEvent(new Event("input", { bubbles: true }));
+            recordingAnimation = false;
+            if (active()) seek(previous);
         }
     }
+
+    if (!active()) return;
+    if (!chunks.length) throw new Error("Die Videoaufnahme enthält keine Bilder.");
 
     download(new Blob(chunks, { type: mime }), fileName("Animation", mime.startsWith("video/mp4") ? "mp4" : "webm"));
 }
@@ -359,7 +381,7 @@ function openExportDialog(preselect = "") {
 
             if (target.value === "__animation") {
                 message.textContent = "Video wird aufgenommen, bitte warten …";
-                await exportAnimation({ seconds: Number(seconds.value), withTitle: title.checked });
+                await exportAnimation({ seconds: Number(seconds.value), withTitle: title.checked, dialog });
                 message.textContent = "";
             } else if (format.value === "csv") {
                 exportCsv();
@@ -377,7 +399,7 @@ function openExportDialog(preselect = "") {
         }
     };
 
-    openDialog("heff-export-dialog", "Grafik exportieren", el("div", { className: "heff-tool-form" },
+    const dialog = openDialog("heff-export-dialog", "Grafik exportieren", el("div", { className: "heff-tool-form" },
         l1, target, l2, format, l3, scale, l4, bg, l5, seconds, titleLabel, message, run));
 }
 
@@ -584,13 +606,18 @@ function attachAnimationExport() {
 
     if (!slider || document.getElementById("heff-animation-export")) return;
 
-    slider.parentElement.append(el("button", {
+    const button = el("button", {
         type: "button",
         id: "heff-animation-export",
+        disabled: slider.disabled,
         textContent: "Animation exportieren",
         title: "Animation als Video speichern",
         onclick: () => openExportDialog("__animation")
-    }));
+    });
+
+    slider.parentElement.append(button);
+    new MutationObserver(() => { button.disabled = slider.disabled; })
+        .observe(slider, { attributeFilter: ["disabled"] });
 }
 
 attachTools();

@@ -1,4 +1,5 @@
 import { onStyleChange } from "./diagram-settings.js";
+import { animationSliderStep, findAnimationPoint } from "./animation.js";
 
 import { CRITERIA, DIMENSIONS, readableColor } from "./criteria.js";
 
@@ -384,8 +385,10 @@ app.innerHTML = `
                    aria-label="Zeitpunkt der Animation"
                    type="range"
                    min="0"
-                   max="1000"
-                   value="0">
+                   max="1"
+                   step="0.001"
+                   value="0"
+                   disabled>
 
             <div class="b-controls">
 
@@ -1143,7 +1146,12 @@ function animationPoints() {
     return points;
 }
 
-function renderAnimation() {
+const animationSlider = $("b-animation-slider");
+const animationControls = [
+    animationSlider, $("b-play"), $("b-animation-start"), $("b-animation-end"), $("b-speed")
+];
+
+function renderAnimation(sliderStep = 0) {
 
     const points = animationPoints();
 
@@ -1155,15 +1163,13 @@ function renderAnimation() {
         $("b-animation-status").textContent =
             "Lege weitere Untersuchungsjahre fest.";
 
-        $("b-play").disabled = true;
+        animationSlider.value = 0;
 
         $("b-animation-radar").replaceChildren();
         $("b-animation-triangle").replaceChildren();
 
         return;
     }
-
-    $("b-play").disabled = false;
 
     const first = points[0].year;
 
@@ -1186,7 +1192,10 @@ function renderAnimation() {
         }
     }
 
-    const exact = points.find(p => Math.abs(p.year - year) < 1e-7);
+    const exact = findAnimationPoint(points, year, sliderStep);
+    if (exact && sliderStep) {
+        animationPosition = (exact.year - first) / (last - first);
+    }
 
     let preview = exact;
 
@@ -1220,25 +1229,23 @@ function renderAnimation() {
 
     $("b-animation-year").textContent =
 
-        "Jahr " + Math.floor(year + 1e-7);
+        "Jahr " + (exact?.year ?? Math.floor(year + 1e-7));
 
     $("b-animation-status").textContent =
+        exact?.id === "baseline"
+            ? "Ausgangssituation – Referenzzustand"
+            : exact
+                ? "Festgelegter Untersuchungszeitpunkt"
+                : "Interpolierte Zwischenwerte – keine erhobenen Bewertungen";
 
-        exact
-
-            ? "Festgelegter Untersuchungszeitpunkt"
-
-            : "Interpolierte Zwischenwerte – keine erhobenen Bewertungen";
-
-    $("b-animation-slider").value =
-        Math.round(animationPosition * 1000);
+    animationSlider.value = animationPosition;
 
     renderIndividualRadar(
         $("b-animation-radar"), project, preview
     );
 
     renderIndividualTriangle(
-        $("b-animation-triangle"), project, preview
+        $("b-animation-triangle"), project, preview, { interpolated: !exact }
     );
 
     if (!exact) {
@@ -1247,15 +1254,6 @@ function renderAnimation() {
             .querySelectorAll("title")
             .forEach(node => node.remove());
 
-        $("b-animation-triangle")
-            .querySelectorAll("text")
-            .forEach(node => {
-
-                if (/^[+-]?\d+,\d$/.test(node.textContent)) {
-
-                    node.remove();
-                }
-            });
     }
 }
 
@@ -1322,13 +1320,13 @@ $("b-play").onclick = () => {
     frameId = requestAnimationFrame(animate);
 };
 
-$("b-animation-slider").oninput = event => {
+animationSlider.oninput = () => {
 
     stopAnimation();
 
-    animationPosition = Number(event.target.value) / 1000;
+    animationPosition = Number(animationSlider.value);
 
-    renderAnimation();
+    renderAnimation(Number(animationSlider.step));
 };
 
 $("b-animation-start").onclick = () => {
@@ -1773,6 +1771,13 @@ function showMode(value) {
         .classList.toggle("intro-compact", mode !== "edit");
 
     if (mode === "animation") {
+
+        const points = animationPoints();
+        const available = points.length >= 2;
+        animationControls.forEach(control => { control.disabled = !available; });
+        if (available) {
+            animationSlider.step = animationSliderStep(points[0].year, points.at(-1).year);
+        }
 
         animationPosition = 0;
 
