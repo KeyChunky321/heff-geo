@@ -1,4 +1,4 @@
-
+import { pine, teal, lavender, grid, border } from "./palette.js";
 import { calculateAllDimensions } from "./model.js";
 import { DIMENSIONS } from "./criteria.js";
 import { getStyle } from "./diagram-settings.js";
@@ -36,11 +36,11 @@ function getPoint(index, value) {
 
 function getColor(value) {
 
-    if (value === null) return "#aaaaaa";
-    if (value > 0) return "#29864f";
-    if (value < 0) return "#c74444";
+    if (value === null) return pine;
+    if (value > 0) return pine;
+    if (value < 0) return teal;
 
-    return "#888888";
+    return pine;
 }
 
 function formatValue(value) {
@@ -74,7 +74,7 @@ export function renderTriangle(svg, timepoint) {
         svg.appendChild(element("polygon", {
             points: points,
             fill: "none",
-            stroke: value === 0 ? "#888888" : "#dddddd",
+            stroke: value === 0 ? pine : grid,
             "stroke-width": value === 0 ? 2 : 0.8,
             "stroke-dasharray": value === 0
                 ? "5 4"
@@ -93,7 +93,7 @@ export function renderTriangle(svg, timepoint) {
             y1: CENTER_Y,
             x2: outer.x,
             y2: outer.y,
-            stroke: "#cccccc",
+            stroke: border,
             "stroke-width": 1
         }));
     });
@@ -132,7 +132,7 @@ export function renderTriangle(svg, timepoint) {
             cy: point.y,
             r: 6,
             fill: getColor(result.average),
-            stroke: "#ffffff",
+            stroke: lavender,
             "stroke-width": 1.5
         }));
     });
@@ -197,7 +197,7 @@ export function renderTriangle(svg, timepoint) {
             y: position.y + 36,
             "text-anchor": "middle",
             "font-size": 10,
-            fill: "#777777"
+            fill: pine
         });
 
         coverage.textContent =
@@ -213,7 +213,7 @@ export function renderTriangle(svg, timepoint) {
         y: 382,
         "text-anchor": "middle",
         "font-size": 11,
-        fill: "#64748B"
+        fill: pine
     });
 
     scaleLabel.textContent =

@@ -1,3 +1,4 @@
+import { pine, teal, lavender } from "./palette.js";
 import { onStyleChange } from "./diagram-settings.js";
 import { animationSliderStep, findAnimationPoint } from "./animation.js";
 
@@ -687,9 +688,9 @@ function renderAssessment() {
 
     $("b-difference").style.color =
 
-        difference > 0 ? "#29864f" :
+        difference > 0 ? pine :
 
-        difference < 0 ? "#c74444" : "#5B6675";
+        difference < 0 ? teal : pine;
 
     $("b-guide").open = guideOpen;
 
@@ -1573,7 +1574,7 @@ function renderPresentation() {
                 width: 320,
                 height: 150,
                 rx: 8,
-                fill: "#ffffff",
+                fill: lavender,
                 stroke: entry.color
             }));
 
@@ -1624,7 +1625,7 @@ function renderPresentation() {
                 y: textY,
                 "font-size": 14,
                 "font-weight": 600,
-                fill: "#444444"
+                fill: teal
 
             }, "Entwicklung: " + scoreText(entry.difference)));
 
@@ -1649,7 +1650,7 @@ function renderPresentation() {
                     x: x + 12,
                     y: textY,
                     "font-size": 13,
-                    fill: "#333333"
+                    fill: teal
 
                 }, text));
 

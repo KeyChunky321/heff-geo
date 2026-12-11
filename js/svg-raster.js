@@ -1,3 +1,4 @@
+import { lavender } from "./palette.js";
 // Gemeinsame Hilfen: SVG-Text in Bilddateien umwandeln (PNG) und Dateien herunterladen.
 // Wird vom Standardmodell (Sammel-Export, PDF) und von den eigenen Netzdiagrammen benutzt.
 
@@ -22,7 +23,7 @@ export function svgDimensions(svg) {
 // SVG-Element in einen eigenständigen Text mit fester Größe verwandeln.
 // Die Größe ist wichtig: Ohne width/height rastert der Browser SVG-Bilder in Standardgröße.
 
-export function serializeSvg(svg, { width, background = "#ffffff" } = {}) {
+export function serializeSvg(svg, { width, background = lavender } = {}) {
 
     const clone = svg.cloneNode(true);
     const size = svgDimensions(svg);
@@ -98,7 +99,7 @@ export async function markupToCanvas(markup, width, height, maxSide = 4096) {
 
 // SVG-Element → PNG (Blob) mit gewünschter Breite in Pixeln.
 
-export async function svgToPngBlob(svg, { width = 2400, background = "#ffffff" } = {}) {
+export async function svgToPngBlob(svg, { width = 2400, background = lavender } = {}) {
 
     const { markup, width: w, height: h } = serializeSvg(svg, { width, background });
 

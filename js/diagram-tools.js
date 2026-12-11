@@ -1,3 +1,4 @@
+import { teal, lavender, seriesColors } from "./palette.js";
 // Bedienelemente am Netzdiagramm: Darstellung anpassen und Grafik exportieren.
 
 import { download } from "./export.js";
@@ -150,7 +151,7 @@ function prepare(svg, { title, transparent }) {
         text.setAttribute("text-anchor", "middle");
         text.setAttribute("font-size", 30);
         text.setAttribute("font-weight", 700);
-        text.setAttribute("fill", "#243247");
+        text.setAttribute("fill", teal);
         text.textContent = title;
         clone.prepend(text);
     }
@@ -160,7 +161,7 @@ function prepare(svg, { title, transparent }) {
         rect.setAttribute("y", y - top);
         rect.setAttribute("width", w);
         rect.setAttribute("height", h + top);
-        rect.setAttribute("fill", "#ffffff");
+        rect.setAttribute("fill", lavender);
         clone.prepend(rect);
     }
     return { clone, width: w, height: h + top };
@@ -341,9 +342,9 @@ async function exportAnimation({ seconds, withTitle, dialog }) {
         const [a, b] = await Promise.all([toImage(radar), toImage(triangle)]);
         if (!active()) return;
 
-        context.fillStyle = "#ffffff";
+        context.fillStyle = lavender;
         context.fillRect(0, 0, W, H);
-        context.fillStyle = "#243247";
+        context.fillStyle = teal;
         context.font = "700 34px Arial, sans-serif";
         context.textAlign = "left";
         context.fillText(withTitle ? (destinationName() || "HEFF-Modell") : "", 50, 60);
@@ -432,7 +433,7 @@ function openExportDialog(preselect = "") {
     const [l1, , target] = select("exp-target", "Grafik", options);
     const [l2, , format] = select("exp-format", "Format", [["png", "PNG (Bild)"]]);
     const [l3, , scale] = select("exp-scale", "Auflösung", [["1", "Standard"], ["2", "Hoch (2×)"], ["4", "Sehr hoch (4×)"]]);
-    const [l4, , bg] = select("exp-bg", "Hintergrund", [["white", "Weiß"], ["transparent", "Transparent"]]);
+    const [l4, , bg] = select("exp-bg", "Hintergrund", [["opaque", "Flieder"], ["transparent", "Transparent"]]);
     const [l5, , seconds] = select("exp-seconds", "Dauer des Videos", [["6", "6 Sekunden"], ["10", "10 Sekunden"], ["20", "20 Sekunden"]]);
     const title = el("input", { type: "checkbox", id: "exp-title", checked: true });
     const titleLabel = el("label", {}, title, " Titel (Destination) einfügen");
@@ -522,7 +523,7 @@ function openExportDialog(preselect = "") {
 // ---------- Eigene Kategorien  ----------
 
 const CATEGORY_KEY = "heff-categories-v1";
-const PALETTE = { G4: "#8E44AD", G5: "#C0392B", G6: "#16A085" };
+const PALETTE = { G4: teal, G5: seriesColors[4], G6: seriesColors[5] };
 
 function openCategoryDialog() {
 

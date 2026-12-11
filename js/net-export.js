@@ -1,3 +1,4 @@
+import { pine, teal, grid } from "./palette.js";
 // Export der eigenen Netzdiagramme: einzelne Dateien (PNG, SVG), alle Grafiken gesammelt (ZIP)
 // und ein PDF-Dokument mit allen Diagrammen. Alles läuft lokal im Browser.
 
@@ -123,9 +124,9 @@ export async function createChartsPdf(charts, { onProgress = () => {} } = {}) {
     const flow = new PdfFlow(doc, {
         footer(page, number, total) {
             const y = A4.height - mm(12);
-            page.line(mm(17), y - 5, A4.width - mm(17), y - 5, { color: "#DCE1E7", width: 0.5 });
-            page.text("HEFF-Modell · " + heading + " · " + date, mm(17), y, { size: 8, color: "#64748B" });
-            page.text(`Seite ${number} von ${total}`, A4.width - mm(17), y, { size: 8, color: "#64748B", align: "right" });
+            page.line(mm(17), y - 5, A4.width - mm(17), y - 5, { color: grid, width: 0.5 });
+            page.text("HEFF-Modell · " + heading + " · " + date, mm(17), y, { size: 8, color: pine });
+            page.text(`Seite ${number} von ${total}`, A4.width - mm(17), y, { size: 8, color: pine, align: "right" });
         }
     });
 
@@ -137,7 +138,7 @@ export async function createChartsPdf(charts, { onProgress = () => {} } = {}) {
 
         if (i > 0) flow.newPage();
 
-        flow.heading(2, chart.name || "Diagramm " + (i + 1), { color: "#243247" });
+        flow.heading(2, chart.name || "Diagramm " + (i + 1), { color: teal });
 
         const parts = [];
 
@@ -145,7 +146,7 @@ export async function createChartsPdf(charts, { onProgress = () => {} } = {}) {
 
         parts.push(`Diagramm ${i + 1} von ${charts.length}`);
 
-        flow.paragraph(parts.join(" · "), { size: 9, color: "#64748B", after: 8 });
+        flow.paragraph(parts.join(" · "), { size: 9, color: pine, after: 8 });
 
         // Bild: so groß wie möglich, die Werttabelle soll auf dieselbe Seite passen
 
@@ -183,7 +184,7 @@ export async function createChartsPdf(charts, { onProgress = () => {} } = {}) {
 
         flow.image(imageId, SIZE, SIZE, { maxWidth: size, maxHeight: size });
 
-        notes.forEach(note => flow.paragraph(note, { size: 9, color: "#475569", after: 3 }));
+        notes.forEach(note => flow.paragraph(note, { size: 9, color: teal, after: 3 }));
 
         if (tableOnNextPage) {
             flow.newPage();

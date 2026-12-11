@@ -1,3 +1,4 @@
+import { teal, lavender, grid } from "./palette.js";
 // Eigener PDF-Erzeuger ohne Fremdbibliothek und ohne Druckfenster des Browsers.
 //
 //   PdfDocument  – schreibt die PDF-Datei (Seiten, Schriften, Bilder, Dokumentinfo).
@@ -221,7 +222,7 @@ export class PdfPage {
 
     // Text: x = linker Rand (oder Mitte/rechter Rand je nach align), top = Oberkante der Zeile.
 
-    text(string, x, top, { size = 10.5, font = "R", color = "#243247", align = "left", charSpace = 0, lineHeight } = {}) {
+    text(string, x, top, { size = 10.5, font = "R", color = teal, align = "left", charSpace = 0, lineHeight } = {}) {
 
         const bytes = toWinAnsi(string);
 
@@ -264,7 +265,7 @@ export class PdfPage {
         this.ops.push("Q");
     }
 
-    line(x1, y1, x2, y2, { color = "#DCE1E7", width = 0.5, dash } = {}) {
+    line(x1, y1, x2, y2, { color = grid, width = 0.5, dash } = {}) {
 
         this.ops.push(
             "q",
@@ -586,7 +587,7 @@ export class PdfFlow {
     // Absatz. keepTogether: ganz auf einer Seite halten, falls er hineinpasst.
 
     paragraph(text, {
-        size = 10.5, font = "R", color = "#243247", align = "left",
+        size = 10.5, font = "R", color = teal, align = "left",
         lineHeight = 1.45, before = 0, after = 5, charSpace = 0, keepNext = 0, keepTogether = false
     } = {}) {
 
@@ -629,12 +630,12 @@ export class PdfFlow {
         }[level];
 
         this.paragraph(text, {
-            size: spec.size, font: "B", color: color || "#243247",
+            size: spec.size, font: "B", color: color || teal,
             lineHeight: 1.25, before: spec.before, after: spec.after, keepNext: spec.keep - spec.size * 1.25
         });
     }
 
-    rule(color = "#DCE1E7", width = 0.75) {
+    rule(color = grid, width = 0.75) {
 
         this.ensure(6);
         this.page.line(this.left, this.y, this.right, this.y, { color, width });
@@ -643,7 +644,7 @@ export class PdfFlow {
 
     // Kasten mit farbigem Streifen links (z. B. ein Bewertungskriterium).
 
-    beginBox(color = "#DCE1E7", padding = 9) {
+    beginBox(color = grid, padding = 9) {
 
         this.ensure(60);
 
@@ -716,7 +717,7 @@ export class PdfFlow {
 
     // Tabelle: Kopfzeile wird auf jeder Seite wiederholt, Zeilen werden nicht zerschnitten.
 
-    table(headers, rows, { widths, size = 9, headerFill = "#F1F3F6", pad = 5 } = {}) {
+    table(headers, rows, { widths, size = 9, headerFill = lavender, pad = 5 } = {}) {
 
         const count = headers.length;
         const ratios = widths || Array(count).fill(1 / count);
@@ -745,7 +746,7 @@ export class PdfFlow {
                 x += columns[index];
             });
 
-            this.page.line(this.left, this.y + height, this.right, this.y + height, { color: "#DCE1E7", width: 0.6 });
+            this.page.line(this.left, this.y + height, this.right, this.y + height, { color: grid, width: 0.6 });
 
             this.y += height;
         };

@@ -11,7 +11,7 @@
 
 body {
     margin: 0;
-    color: #1d2a3b;
+    color: #14453d;
     font-family: "Outfit", "Inter", "Segoe UI", Arial, Helvetica, sans-serif;
     font-size: 10.5pt;
     line-height: 1.55;
@@ -20,12 +20,12 @@ body {
 .doc-title {
     margin-bottom: 7mm;
     padding-bottom: 6mm;
-    border-bottom: 2pt solid #3869a5;
+    border-bottom: 2pt solid #3d7068;
 }
 
 .doc-kicker {
     margin: 0 0 2mm;
-    color: #2f5e99;
+    color: #14453d;
     font-size: 10pt;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -40,21 +40,21 @@ h1 {
 
 .doc-sub {
     margin: 0;
-    color: #4a596d;
+    color: #3d7068;
     font-size: 12pt;
 }
 
 .doc-date {
     margin: 3mm 0 0;
-    color: #4a596d;
+    color: #3d7068;
     font-size: 9.5pt;
 }
 
 h2 {
     margin: 6.5mm 0 2.5mm;
     padding-bottom: 1.5mm;
-    border-bottom: 0.75pt solid #b9c4d2;
-    color: #2f5e99;
+    border-bottom: 0.75pt solid #3d7068;
+    color: #14453d;
     font-size: 15pt;
     line-height: 1.25;
     break-after: avoid;

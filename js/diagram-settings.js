@@ -1,27 +1,28 @@
+import { sky, mint, pine, teal, lavender, grid, border } from "./palette.js";
 // Zentrale Darstellungseinstellungen für Netzdiagramm und Dreieck.
 // Werte werden im Browser gespeichert (Local Storage) und live angewendet.
 
 const KEY = "heff-diagram-style-v2";
 
 export const DEFAULTS = {
-    positive: "#35D05B",
-    neutral: "#999999",
-    negative: "#FF5252",
+    positive: mint,
+    neutral: pine,
+    negative: teal,
     lineWidth: 3,
-    pointColor: "#111111",
-    emptyPointFill: "#FFFFFF",
+    pointColor: teal,
+    emptyPointFill: lavender,
     pointSize: 8,
-    selectColor: "#3869A5",
-    gridColor: "#DDDDDD",
+    selectColor: teal,
+    gridColor: grid,
     gridWidth: 0.8,
-    zeroColor: "#999999",
+    zeroColor: pine,
     zeroWidth: 3,
-    axisColor: "#BFC5CC",
+    axisColor: border,
     axisWidth: 1,
-    dim_economy: "#2563A6",
-    dim_ecology: "#25834E",
-    dim_society: "#D58A26",
-    triangleColor: "#3869A5",
+    dim_economy: sky,
+    dim_ecology: mint,
+    dim_society: pine,
+    triangleColor: teal,
     triangleWidth: 2.5
 };
 

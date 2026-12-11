@@ -1,4 +1,4 @@
-
+import { sky, mint, pine, teal, lavender, grid, border } from "./palette.js";
 import {
     createProject,
     getActiveTimepoint,
@@ -63,10 +63,10 @@ const activePoint = individual
     : getActiveTimepoint;
 
 const colors = [
-    "#356ab0",
-    "#d58b32",
-    "#41936b",
-    "#9257a5"
+    sky,
+    pine,
+    mint,
+    teal
 ];
 
 function library() {
@@ -212,7 +212,7 @@ style.textContent = `
 
         background: var(--surface);
 
-        color: #222;
+        color: var(--text);
 
         border: 1px solid var(--border);
 
@@ -220,7 +220,7 @@ style.textContent = `
 
     .heff-library-dialog::backdrop {
 
-        background: rgba(0,0,0,.4);
+        background: var(--backdrop);
     }
 
     .heff-library-row {
@@ -235,7 +235,7 @@ style.textContent = `
 
         padding: 15px 0;
 
-        border-bottom: 1px solid #ddd;
+        border-bottom: 1px solid var(--border);
     }
 
     .heff-library-name {
@@ -320,7 +320,7 @@ style.textContent = `
 
         padding: 10px;
 
-        border-bottom: 1px solid #ddd;
+        border-bottom: 1px solid var(--border);
 
         text-align: left;
     }
@@ -594,7 +594,7 @@ function renderOverlay(svg, entries) {
 
             fill: "none",
 
-            stroke: i === 0 ? "#999999" : "#dddddd",
+            stroke: i === 0 ? pine : grid,
 
             "stroke-width": i === 0 ? 2 : 1
         }));
@@ -616,7 +616,7 @@ function renderOverlay(svg, entries) {
 
             y2: outer.y,
 
-            stroke: "#cccccc"
+            stroke: border
         }));
 
         const a = (-90 + (index + 0.5) * 360 / CRITERIA.length) * Math.PI / 180;
@@ -671,9 +671,9 @@ function renderOverlay(svg, entries) {
 
             "font-size": 15,
 
-            fill: "#444444",
+            fill: teal,
 
-            stroke: "#ffffff",
+            stroke: lavender,
 
             "stroke-width": 6,
 
@@ -796,7 +796,7 @@ function renderOverlay(svg, entries) {
 
             "font-size": 12,
 
-            fill: "#777777"
+            fill: pine
 
         }, String(value)));
     });

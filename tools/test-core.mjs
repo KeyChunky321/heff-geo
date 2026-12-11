@@ -5,6 +5,7 @@
 // Diagramme, ZIP-Erzeugung, Textbreiten und Aufbau der PDF-Datei.
 
 import assert from "node:assert/strict";
+import { teal } from "../js/palette.js";
 
 import {
     N, CX, CY, createChart, sanitizeChart, normalizeSectors, setSectorCount, sectorRanges,
@@ -224,7 +225,7 @@ test("Ungültige gespeicherte Daten werden repariert", () => {
 
     assert.equal(chart.n, 24);
     assert.equal(chart.max, 2);
-    assert.equal(chart.lc, "#3869A5");
+    assert.equal(chart.lc, teal);
     assert.equal(chart.v[0], 1);
     assert.equal(chart.v[1], 0);
     assert.equal(chart.v[2], 0.5);

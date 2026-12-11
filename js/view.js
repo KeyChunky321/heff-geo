@@ -1,4 +1,3 @@
-
 import "../script.js";
 
 import { createChart } from "./chart.js";
@@ -166,7 +165,7 @@ styles.textContent = `
         width: 100%;
         padding: 0;
         margin: 5px 0;
-        accent-color: #5383bb;
+        accent-color: var(--accent);
         cursor: pointer;
     }
 
@@ -175,8 +174,8 @@ styles.textContent = `
     }
 
     #animation-play {
-        background: #20252b;
-        color: white;
+        background: var(--masthead);
+        color: var(--surface);
         min-width: 125px;
     }
 
@@ -283,7 +282,7 @@ styles.textContent = `
         width: 19px;
         height: 19px;
         flex-shrink: 0;
-        accent-color: #5383bb;
+        accent-color: var(--accent);
     }
 
     .chart-color {
@@ -314,8 +313,8 @@ styles.textContent = `
     }
 
     #chart-years button[aria-pressed="true"] {
-        background: #20252b;
-        color: white;
+        background: var(--masthead);
+        color: var(--surface);
     }
 
     .chart-detail-row {
@@ -324,7 +323,7 @@ styles.textContent = `
         align-items: center;
         gap: 10px;
         padding: 14px 0;
-        border-bottom: 1px solid #dfe3e8;
+        border-bottom: 1px solid var(--border);
     }
 
     .chart-detail-row strong {
@@ -334,11 +333,11 @@ styles.textContent = `
 
     .chart-detail-row small {
         grid-column: 2 / -1;
-        color: #5B6675;
+        color: var(--muted);
     }
 
     #chart-empty {
-        color: #5B6675;
+        color: var(--muted);
     }
 
     @media (max-width: 900px) {

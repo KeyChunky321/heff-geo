@@ -1,4 +1,4 @@
-
+import { pine, teal, grid } from "./palette.js";
 import { CRITERIA, DIMENSIONS, CATEGORY_MODE } from "./criteria.js";
 
 const custom = CATEGORY_MODE === "custom";
@@ -15,22 +15,6 @@ import {
 } from "./individual-graphics.js";
 
 const NS = "http://www.w3.org/2000/svg";
-
-const COLORS = {
-    economy: "#2563A6",
-    ecology: "#25834E",
-    society: "#D58A26"
-};
-
-const COLOR_MAP = {
-    "#5383bb": "#2563A6",
-    "#41936b": "#25834E",
-    "#c18b32": "#D58A26",
-    "#29864f": "#35D05B",
-    "#c74444": "#FF5252",
-    "#888888": "#999999",
-    "#222222": "#111111"
-};
 
 function element(tag, text = "", parent = null, className = "") {
 
@@ -182,20 +166,6 @@ function prepareGraphic(svg, project, type) {
     svg.setAttribute("font-family", "Arial, sans-serif");
 
     svg.querySelectorAll("*").forEach(node => {
-
-        ["fill", "stroke"].forEach(attribute => {
-
-            const old = node.getAttribute(attribute);
-
-            if (!old) return;
-
-            const replacement = COLOR_MAP[old.toLowerCase()];
-
-            if (replacement) {
-
-                node.setAttribute(attribute, replacement);
-            }
-        });
 
         node.removeAttribute("cursor");
     });
@@ -495,7 +465,7 @@ function addBaseline(parent, project, registry) {
         const heading = element("h3", dimension.name, section);
 
         heading.style.color =
-            COLORS[dimension.id] || dimension.color;
+            dimension.color;
 
         CRITERIA
             .filter(c => c.dimension === dimension.id)
@@ -599,7 +569,7 @@ function addYear(parent, project, point, registry) {
         const heading = element("h3", dimension.name, section);
 
         heading.style.color =
-            COLORS[dimension.id] || dimension.color;
+            dimension.color;
 
         CRITERIA
             .filter(c => c.dimension === dimension.id)
@@ -613,7 +583,7 @@ function addYear(parent, project, point, registry) {
                 );
 
                 box.style.borderLeftColor =
-                    COLORS[dimension.id] || dimension.color;
+                    dimension.color;
 
                 element("h4", criterion.name, box);
 
@@ -709,7 +679,7 @@ export function createDevelopmentGraphic(project) {
             y1: y(value),
             x2: 840,
             y2: y(value),
-            stroke: value === 0 ? "#999999" : "#dddddd",
+            stroke: value === 0 ? pine : grid,
             "stroke-width": value === 0 ? 2 : 1
         }));
 
@@ -718,7 +688,7 @@ export function createDevelopmentGraphic(project) {
             y: y(value) + 5,
             "text-anchor": "end",
             "font-size": 13,
-            fill: "#555555"
+            fill: teal
         }, String(value)));
     }
 
@@ -741,13 +711,13 @@ export function createDevelopmentGraphic(project) {
             y: 365,
             "text-anchor": "middle",
             "font-size": 13,
-            fill: "#555555"
+            fill: teal
         }, String(value)));
     });
 
     DIMENSIONS.forEach((dimension, index) => {
 
-        const color = COLORS[dimension.id] || dimension.color;
+        const color = dimension.color;
 
         const values = dated.map(point => ({
             year: point.year,

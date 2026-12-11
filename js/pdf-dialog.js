@@ -252,7 +252,7 @@ style.textContent = `
 
     #heff-pdf-dialog::backdrop {
 
-        background: rgba(20,25,35,.45);
+        background: var(--backdrop);
     }
 
     .heff-pdf-heading {
@@ -306,7 +306,7 @@ style.textContent = `
 
     .heff-pdf-description {
 
-        color: #64748B;
+        color: var(--muted);
 
         font-size: 14px;
 
@@ -325,9 +325,9 @@ style.textContent = `
 
         font-size: 14px;
 
-        border-top: 1px solid #DCE1E7;
+        border-top: 1px solid var(--border);
 
-        border-bottom: 1px solid #DCE1E7;
+        border-bottom: 1px solid var(--border);
     }
 
     .heff-pdf-included {
@@ -336,7 +336,7 @@ style.textContent = `
 
         font-size: 14px;
 
-        color: #475569;
+        color: var(--text);
     }
 
     .heff-pdf-included p {
@@ -353,19 +353,19 @@ style.textContent = `
 
         background: var(--accent);
 
-        color: #FFFFFF !important;
+        color: var(--surface) !important;
 
         font-weight: 600;
     }
 
     #heff-pdf-dialog .heff-pdf-confirm * {
 
-        color: #FFFFFF !important;
+        color: var(--surface) !important;
     }
 
     #heff-pdf-dialog [data-report-error] {
 
-        color: #B82E2E;
+        color: var(--danger);
 
         font-size: 14px;
     }

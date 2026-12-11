@@ -1,3 +1,4 @@
+import { mint, pine, teal, lavender, grid, seriesColors, readableOn } from "./palette.js";
 // Netzdiagramm-Kern für die Seite „Eigene Netzdiagramme“: Daten, Prüfung und Zeichnung.
 // Reine Funktionen ohne Zugriff auf die Seite (läuft auch in Node), damit Geometrie und
 // Sektoren unabhängig von der Bedienoberfläche prüfbar sind.
@@ -11,22 +12,21 @@ export const CX = 400;
 export const CY = 420;
 export const MAX_SECTORS = 12;
 
-const SECTOR_COLORS = [
-    "#5383BB", "#41936B", "#C18B32", "#8E44AD", "#C0392B", "#16A085",
-    "#E67E22", "#2C7FB8", "#7F8C8D", "#D35486", "#6C8E23", "#34495E"
-];
+
+
+export { readableOn };
 
 export const DEFAULTS = {
     name: "Diagramm 1",
     title: "Diagramm 1",
     n: 6, max: 10, snap: true, vals: false,
-    lw: 3, lc: "#3869A5", fill: "#3869A5", fop: .15, line: "arc",
-    two: false, bv: 50, co: "#35D05B", ci: "#FF5252", cn: "#999999",
+    lw: 3, lc: teal, fill: teal, fop: .15, line: "arc",
+    two: false, bv: 50, co: mint, ci: teal, cn: pine,
     bl: true, blh: true, blw: 4.5, bd: true,
-    ps: 9, pc: "#111111", R: 230, ring: 5, round: true, gw: 1.2, aw: 1,
-    over: false, ext: 1.3, axes: true, gc: "#DDDDDD",
-    fs: 17, ld: 32, tc: "#243247", bg: "#FFFFFF",
-    sfs: 13, sc: "#64748B",
+    ps: 9, pc: teal, R: 230, ring: 5, round: true, gw: 1.2, aw: 1,
+    over: false, ext: 1.3, axes: true, gc: grid,
+    fs: 17, ld: 32, tc: teal, bg: lavender,
+    sfs: 13, sc: pine,
     secOn: false, secCount: 3, secOp: .12, secLabel: true, secLegend: true
 };
 
@@ -57,7 +57,7 @@ export function newId() {
 // ----------------------------------------
 
 export function defaultSectorColor(index) {
-    return SECTOR_COLORS[index % SECTOR_COLORS.length];
+    return seriesColors[index % seriesColors.length];
 }
 
 // Verteilt n Kategorien möglichst gleichmäßig auf k Sektoren (Rest an die ersten).
@@ -312,32 +312,6 @@ export function outlinePath(chart) {
 // ----------------------------------------
 
 export const esc = text => String(text).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-
-function luminance(hex) {
-    const [r, g, b] = [1, 3, 5].map(k => {
-        const c = parseInt(hex.slice(k, k + 2), 16) / 255;
-        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-// Farbe so weit abdunkeln, dass sie auf dem Hintergrund gut lesbar ist.
-export function readableOn(hex, background) {
-
-    const bg = luminance(background);
-
-    for (let f = 1; f > 0; f -= 0.05) {
-
-        const channels = [1, 3, 5].map(k => Math.floor(parseInt(hex.slice(k, k + 2), 16) * f));
-        const candidate = "#" + channels.map(c => c.toString(16).padStart(2, "0")).join("");
-        const l = luminance(candidate);
-        const contrast = (Math.max(l, bg) + .05) / (Math.min(l, bg) + .05);
-
-        if (contrast >= 4.5) return candidate;
-    }
-
-    return hex;
-}
 
 function sectorShape(chart, range) {
 

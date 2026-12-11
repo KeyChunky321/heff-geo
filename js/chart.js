@@ -1,4 +1,4 @@
-
+import { pine, teal, lavender, grid, seriesColors } from "./palette.js";
 import {
     CRITERIA,
     DIMENSIONS
@@ -180,32 +180,11 @@ export function createChart(container) {
 
     function getCriterionColor(criterion) {
 
-        const colors = [
-
-            "#2563eb",
-            "#0891b2",
-            "#4338ca",
-            "#64748b",
-            "#0284c7",
-
-            "#15803d",
-            "#65a30d",
-            "#0f766e",
-            "#047857",
-            "#84a32a",
-
-            "#b45309",
-            "#9333ea",
-            "#be185d",
-            "#c2410c",
-            "#a16207"
-        ];
-
         const index = CRITERIA.findIndex(
             item => item.id === criterion.id
         );
 
-        return colors[index];
+        return seriesColors[index % seriesColors.length];
     }
 
     function getSeries() {
@@ -436,11 +415,11 @@ export function createChart(container) {
 
             if (score > 0) {
 
-                value.style.color = "#29864f";
+                value.style.color = pine;
 
             } else if (score < 0) {
 
-                value.style.color = "#c74444";
+                value.style.color = teal;
             }
 
             row.append(color, name, value);
@@ -575,8 +554,8 @@ export function createChart(container) {
                 y2: y(value),
 
                 stroke: value === 0
-                    ? "#888888"
-                    : "#e2e5e9",
+                    ? pine
+                    : grid,
 
                 "stroke-width": value === 0 ? 2 : 1
             }));
@@ -588,7 +567,7 @@ export function createChart(container) {
 
                 "text-anchor": "end",
                 "font-size": 15,
-                fill: "#555555"
+                fill: teal
 
             }, value > 0 ? "+" + value : value));
         }
@@ -608,7 +587,7 @@ export function createChart(container) {
                 y1: top,
                 y2: bottom,
 
-                stroke: "#e2e5e9",
+                stroke: grid,
                 "stroke-width": 1
             }));
 
@@ -621,7 +600,7 @@ export function createChart(container) {
 
                     "text-anchor": "middle",
                     "font-size": 15,
-                    fill: "#555555"
+                    fill: teal
 
                 }, point.year));
 
@@ -638,7 +617,7 @@ export function createChart(container) {
             y1: top,
             y2: bottom,
 
-            stroke: "#888888",
+            stroke: pine,
             "stroke-width": 1.5,
             "stroke-dasharray": "5 5"
         }));
@@ -732,7 +711,7 @@ export function createChart(container) {
                         : 5,
 
                     fill: item.color,
-                    stroke: "#ffffff",
+                    stroke: lavender,
                     "stroke-width": 2
                 });
 

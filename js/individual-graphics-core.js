@@ -1,4 +1,4 @@
-
+import { sky, pine, teal, lavender, grid } from "./palette.js";
 import { CRITERIA, DIMENSIONS, CATEGORY_MODE, readableColor } from "./criteria.js";
 import { getStyle } from "./diagram-settings.js";
 
@@ -9,7 +9,7 @@ import {
 
 const NS = "http://www.w3.org/2000/svg";
 
-const BLUE = "#5383bb";
+const BLUE = sky;
 
 const labels = [
     ["Beschäftigung"],
@@ -218,7 +218,7 @@ export function renderIndividualRadar(
             "font-size": 16,
             "font-weight": 600,
             fill: (getStyle()["dim_" + dimension.id] ?? dimension.color),
-            stroke: "#ffffff",
+            stroke: lavender,
             "stroke-width": 7,
             "paint-order": "stroke fill"
         });
@@ -540,7 +540,7 @@ export function renderIndividualChart(
             x: 450,
             y: 225,
             "text-anchor": "middle",
-            fill: "#737b85"
+            fill: pine
 
         }, "Lege zunächst Untersuchungsjahre fest."));
 
@@ -566,7 +566,7 @@ export function renderIndividualChart(
             { x: 70, y: y(value) },
             { x: 850, y: y(value) },
 
-            value === 0 ? "#888888" : "#dddddd",
+            value === 0 ? pine : grid,
 
             value === 0 ? 2 : 1
         );
@@ -577,7 +577,7 @@ export function renderIndividualChart(
             y: y(value) + 4,
             "text-anchor": "end",
             "font-size": 12,
-            fill: "#555555"
+            fill: teal
 
         }, scoreText(value)));
     }
@@ -591,7 +591,7 @@ export function renderIndividualChart(
                 y: 410,
                 "text-anchor": "middle",
                 "font-size": 12,
-                fill: "#555555"
+                fill: teal
 
             }, String(year)));
         });

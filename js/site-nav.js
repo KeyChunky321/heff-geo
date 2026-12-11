@@ -126,9 +126,11 @@ function buildHeader() {
     dropdownToggle.id = "site-nav-background-toggle";
     dropdownToggle.setAttribute("aria-expanded", "false");
     dropdownToggle.setAttribute("aria-controls", "site-nav-background");
+    const chevron = create("span", "site-nav-chevron");
+    chevron.setAttribute("aria-hidden", "true");
     dropdownToggle.append(
         create("span", "", "Hintergrund"),
-        create("span", "site-nav-chevron")
+        chevron
     );
 
     const backgroundList = linkList(BACKGROUND, { withDescription: true });

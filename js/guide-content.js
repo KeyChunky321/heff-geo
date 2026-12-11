@@ -98,7 +98,7 @@ export const GUIDE = {
                     items: [
                         "**Mehrere Diagramme**: Mit **Neues Diagramm** legst du ein weiteres Diagramm an (gleiche Darstellung, Werte in der Mitte), mit **Duplizieren** kopierst du ein Diagramm samt Werten. Jedes Diagramm hat eine eigene Bezeichnung, eigene Werte und eigene Einstellungen.",
                         "**Ansicht wählen**: Unter *Diagramme und Ansicht* im Menü rechts stellst du ein, ob alle Diagramme **untereinander** erscheinen oder immer nur **eines** mit Auswahl per Dropdown.",
-                        "**Einstellungen**: Das Menü rechts gilt immer für das Diagramm mit blauem Rahmen. Ein Klick auf ein Diagramm oder auf **Einstellungen** wählt es aus. **Darstellung auf alle Diagramme übertragen** gleicht Farben, Linien und Schrift an; Werte und Namen bleiben unverändert.",
+                        "**Einstellungen**: Das Menü rechts gilt immer für das Diagramm mit dunklem Rahmen. Ein Klick auf ein Diagramm oder auf **Einstellungen** wählt es aus. **Darstellung auf alle Diagramme übertragen** gleicht Farben, Linien und Schrift an; Werte und Namen bleiben unverändert.",
                         "**Ausgangslage**: Der Kreis der Ausgangslage wird standardmäßig mit dickerer Linie hervorgehoben. Unter *Ausgangslage* kannst du die Hervorhebung ausschalten oder die Linienstärke ändern.",
                         "**Sektoren**: Unter *Sektoren* teilst du den Kreis in farbige Bereiche. Du legst Anzahl, Namen, Farben und die Zahl der Kategorien je Sektor fest.",
                         "**Verbindungslinien**: Die Linien folgen dem Kreis. Sind alle Werte maximal, liegt die Linie genau auf dem äußeren Kreis. Alternativ gibt es gerade und abgerundete Verbindungen.",

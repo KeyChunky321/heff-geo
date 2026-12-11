@@ -1,3 +1,4 @@
+import { pine, teal, lavender } from "./palette.js";
 import { createTimepoint } from "./model.js";
 
 export function getSortedTimepoints(project) {
@@ -123,7 +124,7 @@ export function renderTimeline(container, project, actions) {
 
     const error = document.createElement("p");
 
-    error.style.color = "#c74444";
+    error.style.color = teal;
     error.setAttribute("role", "alert");
 
     addButton.addEventListener("click", () => {
@@ -164,7 +165,7 @@ export function renderTimeline(container, project, actions) {
         (project.baselineYear ?? "Ausgangsjahr") + " · Referenz";
 
     baseline.style.padding = "12px";
-    baseline.style.color = "#6B6B6B";
+    baseline.style.color = pine;
 
     track.appendChild(baseline);
 
@@ -181,8 +182,8 @@ export function renderTimeline(container, project, actions) {
         button.setAttribute("aria-pressed", String(active));
 
         if (active) {
-            button.style.background = "#20252b";
-            button.style.color = "#ffffff";
+            button.style.background = teal;
+            button.style.color = lavender;
         }
 
         button.addEventListener("click", () => {
@@ -226,7 +227,7 @@ export function renderTimeline(container, project, actions) {
     const remove = document.createElement("button");
 
     remove.textContent = "Zeitpunkt löschen";
-    remove.style.color = "#c74444";
+    remove.style.color = teal;
     remove.disabled = sorted.length <= 1;
 
     remove.addEventListener("click", () => {

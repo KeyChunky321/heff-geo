@@ -35,7 +35,7 @@
         .gen-editing strong { color: var(--text); }
         .gen-up { display: none; }
         @media (max-width: 900px) { .gen-up { display: inline; } }
-        .ed { position: fixed; z-index: 50; width: auto; padding: 2px 6px; text-align: center; border: 2px solid var(--accent); box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+        .ed { position: fixed; z-index: 50; width: auto; padding: 2px 6px; text-align: center; border: 2px solid var(--accent); box-shadow: 0 4px 14px var(--backdrop); }
         .hint { margin: 10px 8px 4px; }
         #gen-status:empty { display: none; }
 
@@ -51,18 +51,18 @@
 
         /* Diagrammkarten */
         .gen-charts { display: flex; flex-direction: column; gap: 20px; }
-        .gen-card { margin: 0 auto; padding: 12px; width: 100%; scroll-margin-top: calc(var(--site-header-height) + 12px); border: 3px solid transparent; }
+        .gen-card { margin: 0 auto; padding: 12px; width: 100%; scroll-margin-top: calc(var(--site-header-height) + 12px); border: 2px solid var(--border); }
         .size-medium .gen-card { width: min(100%, 640px); }
         .size-small .gen-card { width: min(100%, 440px); }
         .view-single .gen-card { width: 100%; }
         .gen-card.is-active { border-color: var(--accent); }
         .gc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
         .gc-name { flex: 1; min-width: 0; font-size: 18px; font-weight: 600; padding: 6px 10px; border: 1px solid transparent; background: transparent; }
-        .gc-name:hover, .gc-name:focus { border-color: var(--border); background: #fff; }
-        .gc-badge { display: none; font-size: 12px; font-weight: 600; color: #fff; background: var(--accent); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+        .gc-name:hover, .gc-name:focus { border-color: var(--border); background: var(--surface); }
+        .gc-badge { display: none; font-size: 12px; font-weight: 600; color: var(--text); background: var(--signal); padding: 3px 10px; white-space: nowrap; }
         .gen-card.is-active .gc-badge { display: inline-block; }
         .view-single .gc-badge { display: none !important; }
-        .gen-card svg { display: block; width: 100%; height: auto; max-height: 85vh; margin: 0 auto; border-radius: 10px; touch-action: none; }
+        .gen-card svg { display: block; width: 100%; height: auto; max-height: 85vh; margin: 0 auto; touch-action: none; }
         .gen-card svg text { pointer-events: none; user-select: none; }
         .gen-card svg text[data-e] { pointer-events: auto; cursor: text; }
         .gc-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -78,6 +78,7 @@
     <section class="intro">
         <h1>Netzdiagramme gestalten</h1>
         <p>Lege eigene Kategorien und Werte fest und vergleiche mehrere Diagramme.</p>
+        <p class="page-help"><a href="anleitung.html">Bedienungsanleitung</a></p>
     </section>
 
     <div class="header" role="group" aria-label="Diagramme speichern">
@@ -98,13 +99,13 @@
                 </div>
                 <p id="count"></p>
                 <div class="gen-bar-actions">
-                    <button id="add" type="button" title="Neues Diagramm mit gleicher Darstellung und gleichen Kategorien, Werte in der Mitte">Neues Diagramm</button>
+                    <button id="add" type="button" class="button-primary" title="Neues Diagramm mit gleicher Darstellung und gleichen Kategorien, Werte in der Mitte">Neues Diagramm</button>
                     <button id="dup" type="button" title="Das gewählte Diagramm mit allen Werten kopieren">Duplizieren</button>
                     <button id="del" type="button" class="heff-danger" title="Das gewählte Diagramm löschen">Löschen</button>
                 </div>
             </div>
             <div id="charts" class="gen-charts"></div>
-            <p class="hint">Ziehe die Punkte nach außen (erfüllt) oder nach innen (nicht erfüllt). Doppelklick auf einen Text im Diagramm bearbeitet ihn direkt. Das Menü rechts gehört immer zum Diagramm mit blauem Rahmen. Über „Kreis und Raster“ dürfen Punkte auch außerhalb des Kreises liegen. Alle Diagramme bleiben in deinem Browser gespeichert.</p>
+            <p class="hint">Ziehe die Punkte nach außen (erfüllt) oder nach innen (nicht erfüllt). Doppelklick auf einen Text im Diagramm bearbeitet ihn direkt. Das Menü rechts gehört immer zum Diagramm mit dunklem Rahmen. Über „Kreis und Raster“ dürfen Punkte auch außerhalb des Kreises liegen. Alle Diagramme bleiben in deinem Browser gespeichert.</p>
         </div>
         <aside id="side"></aside>
     </div>

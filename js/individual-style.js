@@ -1,4 +1,3 @@
-
 const style = document.createElement("style");
 
 style.textContent = `
@@ -77,7 +76,7 @@ style.textContent = `
         display: block;
 
         font-size: 10px;
-        color: #5B6675;
+        color: var(--muted);
 
         margin-bottom: 8px;
     }
@@ -212,7 +211,7 @@ style.textContent = `
 
         font-size: 12px;
 
-        color: #5B6675;
+        color: var(--muted);
     }
 
     body[data-model-variant="B"] dialog {
@@ -228,7 +227,7 @@ style.textContent = `
 
     body[data-model-variant="B"] dialog::backdrop {
 
-        background: rgba(20, 25, 35, 0.4);
+        background: var(--backdrop);
     }
 
     @media(max-width: 900px) {

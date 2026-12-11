@@ -2,100 +2,11 @@
 const individual =
     document.body.dataset.modelVariant === "B";
 
-// ========================================
-// Diagrammdesign ohne laufende DOM-Updates
-// ========================================
-
-const palette = {
-    "#5383bb": "#2563A6",
-    "#41936b": "#25834E",
-    "#c18b32": "#D58A26",
-    "#29864f": "#35D05B",
-    "#c74444": "#FF5252",
-    "#888888": "#999999",
-    "#222222": "#111111"
-};
-
-// Gleiche Akzentfarbe auf allen Seiten (siehe --accent in style.css)
-const accent = "var(--accent)";
-
 const style = document.createElement("style");
 
 style.id = "heff-optimized-diagram-style";
 
-const diagrams =
-    ':is(svg[id*="radar"], svg[id*="triangle"], svg[id*="chart"])';
-
-const radar = 'svg[id*="radar"]';
-
-const triangle = 'svg[id*="triangle"]';
-
-let css = `
-    ${diagrams} text {
-        font-family: system-ui, sans-serif;
-    }
-`;
-
-Object.entries(palette).forEach(([oldColor, newColor]) => {
-
-    css += `
-        ${diagrams} [stroke="${oldColor}" i] {
-            stroke: ${newColor};
-        }
-
-        ${diagrams} [fill="${oldColor}" i] {
-            fill: ${newColor};
-        }
-    `;
-});
-
-css += `
-    ${radar} line[stroke="#29864f" i],
-    ${radar} line[stroke="#c74444" i],
-    ${radar} line[stroke="#888888" i] {
-        stroke-width: 2px;
-    }
-
-    ${radar} circle[stroke-width="4"] {
-        stroke-width: 2px;
-        stroke: #111111;
-        r: 10px;
-    }
-
-    ${radar} circle[stroke-width="4"][fill="#999999" i] {
-        stroke: #999999;
-    }
-
-    ${radar} circle[fill="#222222" i] {
-        fill: #111111;
-    }
-
-    ${radar} circle[fill="#ffffff" i] {
-        fill: #ffffff;
-    }
-
-    ${triangle} polygon[fill="#5383bb" i] {
-        fill: ${accent};
-    }
-
-    ${triangle} polygon[stroke="#5383bb" i] {
-        stroke: ${accent};
-        stroke-width: 2px;
-    }
-
-    ${diagrams} text[fill="#29864f" i] {
-        fill: #21783B;
-    }
-
-    ${diagrams} text[fill="#c74444" i] {
-        fill: #B82E2E;
-    }
-
-    ${diagrams} text[fill="#777777" i],
-    ${diagrams} text[fill="#737b85" i] {
-        fill: #64748B;
-    }
-
+style.textContent = `
     .heff-timeline-original {
         display: none !important;
     }
@@ -110,8 +21,6 @@ css += `
         box-sizing: border-box;
     }
 `;
-
-style.textContent = css;
 
 document.head.appendChild(style);
 
@@ -321,10 +230,10 @@ function updateTimeline() {
             `${position(baseline)}%`;
 
         reference.style.borderColor =
-            "#999999";
+            "var(--neutral)";
 
         reference.style.backgroundColor =
-            "#999999";
+            "var(--neutral)";
 
         const label =
             document.createElement("span");
@@ -341,7 +250,7 @@ function updateTimeline() {
         note.textContent = "Referenz";
 
         note.style.display = "block";
-        note.style.color = "#64748B";
+        note.style.color = "var(--muted)";
 
         label.appendChild(note);
 

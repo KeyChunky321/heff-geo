@@ -8,20 +8,6 @@ document.querySelector(individual ? "#b-undo" : "#undo-button")?.append(createIc
 document.querySelector(individual ? "#b-redo" : "#redo-button")?.append(createIcon("redo"));
 
 
-const projectMenu = document.querySelector(".project-menu-toggle");
-
-projectMenu?.addEventListener("click", () => {
-    const open = projectMenu.getAttribute("aria-expanded") === "true";
-    projectMenu.setAttribute("aria-expanded", String(!open));
-});
-
-projectMenu?.closest(".header").addEventListener("keydown", event => {
-    if (event.key !== "Escape" || projectMenu.getAttribute("aria-expanded") !== "true") return;
-    if (!projectMenu.getClientRects().length) return;
-    projectMenu.setAttribute("aria-expanded", "false");
-    projectMenu.focus();
-});
-
 function updateInformationWindows() {
     document.querySelectorAll("dialog").forEach(dialog => {
 

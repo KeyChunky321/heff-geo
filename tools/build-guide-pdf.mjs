@@ -46,7 +46,7 @@ ${sectionsHtml()}
 </html>`;
 
 const footer = `
-<div style="width:100%; padding:0 20mm; font-family:Arial,sans-serif; font-size:8pt; color:#5b6879; display:flex; justify-content:space-between;">
+<div style="width:100%; padding:0 20mm; font-family:Arial,sans-serif; font-size:8pt; color:#3d7068; display:flex; justify-content:space-between;">
     <span>HEFF-Modell – ${GUIDE.title}</span>
     <span>Seite <span class="pageNumber"></span> von <span class="totalPages"></span></span>
 </div>`;

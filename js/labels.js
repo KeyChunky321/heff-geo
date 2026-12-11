@@ -1,4 +1,4 @@
-
+import { sky, pine, lavender } from "./palette.js";
 import {
     CRITERIA,
     DIMENSIONS,
@@ -216,7 +216,7 @@ function improveRadarLabels(svg) {
 
         label.setAttribute(
             "stroke",
-            "#ffffff"
+            lavender
         );
 
         label.setAttribute(
@@ -889,9 +889,9 @@ function updateProgress() {
 
         assessed === total
 
-            ? "#29864f"
+            ? pine
 
-            : "#5383bb";
+            : sky;
 }
 
 // Gestaltung der Fortschrittsanzeige
@@ -919,12 +919,12 @@ styles.textContent = `
 
         font-size: 12px;
 
-        color: #5B6675;
+        color: var(--muted);
     }
 
     .progress-heading strong {
 
-        color: #444b54;
+        color: var(--text);
 
         font-weight: 600;
     }
@@ -965,7 +965,7 @@ styles.textContent = `
 
         font-size: 11px;
 
-        color: #5B6675;
+        color: var(--muted);
     }
 
     body.animation-mode #analysis-progress {

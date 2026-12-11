@@ -1,4 +1,4 @@
-
+import { pine, teal, lavender, grid, border } from "./palette.js";
 import { CRITERIA, DIMENSIONS } from "./criteria.js";
 import { getStyle } from "./diagram-settings.js";
 
@@ -145,7 +145,7 @@ export function renderIndividualTriangle(
 
             fill: "none",
 
-            stroke: value === 0 ? "#999999" : "#dddddd",
+            stroke: value === 0 ? pine : grid,
 
             "stroke-width": value === 0 ? 1.5 : 0.8,
 
@@ -161,7 +161,7 @@ export function renderIndividualTriangle(
 
             point(index, 5),
 
-            "#bfc5cc"
+            border
         );
     });
 
@@ -211,14 +211,14 @@ export function renderIndividualTriangle(
 
                 fill: color,
 
-                stroke: "#ffffff",
+                stroke: lavender,
 
                 "stroke-width": 1
             }));
         });
     }
 
-    drawShape("baseline", "#999999", 0.14);
+    drawShape("baseline", pine, 0.14);
 
     drawShape("comparison", getStyle().triangleColor, 0.13);
 
@@ -274,18 +274,18 @@ export function renderIndividualTriangle(
 
             "font-size": 12,
 
-            fill: "#555555"
+            fill: teal
 
         }, `${format(dimension.baseline)} → ` +
             format(dimension.comparison)));
 
         const differenceColor =
 
-            dimension.development > 0 ? "#29864f" :
+            dimension.development > 0 ? pine :
 
-            dimension.development < 0 ? "#c74444" :
+            dimension.development < 0 ? teal :
 
-            "#777777";
+            pine;
 
         svg.appendChild(node("text", {
 
@@ -314,7 +314,7 @@ export function renderIndividualTriangle(
 
             "font-size": 10,
 
-            fill: "#777777"
+            fill: pine
 
         }, `Vergleichbar: ${dimension.pairedCount}/${CRITERIA.filter(item => item.dimension === dimension.id).length}`));
     });
@@ -327,7 +327,7 @@ export function renderIndividualTriangle(
 
         { x: 95, y: 418 },
 
-        "#999999",
+        pine,
 
         3
     );
@@ -340,7 +340,7 @@ export function renderIndividualTriangle(
 
         "font-size": 11,
 
-        fill: "#555555"
+        fill: teal
 
     }, "Ausgangssituation"));
 
@@ -363,7 +363,7 @@ export function renderIndividualTriangle(
 
         "font-size": 11,
 
-        fill: "#555555"
+        fill: teal
 
     }, "Untersuchungsjahr"));
 
@@ -379,7 +379,7 @@ export function renderIndividualTriangle(
 
         "font-size": 11,
 
-        fill: "#64748B"
+        fill: pine
 
     }, "Zustandsbewertung: −5 bis +5"));
 
@@ -393,7 +393,7 @@ export function renderIndividualTriangle(
 
         "font-size": 11,
 
-        fill: "#64748B"
+        fill: pine
 
     }, "Entwicklung: −10 bis +10"));
 }

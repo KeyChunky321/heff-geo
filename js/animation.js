@@ -33,14 +33,14 @@ export function createAnimation(container, project, actions) {
     container.innerHTML = `
         <div style="margin-top:24px;
                     padding-top:20px;
-                    border-top:1px solid #dfe3e8">
+                    border-top:1px solid var(--border)">
 
             <h3>Animierte Entwicklung</h3>
 
             <h2 id="animation-year"></h2>
 
             <p id="animation-status"
-               style="color:#5B6675"></p>
+               style="color:var(--muted)"></p>
 
             <input id="animation-slider"
                    type="range"

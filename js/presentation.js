@@ -1,4 +1,4 @@
-
+import { pine, teal, lavender } from "./palette.js";
 import {
     CRITERIA,
     DIMENSIONS
@@ -860,7 +860,7 @@ function renderAnnotations(entries) {
 
                     rx: 10,
 
-                    fill: "#ffffff",
+                    fill: lavender,
 
                     stroke: entry.color,
 
@@ -908,13 +908,13 @@ function renderAnnotations(entries) {
 
                     fill: entry.value > 0
 
-                        ? "#29864f"
+                        ? pine
 
                         : entry.value < 0
 
-                            ? "#c74444"
+                            ? teal
 
-                            : "#555555"
+                            : teal
 
                 }, formatScore(entry.value))
             );
@@ -935,7 +935,7 @@ function renderAnnotations(entries) {
 
                         "font-weight": 700,
 
-                        fill: "#555555"
+                        fill: teal
 
                     }, section.label)
                 );
@@ -956,7 +956,7 @@ function renderAnnotations(entries) {
 
                             "font-size": 15,
 
-                            fill: "#333333"
+                            fill: teal
 
                         }, line)
                     );
@@ -1417,14 +1417,14 @@ styles.textContent = `
 
         border: none;
 
-        border-top: 1px solid #dfe3e8;
+        border-top: 1px solid var(--border);
 
         margin: 20px 0 10px;
     }
 
     #presentation-view details {
 
-        border-top: 1px solid #dfe3e8;
+        border-top: 1px solid var(--border);
 
         padding-top: 15px;
 
@@ -1483,7 +1483,7 @@ styles.textContent = `
 
         flex-shrink: 0;
 
-        accent-color: #5383bb;
+        accent-color: var(--accent);
     }
 
     #presentation-output {
@@ -1500,7 +1500,7 @@ styles.textContent = `
 
     #presentation-subtitle {
 
-        color: #5B6675;
+        color: var(--muted);
     }
 
     #presentation-radar {
@@ -1531,7 +1531,7 @@ styles.textContent = `
 
         padding: 18px;
 
-        background: #f7f8fa;
+        background: var(--background);
 
         border-left: 4px solid;
 
@@ -1554,7 +1554,7 @@ styles.textContent = `
 
     .presentation-note-section {
 
-        border-top: 1px solid #dfe3e8;
+        border-top: 1px solid var(--border);
 
         margin-top: 14px;
 
@@ -1565,7 +1565,7 @@ styles.textContent = `
 
         font-size: 12px;
 
-        color: #5B6675;
+        color: var(--muted);
     }
 
     .presentation-note p {
