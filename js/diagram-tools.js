@@ -5,7 +5,7 @@ import { download } from "./export.js";
 import { CRITERIA, DIMENSIONS } from "./criteria.js";
 import { loadProject } from "./storage.js";
 import { loadIndividualProject } from "./individual-storage.js";
-import { DEFAULTS, getStyle, setStyle, resetStyle } from "./diagram-settings.js";
+import { DEFAULTS, getStyle, setStyle, resetStyle, onStyleChange } from "./diagram-settings.js";
 import { createGraphic, createDevelopmentGraphic, sortedPoints } from "./pdf-report.js";
 import { createZip } from "./zip-writer.js";
 
@@ -705,6 +705,8 @@ function attachTools() {
         if (panel.closest("dialog")) return;
 
         if (panel.querySelector(".diagram-tools")) return;
+        const graphic = panel.querySelector(":scope > svg");
+        if (!graphic) return;
 
         const make = (text, title, handler) => el("button", { type: "button", textContent: text, title, onclick: () => handler() });
 
@@ -713,8 +715,15 @@ function attachTools() {
             make("Darstellung anpassen", "Farben und Linienstärken ändern", openStyleDialog),
             make("Grafik exportieren", "PNG, SVG, CSV, Video" + (B ? "" : " oder alle Grafiken als ZIP"), openExportDialog));
 
-        panel.append(tools);
+        graphic.before(tools);
     });
+}
+
+function updateLegendColors() {
+    const colors = getStyle();
+    for (const name of ["positive", "negative", "neutral"]) {
+        document.body.style.setProperty("--" + name, colors[name]);
+    }
 }
 
 function attachAnimationExport() {
@@ -739,6 +748,8 @@ function attachAnimationExport() {
 
 attachTools();
 attachAnimationExport();
+updateLegendColors();
+onStyleChange(updateLegendColors);
 
 new MutationObserver(attachAnimationExport).observe(document.body, { childList: true, subtree: true });
 

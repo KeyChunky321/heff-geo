@@ -57,8 +57,8 @@
     --economy: var(--deep-sky-blue);
     --ecology: var(--mint-leaf);
     --society: var(--pine-blue);
-    --positive: var(--mint-leaf);
-    --negative: var(--pine-teal);
+    --positive: #29864f;
+    --negative: #c74444;
     --neutral: var(--pine-blue);
     --point: var(--pine-teal);
     --danger: var(--pine-teal);
@@ -457,6 +457,19 @@ main {
     color: var(--muted);
 }
 
+@media (min-width: 901px) {
+    main:has(.mode-navigation),
+    body:has(.mode-navigation) .site-header-inner {
+        max-width: none;
+    }
+
+    .mode-navigation > button,
+    .b-navigation > button {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+}
+
 .mode-navigation button:hover:not(:disabled),
 .b-navigation button:hover:not(:disabled) {
     background: var(--background);
@@ -726,8 +739,7 @@ button.heff-danger:hover:not(:disabled) {
     flex-wrap: wrap;
     gap: 6px;
     margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px solid var(--border);
+    margin-bottom: 8px;
 }
 
 #animation-diagrams .diagram-tools {

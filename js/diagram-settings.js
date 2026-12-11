@@ -5,9 +5,9 @@ import { sky, mint, pine, teal, lavender, grid, border } from "./palette.js";
 const KEY = "heff-diagram-style-v2";
 
 export const DEFAULTS = {
-    positive: mint,
+    positive: "#29864f",
     neutral: pine,
-    negative: teal,
+    negative: "#c74444",
     lineWidth: 3,
     pointColor: teal,
     emptyPointFill: lavender,
@@ -44,7 +44,12 @@ function sanitize(raw) {
 
 let current;
 try {
-    current = sanitize(JSON.parse(localStorage.getItem(KEY)));
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (String(saved?.positive).toLowerCase() === mint && String(saved?.negative).toLowerCase() === teal) {
+        saved.positive = DEFAULTS.positive;
+        saved.negative = DEFAULTS.negative;
+    }
+    current = sanitize(saved);
 } catch {
     current = { ...DEFAULTS };
 }

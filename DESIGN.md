@@ -90,7 +90,7 @@ Linien und Flächen gliedern die Analyse. Das Netzdiagramm und die Bewertung ste
 
 ## Colors
 
-Dunkles Petrol trägt die Kopfleiste, Textlinks und primäre Aktionen. Mittleres Petrol fasst Eingabefelder ein. Mint kennzeichnet erfolgreiche Speicherung und positive Bewertungen. Hellblau hebt die aktuelle Seite, den Tastaturfokus in der Kopfleiste und die aktive Bewertung hervor. Arbeitsflächen und Hintergrund verwenden Flieder und daraus abgeleitete Töne. Die Standardfarben für Diagramme, Canvas-Exporte und PDFs folgen derselben Palette.
+Dunkles Petrol trägt die Kopfleiste, Textlinks und primäre Aktionen. Mittleres Petrol fasst Eingabefelder ein. Mint kennzeichnet erfolgreiche Speicherung und positive Werte in der Bewertungsskala. Hellblau hebt die aktuelle Seite, den Tastaturfokus in der Kopfleiste und die aktive Bewertung hervor. Arbeitsflächen und Hintergrund verwenden Flieder und daraus abgeleitete Töne. Die Bewertungslinien im Netzdiagramm verwenden Grün und Rot, auch in Exporten. Die übrigen Standardfarben folgen der Palette.
 
 **The Selection Rule.** Auswahl bleibt durch Text, Rahmen oder Unterstreichung erkennbar. Farbe unterstützt diese Kennzeichnung.
 
@@ -100,7 +100,7 @@ Das lokal eingebundene Outfit setzt Seitentitel und Überschriften. Systemschrif
 
 ## Layout
 
-Die Arbeitsfläche hat eine maximale Breite von 1440 px. Ab 900 px und darunter liegen Diagramm und Bewertung untereinander. Die Hauptnavigation öffnet sich bis 1000 px über ein Menü. Bis 680 px stehen die Projektaktionen direkt sichtbar in mehreren Zeilen. Die beiden Jahresfelder bleiben nebeneinander und die Bewertungsskala nutzt sechs Spalten. Bis 540 px zeigen die Arbeitsdiagramme Kriterienkürzel. Die Kriterienauswahl enthält weiterhin die vollständigen Namen.
+Am Desktop erstrecken sich die Modell-Arbeitsfläche und die gleich breiten Modus-Reiter über die verfügbare Seitenbreite. Die Diagrammwerkzeuge stehen über der Grafik. Ab 900 px und darunter liegen Diagramm und Bewertung untereinander. Die Hauptnavigation öffnet sich bis 1000 px über ein Menü. Bis 680 px stehen die Projektaktionen direkt sichtbar in mehreren Zeilen. Die beiden Jahresfelder bleiben nebeneinander und die Bewertungsskala nutzt sechs Spalten. Bis 540 px zeigen die Arbeitsdiagramme Kriterienkürzel. Die Kriterienauswahl enthält weiterhin die vollständigen Namen.
 
 ## Elevation & Depth
 
@@ -115,6 +115,7 @@ Schaltflächen, Felder, Dialoge und Arbeitsflächen haben gerade Kanten. Runde Z
 - **Aktionen:** Beschriftete Schaltflächen bilden den Standard. Der PDF-Download erhält eine gefüllte Fläche. Rückgängig und Wiederholen verwenden beschriftete SVG-Steuerelemente.
 - **Formulare:** Felder haben einen durchgehenden Rahmen, sichtbare Beschriftungen und einen klaren Tastaturfokus. Eine helle Auswahlfläche steht für den aktiven Bewertungswert.
 - **Navigation:** Die aktuelle Seite ist hellblau unterstrichen. Im mobilen Menü bleibt dieselbe Seitenstruktur erreichbar.
+- **Netzdiagramm:** Grün markiert Verbesserungen und Rot Verschlechterungen. Die Legende übernimmt die eingestellten Linienfarben.
 - **Bewertungshilfe:** Die seitliche Hilfe fährt beim Öffnen kurz ein. Bei reduzierter Bewegung werden Animationen und Übergänge nahezu sofort abgeschlossen.
 
 ## Do's and Don'ts
