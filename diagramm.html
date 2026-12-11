@@ -4,22 +4,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Frei gestaltbare Netzdiagramme mit eigenen Kategorien erstellen und als PNG oder SVG speichern.">
+    <meta name="description" content="Mehrere frei gestaltbare Netzdiagramme mit eigenen Kategorien, Sektoren und hervorgehobener Ausgangslage erstellen, vergleichen und als PNG, SVG, ZIP oder PDF speichern.">
     <title>Eigene Netzdiagramme – HEFF-Modell</title>
     <link rel="stylesheet" href="style.css">
     <style>
         .gen { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
         @media (max-width: 900px) { .gen { grid-template-columns: 1fr; } }
-        @media (min-width: 901px) { .gen-chart { position: sticky; top: 80px; } }
-        .gen-chart { padding: 12px; }
-        #ch { display: block; width: 100%; height: auto; max-height: min(590px, 85vh); margin: 0 auto; touch-action: none; }
-        #ch text { pointer-events: none; user-select: none; }
-        #ch text[data-e] { pointer-events: auto; cursor: text; }
+
+        /* Menü rechts: bleibt beim Scrollen durch viele Diagramme erreichbar */
+        @media (min-width: 901px) {
+            .gen aside { position: sticky; top: calc(var(--site-header-height) + 12px); max-height: calc(100vh - var(--site-header-height) - 28px); overflow-y: auto; padding-right: 4px; }
+        }
         .gen aside { display: flex; flex-direction: column; gap: 16px; }
         .gen aside .panel { margin: 0; padding: 16px 20px; }
         .gen summary { cursor: pointer; font-weight: 600; font-size: 17px; }
         .gen label.r { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; margin: 14px 0; font-weight: 400; }
-        .gen .r input[type=range] { grid-column: 1 / -1; padding: 0; }
+        .gen .r input[type=range], .gen .r input[type=text], .gen .r select { grid-column: 1 / -1; }
+        .gen .r input[type=range] { padding: 0; }
         .gen .r output { color: var(--muted); font-variant-numeric: tabular-nums; }
         .gen label.c { display: flex; gap: 10px; align-items: center; margin: 14px 0; font-weight: 400; }
         .gen input[type=checkbox] { width: 18px; height: 18px; padding: 0; }
@@ -27,8 +28,46 @@
         .gen .cr { display: grid; grid-template-columns: 1fr 84px; gap: 8px; margin: 10px 0 16px; }
         .gen .cr .sb { grid-column: 1 / -1; font-size: 14px; }
         .gen .cr input { padding: 8px 10px; }
+        .gen .sr { display: grid; grid-template-columns: 52px 1fr 72px; gap: 8px; margin: 10px 0; align-items: center; }
+        .gen .sr input[type=text], .gen .sr input[type=number] { padding: 8px 10px; }
+        .gen aside button { margin-top: 6px; }
+        .gen-editing { margin: 10px 0 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+        .gen-editing strong { color: var(--text); }
+        .gen-up { display: none; }
+        @media (max-width: 900px) { .gen-up { display: inline; } }
         .ed { position: fixed; z-index: 50; width: auto; padding: 2px 6px; text-align: center; border: 2px solid var(--accent); box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
         .hint { margin: 10px 8px 4px; }
+        #gen-status:empty { display: none; }
+
+        /* Leiste über den Diagrammen */
+        .gen-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 16px; margin-bottom: 16px; }
+        .gen-bar #pick-wrap { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; min-width: 0; }
+        .gen-bar #pick-wrap label { font-weight: 600; white-space: nowrap; }
+        .gen-bar #pick { flex: 1; min-width: 0; }
+        .gen-bar #count { flex: 1 1 220px; color: var(--muted); font-size: 14px; margin: 0; }
+        .gen-bar #pick-wrap[hidden] { display: none; }
+        .gen-bar .gen-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .gen-bar button { font-size: 14px; padding: 8px 14px; }
+
+        /* Diagrammkarten */
+        .gen-charts { display: flex; flex-direction: column; gap: 20px; }
+        .gen-card { margin: 0 auto; padding: 12px; width: 100%; scroll-margin-top: calc(var(--site-header-height) + 12px); border: 3px solid transparent; }
+        .size-medium .gen-card { width: min(100%, 640px); }
+        .size-small .gen-card { width: min(100%, 440px); }
+        .view-single .gen-card { width: 100%; }
+        .gen-card.is-active { border-color: var(--accent); }
+        .gc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .gc-name { flex: 1; min-width: 0; font-size: 18px; font-weight: 600; padding: 6px 10px; border: 1px solid transparent; background: transparent; }
+        .gc-name:hover, .gc-name:focus { border-color: var(--border); background: #fff; }
+        .gc-badge { display: none; font-size: 12px; font-weight: 600; color: #fff; background: var(--accent); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+        .gen-card.is-active .gc-badge { display: inline-block; }
+        .view-single .gc-badge { display: none !important; }
+        .gen-card svg { display: block; width: 100%; height: auto; max-height: 85vh; margin: 0 auto; border-radius: 10px; touch-action: none; }
+        .gen-card svg text { pointer-events: none; user-select: none; }
+        .gen-card svg text[data-e] { pointer-events: auto; cursor: text; }
+        .gc-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .gc-actions button { font-size: 13px; padding: 6px 12px; }
+        .view-single .gc-settings { display: none; }
     </style>
 </head>
 
@@ -37,29 +76,45 @@
 <main>
 
     <section class="intro">
-        <h1>Netzdiagramm gestalten</h1>
-        <p>Lege eigene Kategorien und Werte fest.</p>
+        <h1>Netzdiagramme gestalten</h1>
+        <p>Lege eigene Kategorien und Werte fest und vergleiche mehrere Diagramme.</p>
     </section>
 
-    <div class="header" role="group" aria-label="Diagramm speichern">
-        <button id="png" type="button" title="Diagramm als Bild (PNG) speichern">Als PNG speichern</button>
-        <button id="svgb" type="button" title="Diagramm verlustfrei als SVG speichern">Als SVG speichern</button>
-        <button id="reset" type="button" class="heff-danger" title="Alle Einstellungen auf die Standardwerte setzen">Standard wiederherstellen</button>
+    <div class="header" role="group" aria-label="Diagramme speichern">
+        <div id="gen-status" role="status"></div>
+        <button id="png" type="button" title="Das gewählte Diagramm als Bild (PNG) speichern">Als PNG speichern</button>
+        <button id="svgb" type="button" title="Das gewählte Diagramm verlustfrei als SVG speichern">Als SVG speichern</button>
+        <button id="zipb" type="button" title="Alle Diagramme als einzelne Dateien in einer ZIP-Datei herunterladen">Alle Grafiken (ZIP)</button>
+        <button id="pdfb" type="button" title="Alle Diagramme als PDF-Dokument speichern">PDF erstellen</button>
+        <button id="reset" type="button" class="heff-danger" title="Alle Diagramme löschen und Einstellungen auf die Standardwerte setzen">Standard wiederherstellen</button>
     </div>
 
     <div class="gen">
-        <section class="panel gen-chart">
-            <svg id="ch" viewBox="0 0 800 800" role="img" aria-label="Netzdiagramm" font-family="Outfit, Arial, sans-serif"></svg>
-            <p class="hint">Ziehe die Punkte, um Werte zu ändern. Doppelklick auf eine Beschriftung bearbeitet den Text.</p>
-        </section>
+        <div id="stage">
+            <div class="panel gen-bar">
+                <div id="pick-wrap">
+                    <label for="pick">Diagramm</label>
+                    <select id="pick"></select>
+                </div>
+                <p id="count"></p>
+                <div class="gen-bar-actions">
+                    <button id="add" type="button" title="Neues Diagramm mit gleicher Darstellung und gleichen Kategorien, Werte in der Mitte">Neues Diagramm</button>
+                    <button id="dup" type="button" title="Das gewählte Diagramm mit allen Werten kopieren">Duplizieren</button>
+                    <button id="del" type="button" class="heff-danger" title="Das gewählte Diagramm löschen">Löschen</button>
+                </div>
+            </div>
+            <div id="charts" class="gen-charts"></div>
+            <p class="hint">Ziehe die Punkte nach außen (erfüllt) oder nach innen (nicht erfüllt). Doppelklick auf einen Text im Diagramm bearbeitet ihn direkt. Das Menü rechts gehört immer zum Diagramm mit blauem Rahmen. Über „Kreis und Raster“ dürfen Punkte auch außerhalb des Kreises liegen. Alle Diagramme bleiben in deinem Browser gespeichert.</p>
+        </div>
         <aside id="side"></aside>
     </div>
 
 </main>
 
+<div id="startup-error" role="alert" hidden></div>
+
+<script src="js/startup-check.js"></script>
 <script type="module" src="js/site-nav.js"></script>
-<script src="js/generator.js"></script>
-
+<script type="module" src="js/generator.js" onerror="showStartupError('Ein Skript konnte nicht geladen werden.')"></script>
 </body>
-
 </html>

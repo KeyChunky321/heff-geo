@@ -80,7 +80,30 @@ export const GUIDE = {
             blocks: [
                 {
                     type: "p",
-                    text: "Über **Grafik exportieren** kannst du Diagramme als PNG oder SVG speichern. Über **Analyse exportieren** erstellst du PDF-Dokumente über die Druckfunktion des Browsers."
+                    text: "Über **Grafik exportieren** speicherst du eine einzelne Grafik als PNG oder SVG. Im selben Fenster lädst du mit **Alle Grafiken als ZIP** sämtliche Netzdiagramme, Dreiecke und das Verlaufsdiagramm mit einem Klick herunter: jede Grafik bleibt eine eigene Datei, gesammelt in einer ZIP-Datei. Über **Analyse exportieren** erzeugst du den Bericht als fertige PDF-Datei, die direkt heruntergeladen wird. Ein Druckfenster ist dafür nicht nötig."
+                }
+            ]
+        },
+
+        {
+            id: "eigene-netzdiagramme",
+            heading: "Eigene Netzdiagramme",
+            blocks: [
+                {
+                    type: "p",
+                    text: "Auf der Seite **Eigene Netzdiagramme** gestaltest du frei benannte Netzdiagramme, zum Beispiel für verschiedene Zeitpunkte oder Szenarien. Alle Diagramme bleiben in deinem Browser gespeichert."
+                },
+                {
+                    type: "ul",
+                    items: [
+                        "**Mehrere Diagramme**: Mit **Neues Diagramm** legst du ein weiteres Diagramm an (gleiche Darstellung, Werte in der Mitte), mit **Duplizieren** kopierst du ein Diagramm samt Werten. Jedes Diagramm hat eine eigene Bezeichnung, eigene Werte und eigene Einstellungen.",
+                        "**Ansicht wählen**: Unter *Diagramme und Ansicht* im Menü rechts stellst du ein, ob alle Diagramme **untereinander** erscheinen oder immer nur **eines** mit Auswahl per Dropdown.",
+                        "**Einstellungen**: Das Menü rechts gilt immer für das Diagramm mit blauem Rahmen. Ein Klick auf ein Diagramm oder auf **Einstellungen** wählt es aus. **Darstellung auf alle Diagramme übertragen** gleicht Farben, Linien und Schrift an; Werte und Namen bleiben unverändert.",
+                        "**Ausgangslage**: Der Kreis der Ausgangslage wird standardmäßig mit dickerer Linie hervorgehoben. Unter *Ausgangslage* kannst du die Hervorhebung ausschalten oder die Linienstärke ändern.",
+                        "**Sektoren**: Unter *Sektoren* teilst du den Kreis in farbige Bereiche. Du legst Anzahl, Namen, Farben und die Zahl der Kategorien je Sektor fest.",
+                        "**Verbindungslinien**: Die Linien folgen dem Kreis. Sind alle Werte maximal, liegt die Linie genau auf dem äußeren Kreis. Alternativ gibt es gerade und abgerundete Verbindungen.",
+                        "**Speichern**: **Als PNG** und **Als SVG** speichern das gewählte Diagramm, **Alle Grafiken (ZIP)** alle Diagramme als einzelne Dateien, **PDF erstellen** ein Dokument mit einer Seite je Diagramm."
+                    ]
                 }
             ]
         },
@@ -91,7 +114,7 @@ export const GUIDE = {
             blocks: [
                 {
                     type: "p",
-                    text: "Über das Informationssymbol im Bewertungsbereich erhältst du passende Indikatoren, Bewertungsbeispiele und Vorschläge für Datenquellen."
+                    text: "Über **Bewertungshilfe öffnen** findest du zum gewählten Kriterium passende Indikatoren, Bewertungsbeispiele von +5 bis −5 und Vorschläge für Datenquellen."
                 }
             ]
         },
@@ -107,7 +130,7 @@ export const GUIDE = {
                 {
                     type: "ul",
                     items: [
-                        "**Standardmodell**, **Individualmodell** und **Eigene Netzdiagramme**: die drei Werkzeuge. Die aktuell geöffnete Seite ist hervorgehoben.",
+                        "**Standardmodell** und **Eigene Netzdiagramme**: die beiden Werkzeuge. Die aktuell geöffnete Seite ist hervorgehoben.",
                         "**Anleitung**: diese Seite.",
                         "**Hintergrund**: Über das HEFF-Modell, Methodik, Bewertungskriterien und Grenzen des Modells.",
                         "Auf Smartphone und Tablet erreichst du dieselben Punkte über die Schaltfläche **Menü**. Ein Klick auf **HEFF-Modell** führt jederzeit zur Startseite."
@@ -148,7 +171,7 @@ export const GUIDE = {
                     items: [
                         "**Kategorien**: eigene Kriterien statt der Tourismusfolgen verwenden.",
                         "**Darstellung anpassen**: Farben und Linienstärken ändern.",
-                        "**Grafik exportieren**: Netzdiagramm, Dreieck, Verlauf und Präsentation als PNG oder SVG, Daten als CSV, Animation als Video.",
+                        "**Grafik exportieren**: Netzdiagramm, Dreieck, Verlauf und Präsentation als PNG oder SVG, Daten als CSV, Animation als Video. Mit **Alle Grafiken als ZIP** laden sich alle Grafiken des Projekts als einzelne Dateien in einer ZIP-Datei.",
                         "**Pfeile**: Änderungen rückgängig machen oder wiederholen."
                     ]
                 }

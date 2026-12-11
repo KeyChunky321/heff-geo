@@ -5,6 +5,8 @@ import { CRITERIA, DIMENSIONS } from "./criteria.js";
 import { loadProject } from "./storage.js";
 import { loadIndividualProject } from "./individual-storage.js";
 import { DEFAULTS, getStyle, setStyle, resetStyle } from "./diagram-settings.js";
+import { createGraphic, createDevelopmentGraphic, sortedPoints } from "./pdf-report.js";
+import { createZip } from "./zip-writer.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const B = document.body.dataset.modelVariant === "B";
@@ -183,23 +185,105 @@ async function exportGraphic({ target, format, scale, transparent, withTitle }) 
     const svgBlob = new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" });
     if (format === "svg") return download(svgBlob, fileName(base, "svg"));
 
+    download(await pngFromMarkup(svgBlob, width, height, scale), fileName(base, "png"));
+}
+
+// SVG-Datei (Blob) in ein PNG umwandeln. scale: Vergrößerung gegenüber der SVG-Größe.
+
+async function pngFromMarkup(svgBlob, width, height, scale) {
+
     const url = URL.createObjectURL(svgBlob);
+
     try {
+
         const image = await new Promise((resolve, reject) => {
             const img = new Image();
             img.onload = () => resolve(img);
             img.onerror = () => reject(new Error("Die Grafik konnte nicht erzeugt werden."));
             img.src = url;
         });
+
         const factor = Math.min(scale, 8192 / width, 8192 / height);
         const canvas = el("canvas", { width: Math.round(width * factor), height: Math.round(height * factor) });
+
         canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+
         const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+
+        canvas.width = canvas.height = 0;
+
         if (!png) throw new Error("PNG-Erstellung fehlgeschlagen.");
-        download(png, fileName(base, "png"));
+
+        return png;
+
     } finally {
+
         URL.revokeObjectURL(url);
     }
+}
+
+// Alle Grafiken des Projekts auf einmal: je Untersuchungsjahr Netzdiagramm und Dreieck sowie das
+// Verlaufsdiagramm, jede als eigene Datei in einer ZIP-Datei (nicht zu einem Bild zusammengefügt).
+
+async function exportAll({ format, scale, transparent, withTitle, onProgress = () => {} }) {
+
+    if (B) throw new Error("Der Sammel-Export steht hier nicht zur Verfügung.");
+
+    if (document.getElementById("save-status")?.classList.contains("save-error")) {
+        throw new Error("Das aktuelle Projekt konnte nicht gespeichert werden.");
+    }
+
+    const project = loadProject();
+    const dest = destinationName() || "Analyse";
+    const items = [];
+
+    sortedPoints(project).forEach((point, index) => {
+
+        const label = point.year ?? "Zeitpunkt-" + (index + 1);
+        const shown = point.year ?? "Zeitpunkt " + (index + 1);
+
+        items.push({ base: `Netzdiagramm-${label}`, title: `${dest} · Netzdiagramm ${shown}`, svg: createGraphic(project, point, "radar") });
+        items.push({ base: `Dreieck-${label}`, title: `${dest} · Nachhaltigkeitsdreieck ${shown}`, svg: createGraphic(project, point, "triangle") });
+    });
+
+    const development = createDevelopmentGraphic(project);
+
+    if (development) {
+        items.push({ base: "Verlaufsdiagramm", title: `${dest} · Zeitliche Entwicklung`, svg: development });
+    }
+
+    if (!items.length) throw new Error("Es gibt noch keine Grafiken zum Exportieren.");
+
+    const files = [];
+    const prefix = "HEFF-" + (slug(dest) || "Analyse") + "-";
+    const wantPng = format !== "svg";
+    const wantSvg = format !== "png";
+    const total = items.length * (Number(wantPng) + Number(wantSvg));
+
+    let done = 0;
+
+    for (const item of items) {
+
+        const { clone, width, height } = prepare(item.svg, { title: withTitle ? item.title : "", transparent });
+        const markup = new XMLSerializer().serializeToString(clone);
+        const blob = new Blob([markup], { type: "image/svg+xml;charset=utf-8" });
+        const name = prefix + slug(item.base);
+
+        if (wantSvg) {
+            files.push({ name: name + ".svg", data: markup });
+            onProgress(++done, total);
+        }
+
+        if (wantPng) {
+            const png = await pngFromMarkup(blob, width, height, scale);
+            files.push({ name: name + ".png", data: new Uint8Array(await png.arrayBuffer()) });
+            onProgress(++done, total);
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 0));
+    }
+
+    download(createZip(files), `HEFF-Grafiken-${slug(dest) || "Analyse"}.zip`);
 }
 
 // Animation als Video: der Zeitregler wird durchgefahren, jedes Bild aus Netzdiagramm und Dreieck zusammengesetzt.
@@ -341,6 +425,8 @@ function openExportDialog(preselect = "") {
         document.getElementById(id)?.children.length ? label : label + " (zuerst den Reiter öffnen)"
     ]);
 
+    if (!B) options.push(["__all", "Alle Grafiken (ZIP-Datei mit einzelnen Dateien)"]);
+
     options.push(["__animation", "Animation (Video)"]);
 
     const [l1, , target] = select("exp-target", "Grafik", options);
@@ -353,17 +439,38 @@ function openExportDialog(preselect = "") {
     const message = el("p", { role: "alert" });
     const run = el("button", { type: "button", textContent: "Datei erstellen" });
 
+    // Schnellzugriff: alle Grafiken (PNG und SVG) mit einem Klick als ZIP-Datei
+
+    const all = el("button", {
+        type: "button",
+        textContent: "Alle Grafiken als ZIP",
+        title: "Alle Netzdiagramme, Dreiecke und das Verlaufsdiagramm als einzelne Dateien in einer ZIP-Datei",
+        hidden: B,
+        onclick: () => {
+            target.value = "__all";
+            sync();
+            format.value = "both";
+            run.click();
+        }
+    });
+
     function sync() {
 
         const animation = target.value === "__animation";
+        const zipTarget = target.value === "__all";
 
         format.replaceChildren(...(animation
             ? [["video", "Video (WebM oder MP4)"]]
-            : [["png", "PNG (Bild)"], ["svg", "SVG (verlustfrei)"], ["csv", "CSV (Bewertungstabelle)"]]
+            : zipTarget
+                ? [["both", "PNG und SVG"], ["png", "Nur PNG"], ["svg", "Nur SVG"]]
+                : [["png", "PNG (Bild)"], ["svg", "SVG (verlustfrei)"], ["csv", "CSV (Bewertungstabelle)"]]
         ).map(([value, text]) => el("option", { value, textContent: text })));
 
         [l5, seconds].forEach(node => { node.hidden = !animation; });
         [l3, scale, l4, bg].forEach(node => { node.hidden = animation; });
+
+        run.textContent = target.value === "__all" ? "ZIP-Datei herunterladen" : "Datei erstellen";
+        all.hidden = B || target.value === "__all" || animation;
     }
 
     target.onchange = sync;
@@ -376,10 +483,18 @@ function openExportDialog(preselect = "") {
 
         message.textContent = "";
         run.disabled = true;
+        all.disabled = true;
 
         try {
 
-            if (target.value === "__animation") {
+            if (target.value === "__all") {
+                await exportAll({
+                    format: format.value, scale: Number(scale.value),
+                    transparent: bg.value === "transparent", withTitle: title.checked,
+                    onProgress: (done, total) => { message.textContent = `Datei ${done} von ${total} wird erstellt …`; }
+                });
+                message.textContent = "";
+            } else if (target.value === "__animation") {
                 message.textContent = "Video wird aufgenommen, bitte warten …";
                 await exportAnimation({ seconds: Number(seconds.value), withTitle: title.checked, dialog });
                 message.textContent = "";
@@ -396,11 +511,12 @@ function openExportDialog(preselect = "") {
             message.textContent = error.message;
         } finally {
             run.disabled = false;
+            all.disabled = false;
         }
     };
 
     const dialog = openDialog("heff-export-dialog", "Grafik exportieren", el("div", { className: "heff-tool-form" },
-        l1, target, l2, format, l3, scale, l4, bg, l5, seconds, titleLabel, message, run));
+        l1, target, l2, format, l3, scale, l4, bg, l5, seconds, titleLabel, message, run, all));
 }
 
 // ---------- Eigene Kategorien  ----------
@@ -573,7 +689,7 @@ function openCategoryDialog() {
     };
 
     openDialog("heff-category-dialog", "Kategorien", el("div", { className: "heff-tool-form" },
-        el("p", { textContent: "Eigene Kategorien haben ein eigenes Projekt und eine eigene Destinationsbibliothek. Dein Tourismusprojekt bleibt unverändert gespeichert. Standard- und Individualmodell verwenden denselben Kategoriensatz, haben aber getrennte Projekte." }),
+        el("p", { textContent: "Eigene Kategorien haben ein eigenes Projekt und eine eigene Destinationsbibliothek. Dein Tourismusprojekt bleibt unverändert gespeichert." }),
         modeLabel, mode,
         el("h3", { textContent: "Gruppen (3 bis 6)" }), groupList, addGroup,
         el("h3", { textContent: "Kategorien (3 bis 24)" }), list, addRow, message, save));
@@ -594,7 +710,7 @@ function attachTools() {
         const tools = el("div", { className: "diagram-tools" },
             make("Kategorien", "Eigene Kategorien statt Tourismusfolgen verwenden", openCategoryDialog),
             make("Darstellung anpassen", "Farben und Linienstärken ändern", openStyleDialog),
-            make("Grafik exportieren", "Netzdiagramm, Dreieck, Verlauf als PNG oder SVG, Daten als CSV, Animation als Video", openExportDialog));
+            make("Grafik exportieren", "PNG, SVG, CSV, Video" + (B ? "" : " oder alle Grafiken als ZIP"), openExportDialog));
 
         panel.append(tools);
     });

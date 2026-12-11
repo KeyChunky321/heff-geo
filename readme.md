@@ -7,15 +7,32 @@ Start
 1. einmal: chmod +x auto_update.sh
 dann: nohup ./auto_update.sh > /tmp/git_update.log 2>&1 &
 
-Ordnerstruktur: alle .html-Seiten, script.js, style.css, report.css und package.json im Hauptordner; alle weiteren JavaScript-Dateien im Ordner js/; das Anleitungs-PDF im Ordner downloads/; Hilfsskripte zum PDF im Ordner tools/; optional die Schrift fonts/Outfit-Variable.woff2.
+Ordnerstruktur: alle .html-Seiten, script.js, style.css und package.json im Hauptordner; alle weiteren JavaScript-Dateien im Ordner js/; das Anleitungs-PDF im Ordner downloads/; Hilfsskripte zum PDF im Ordner tools/; optional die Schrift fonts/Outfit-Variable.woff2.
 
 Seiten
-- Werkzeuge: index.html (Standardmodell), individual.html (Individualmodell), diagramm.html (Eigene Netzdiagramme)
+- Werkzeuge: index.html (Standardmodell), diagramm.html (Eigene Netzdiagramme)
+- Nicht öffentlich: individual.html (Individualmodell, ausgeschaltet, siehe unten)
 - Hilfe und Hintergrund: anleitung.html, ueber-das-modell.html, methodik.html, kriterien.html, grenzen.html
 - Sonstiges: support.html (Feedback & Support), impressum.html, datenschutz.html
 
 Navigation ändern
-Kopfzeile und Fußbereich entstehen auf jeder Seite aus js/site-nav.js, die Seitenliste steht in js/site-map.js. Neue Seite: dort eintragen (und in js/startup-check.js, falls sie ein neues Skript braucht). Die Texte der Informationsseiten stehen in js/info-pages.js, die Bedienungsanleitung in js/guide-content.js. Das gemeinsame Aussehen steht in style.css (Abschnitte sind oben nummeriert).
+Kopfzeile und Fußbereich entstehen auf jeder Seite aus js/site-nav.js, die Seitenliste steht in js/site-map.js. Neue Seite: dort eintragen. Neue Skripte trägt  node tools/update-startup-list.mjs  in die Startdiagnose (js/startup-check.js) ein. Die Texte der Informationsseiten stehen in js/info-pages.js, die Bedienungsanleitung in js/guide-content.js. Das gemeinsame Aussehen steht in style.css (Abschnitte sind oben nummeriert).
+
+Individualmodell (ausgeschaltet, aber vollständig erhalten)
+Das Individualmodell ist für Besucher nicht sichtbar: nicht in der Navigation, und individual.html leitet auf das Standardmodell um. Der gesamte Quellcode (individual.html, js/individual-*.js, Verweise in js/diagram-tools.js, js/pdf-dialog.js und js/pdf-report.js) ist unverändert vorhanden. Der Schalter steht in js/features.js.
+Wieder aktivieren: In js/features.js  individualModel: true  setzen und die Seite neu laden. Navigation und Seite sind dann wieder da. Danach in der Anleitung (js/guide-content.js, Abschnitt „Wo finde ich welche Funktion?“) die Werkzeuge wieder nennen und npm run build:guide ausführen.
+
+Eigene Netzdiagramme (diagramm.html)
+- js/net-chart.js: Daten, Prüfung, Geometrie und Zeichnung (reine Funktionen, ohne Browser prüfbar).
+- js/generator.js: Bedienoberfläche (mehrere Diagramme, Ansichten, Menü rechts, Sektoren).
+- js/net-export.js: PNG, SVG, ZIP mit allen Grafiken und PDF.
+Gespeichert wird im Browser unter heff-netzdiagramm-v3. Der ältere Speicher (heff-netzdiagramm-v2) wird beim ersten Start übernommen.
+
+Export (PNG, SVG, ZIP, PDF)
+Die Dateien entstehen lokal im Browser. Untersuchungsberichte werden direkt als PDF heruntergeladen.
+- js/pdf-writer.js: eigener PDF-Erzeuger mit Seitenlayout (Absätze, Tabellen, Kästen, Bilder, Seitenzahlen).
+- js/pdf-report-render.js: setzt den Untersuchungsbericht (aufgebaut in js/pdf-report.js) in ein PDF um.
+- js/zip-writer.js: ZIP-Dateien für den Sammel-Export, js/svg-raster.js: SVG in PNG umwandeln und Dateien herunterladen.
 
 Anleitung als PDF
 Der Text der Bedienungsanleitung steht NUR in js/guide-content.js. Die Seite anleitung.html und das PDF downloads/HEFF-Bedienungsanleitung.pdf werden daraus erzeugt. Nach jeder Textänderung das PDF neu erzeugen:
@@ -26,7 +43,8 @@ Mit npm run check:guide lässt sich prüfen, ob das PDF noch zum Text passt. Der
 Fehlersuche: Bleibt die Seite leer, erscheint oben eine rote Meldung mit der fehlenden Datei. Danach mit Strg+F5 neu laden. Bei VS Code Live Server den Ordner öffnen, der index.html direkt enthält.
 
 Prüfen vor dem Veröffentlichen
-- npm run check: prüft ohne Browser Seitenstruktur (lang, Titel, Beschreibung), alle lokalen Links und Importe, die Dateiliste der Startdiagnose, externe Adressen im Code und ob das Anleitungs-PDF zum Text passt. Zeigt außerdem alle noch offenen Platzhalter an.
+- npm test: prüft Geometrie der Verbindungslinien, Sektoren, ZIP- und PDF-Erzeugung (ohne Browser).
+- npm run check: führt zusätzlich die folgende Prüfung aus. Sie prüft ohne Browser Seitenstruktur (lang, Titel, Beschreibung), alle lokalen Links und Importe, die Dateiliste der Startdiagnose, externe Adressen im Code und ob das Anleitungs-PDF zum Text passt. Zeigt außerdem alle noch offenen Platzhalter an.
 - npm run check:release: wie oben, schlägt aber fehl, solange noch Platzhalter (z. B. im Impressum) vorhanden sind.
 
 Veröffentlichung (Cloudflare Pages)

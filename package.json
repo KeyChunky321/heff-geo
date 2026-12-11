@@ -5,8 +5,9 @@
   "type": "module",
   "description": "HEFF-Modell: statische Website. Node wird nur zum Erzeugen des Anleitungs-PDFs gebraucht.",
   "scripts": {
-    "check": "node tools/check-site.mjs && node tools/check-guide-pdf.mjs",
-    "check:release": "node tools/check-site.mjs --strict && node tools/check-guide-pdf.mjs",
+    "test": "node tools/test-core.mjs",
+    "check": "node tools/check-site.mjs && node tools/check-guide-pdf.mjs && node tools/test-core.mjs",
+    "check:release": "node tools/check-site.mjs --strict && node tools/check-guide-pdf.mjs && node tools/test-core.mjs",
     "build:guide": "node tools/build-guide-pdf.mjs",
     "check:guide": "node tools/check-guide-pdf.mjs"
   },

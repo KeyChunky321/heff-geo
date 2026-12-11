@@ -7,7 +7,7 @@ import {
     loadIndividualProject
 } from "./individual-storage.js";
 
-import { printPDFReport } from "./pdf-report.js";
+import { downloadPDFReport } from "./pdf-report.js";
 
 const individual =
     document.body.dataset.modelVariant === "B";
@@ -110,8 +110,8 @@ export function openPDFDialog(projects, entries = []) {
         </div>
 
         <p class="heff-pdf-description">
-            Wähle im Druckfenster „Als PDF sichern“.
-            Die Erstellung erfolgt lokal auf deinem Gerät.
+            Das PDF wird lokal auf deinem Gerät erstellt und direkt als Datei
+            heruntergeladen. Bei vielen Untersuchungsjahren kann das einen Moment dauern.
         </p>
 
         <p data-report-error role="alert"></p>
@@ -165,11 +165,11 @@ export function openPDFDialog(projects, entries = []) {
 
         confirm.disabled = true;
 
-        confirm.textContent = "Bericht wird erstellt …";
+        confirm.textContent = "PDF wird erstellt …";
 
         try {
 
-            await printPDFReport(
+            await downloadPDFReport(
 
                 projects,
 

@@ -6,6 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="HEFF-Individualmodell: Zustandsentwicklung mit eigener Bewertung von Ausgangssituation und Untersuchungsjahr.">
     <title>Individualmodell – HEFF-Modell</title>
+    <meta name="robots" content="noindex">
+    <!-- Individualmodell ist ausgeschaltet (js/features.js): Besucher werden zum Standardmodell geleitet.
+         Der Quellcode bleibt vollständig erhalten. Zum Wiedereinschalten siehe readme.md. -->
+    <style id="individual-guard">body { visibility: hidden; }</style>
+    <script type="module">
+        import { FEATURES } from "./js/features.js";
+        if (FEATURES.individualModel) {
+            document.getElementById("individual-guard")?.remove();
+        } else {
+            location.replace("./index.html");
+        }
+    </script>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -36,19 +48,22 @@
 
 <script type="module" onerror="showStartupError('Ein Skript konnte nicht geladen werden.')">
 
-    import "./js/site-nav.js";
+    // Das Individualmodell wird nur geladen, wenn es in js/features.js eingeschaltet ist.
+    import { FEATURES } from "./js/features.js";
 
-    import "./js/individual-app.js";
+    if (FEATURES.individualModel) {
 
-    import "./js/shared.js";
+        await import("./js/site-nav.js");
 
+        await import("./js/individual-app.js");
 
-    for (const name of ["diagram-tools", "tooltips"]) {
-        import("./js/" + name + ".js").catch(error => console.error(name, error));
+        await import("./js/shared.js");
+
+        for (const name of ["diagram-tools", "tooltips"]) {
+            import("./js/" + name + ".js").catch(error => console.error(name, error));
+        }
     }
 
 </script>
-
 </body>
-
 </html>

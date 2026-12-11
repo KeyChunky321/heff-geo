@@ -1,0 +1,12 @@
+// Schalter für Funktionen, die im Code vorhanden, aber (noch) nicht öffentlich sichtbar sind.
+//
+// Individualmodell (individual.html und js/individual-*.js):
+//   false = nicht in der Navigation, Seite nicht aufrufbar (leitet auf das Standardmodell um).
+//   true  = wieder aktiv. Zum Wiedereinschalten genügt es, diesen Wert auf true zu setzen.
+//           Der Quellcode des Individualmodells bleibt im Repository.
+//
+// Weitere Schritte beim Wiedereinschalten: siehe readme.md, Abschnitt „Individualmodell (ausgeschaltet, aber vollständig erhalten)“.
+
+export const FEATURES = {
+    individualModel: false
+};

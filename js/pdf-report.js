@@ -6,6 +6,8 @@ import { calculateDimension } from "./model.js";
 import { calculateDevelopment, calculateIndividualDimension } from "./individual-model.js";
 import { renderRadar } from "./radar.js";
 import { renderTriangle } from "./triangle.js";
+import { renderReportPdf } from "./pdf-report-render.js";
+import { downloadBlob, safeName } from "./svg-raster.js";
 
 import {
     renderIndividualRadar,
@@ -83,10 +85,10 @@ function modelName(project) {
 
     return isIndividual(project)
         ? "Individualmodell · Variante B"
-        : "Standardmodell · Variante A";
+        : "Standardmodell ? Variante A";
 }
 
-function sortedPoints(project) {
+export function sortedPoints(project) {
 
     return [...project.timepoints].sort(
         (a, b) => (a.year ?? Infinity) - (b.year ?? Infinity)
@@ -227,7 +229,7 @@ function prepareGraphic(svg, project, type) {
     return svg;
 }
 
-function createGraphic(project, point, type) {
+export function createGraphic(project, point, type) {
 
     const svg = svgNode("svg");
 
@@ -657,50 +659,18 @@ function addYear(parent, project, point, registry) {
     });
 }
 
-function addDevelopment(parent, project) {
+// Verlaufsdiagramm (Entwicklung der Dimensionen über die Jahre) als SVG.
+// Gibt null zurück, wenn kein Untersuchungsjahr festgelegt ist.
 
-    const section = element(
-        "section", "", parent, "report-section"
-    );
-
-    element("h2", "Zeitliche Entwicklung", section);
+export function createDevelopmentGraphic(project) {
 
     const points = sortedPoints(project);
-
-    table(
-        section,
-        ["Untersuchungsjahr", ...DIMENSIONS.map(d => d.name)],
-
-        points.map(point => [
-
-            year(point.year),
-
-            ...DIMENSIONS.map(dimension => {
-
-                const result =
-                    dimensionResult(project, point, dimension);
-
-                return score(result.average, 1) +
-                    ` (${result.assessed}/${result.total})`;
-            })
-        ])
-    );
 
     const dated = points.filter(
         point => Number.isInteger(point.year)
     );
 
-    if (!dated.length) {
-
-        element(
-            "p",
-            "Für ein zeitliches Verlaufsdiagramm fehlen festgelegte Untersuchungsjahre.",
-            section,
-            "muted"
-        );
-
-        return;
-    }
+    if (!dated.length) return null;
 
     const years = dated.map(p => p.year);
 
@@ -842,6 +812,52 @@ function addDevelopment(parent, project) {
             "font-weight": 600
         }, dimension.name));
     });
+
+    return svg;
+}
+
+function addDevelopment(parent, project) {
+
+    const section = element(
+        "section", "", parent, "report-section"
+    );
+
+    element("h2", "Zeitliche Entwicklung", section);
+
+    const points = sortedPoints(project);
+
+    table(
+        section,
+        ["Untersuchungsjahr", ...DIMENSIONS.map(d => d.name)],
+
+        points.map(point => [
+
+            year(point.year),
+
+            ...DIMENSIONS.map(dimension => {
+
+                const result =
+                    dimensionResult(project, point, dimension);
+
+                return score(result.average, 1) +
+                    ` (${result.assessed}/${result.total})`;
+            })
+        ])
+    );
+
+    const svg = createDevelopmentGraphic(project);
+
+    if (!svg) {
+
+        element(
+            "p",
+            "Für ein zeitliches Verlaufsdiagramm fehlen festgelegte Untersuchungsjahre.",
+            section,
+            "muted"
+        );
+
+        return;
+    }
 
     const figure = element("figure", "", section);
 
@@ -1049,7 +1065,9 @@ export function createPDFReport(projects, metadata = {}, entries = []) {
     return report;
 }
 
-export async function printPDFReport(
+// PDF-Datei erzeugen und herunterladen (ohne Druckfenster des Browsers).
+
+export async function downloadPDFReport(
     projects,
     metadata = {},
     entries = []
@@ -1061,65 +1079,15 @@ export async function printPDFReport(
         entries
     );
 
-    const stylesheet = await fetch(
-        new URL("../report.css", import.meta.url)
-    );
+    const blob = await renderReportPdf(report, {
+        title: metadata.title || "HEFF-Bericht",
+        author: metadata.author || "",
+        institution: metadata.institution || ""
+    });
 
-    if (!stylesheet.ok) {
+    const base = projects.length > 1
+        ? "Destinationsvergleich"
+        : name(projects[0]);
 
-        throw new Error("Das PDF-Drucklayout konnte nicht geladen werden.");
-    }
-
-    const css = await stylesheet.text();
-
-    const frame = document.createElement("iframe");
-
-    frame.style.cssText =
-        "position:fixed;width:0;height:0;border:0;";
-
-    document.body.appendChild(frame);
-
-    const doc = frame.contentDocument;
-
-    doc.open();
-
-    doc.write(`
-        <!DOCTYPE html>
-        <html lang="de">
-        <head>
-            <meta charset="UTF-8">
-        </head>
-        <body></body>
-        </html>
-    `);
-
-    doc.close();
-
-    doc.title = (
-        projects.length > 1
-            ? "HEFF-Destinationsvergleich"
-            : "HEFF-" + name(projects[0])
-    ).replace(/[^\p{L}\p{N}-]+/gu, "-");
-
-    const style = doc.createElement("style");
-
-    style.textContent = css;
-
-    doc.head.appendChild(style);
-
-    doc.body.appendChild(doc.importNode(report, true));
-
-    const printWindow = frame.contentWindow;
-
-    printWindow.addEventListener(
-        "afterprint",
-        () => setTimeout(() => frame.remove(), 1000),
-        { once: true }
-    );
-
-    await new Promise(resolve => setTimeout(resolve, 300));
-
-    printWindow.focus();
-
-    printWindow.print();
+    downloadBlob(blob, "HEFF-" + safeName(base, "Analyse") + "-Bericht.pdf");
 }

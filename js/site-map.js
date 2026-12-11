@@ -1,12 +1,17 @@
+import { FEATURES } from "./features.js";
+
 // Zentrale Seitenstruktur der Website.
 // Einzige Quelle für Hauptnavigation, Fußbereich und „Weiterlesen“-Links.
 // Neue Seite? Hier eintragen, dann erscheint sie überall automatisch.
 
-// Werkzeuge: die drei Arbeitsseiten (Hauptnavigation, immer sichtbar).
+// Werkzeuge: die Arbeitsseiten (Hauptnavigation, immer sichtbar).
+// Das Individualmodell erscheint nur, wenn es in js/features.js eingeschaltet ist.
+const INDIVIDUAL_TOOL = { file: "individual.html", name: "Individualmodell", description: "Individuelle Ausgangssituation" };
+
 export const TOOLS = [
     { file: "index.html", name: "Standardmodell", description: "Relative Entwicklungsbewertung" },
-    { file: "individual.html", name: "Individualmodell", description: "Individuelle Ausgangssituation" },
-    { file: "diagramm.html", name: "Eigene Netzdiagramme", description: "Frei gestaltbares Netzdiagramm mit eigenen Kategorien" }
+    ...(FEATURES.individualModel ? [INDIVIDUAL_TOOL] : []),
+    { file: "diagramm.html", name: "Eigene Netzdiagramme", description: "Mehrere frei gestaltbare Netzdiagramme mit eigenen Kategorien" }
 ];
 
 // Anleitung: eigener Hauptmenüpunkt, weil sie am häufigsten gebraucht wird.

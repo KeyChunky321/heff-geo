@@ -1,249 +1,777 @@
-// Generator für frei gestaltbare Netzdiagramme (Stil der HEFF-Website, alles anpassbar).
+// Eigene Netzdiagramme: Bedienoberfläche.
+//
+// Mehrere Diagramme, jedes mit eigenen Werten, Bezeichnung und Einstellungen. Das Menü rechts
+// gehört immer zum gerade gewählten Diagramm. Zwei Ansichten (Einstellung „Mehrere Diagramme“):
+//   untereinander – alle Diagramme als Karten, ein Klick wählt das Diagramm zum Bearbeiten
+//   einzeln       – ein Diagramm, Wechsel über die Auswahlliste
+// Zeichnung und Geometrie: net-chart.js · Export (PNG, SVG, ZIP, PDF): net-export.js.
+
+import {
+    N, CX, CY, MAX_SECTORS, createChart, sanitizeChart, normalizeSectors, setSectorCount,
+    renderChart, angleOf, maxFactor, newId
+} from "./net-chart.js";
+
+import { downloadPng, downloadSvg, downloadAll, downloadPdf } from "./net-export.js";
 
 const $ = selector => document.querySelector(selector);
-const N = 24;
-const KEY = "heff-netzdiagramm-v2";
 const E = text => String(text).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 
-const DEFAULTS = {
-    title: "Mein Netzdiagramm", n: 6, max: 10, snap: true, vals: false,
-    lw: 3, lc: "#3869A5", fill: "#3869A5", fop: .15, smooth: true,
-    two: false, bv: 50, co: "#35D05B", ci: "#FF5252", cn: "#999999", bl: true,
-    ps: 9, pc: "#111111", R: 230, ring: 5, round: true, gw: 1.2, aw: 1,
-    over: false, ext: 1.3, axes: true, gc: "#DDDDDD",
-    fs: 17, ld: 32, tc: "#243247", bg: "#FFFFFF",
-    names: Array.from({ length: N }, (_, i) => "Kategorie " + (i + 1)),
-    subs: Array(N).fill(""), sfs: 13, sc: "#64748B", v: Array(N).fill(.5)
-};
+const KEY = "heff-netzdiagramm-v3";
+const OLD_KEY = "heff-netzdiagramm-v2";
+const MAX_CHARTS = 100;
 
-const D = structuredClone(DEFAULTS);
+// ----------------------------------------
+// Speicher (Browser)
+// ----------------------------------------
 
-try { Object.assign(D, JSON.parse(localStorage.getItem(KEY))); } catch { /* Standardwerte */ }
+let storageFailed = false;
+let migrated = false;
 
-const mx = () => D.over ? D.ext : 1;
+function migrateOld() {
 
-D.v = D.v.map(x => Math.min(x, mx()));
+    // Frühere Version: ein einziges Diagramm. Aussehen bleibt erhalten.
 
-const GROUPS = [
-    ["Allgemein", [["title", "Titel", "text"], ["n", "Anzahl der Kategorien", "range", 3, 24, 1], ["max", "Skala bis", "range", 2, 20, 1], ["snap", "Auf ganze Werte einrasten", "check"], ["vals", "Werte am Punkt anzeigen", "check"]]],
-    ["Linie und Fläche", [["lw", "Liniendicke", "range", 0, 14, .5], ["lc", "Linienfarbe", "color"], ["fill", "Füllfarbe", "color"], ["fop", "Deckkraft der Füllung", "range", 0, 1, .05], ["smooth", "Linien abrunden", "check"], ["two", "Farbe je nach Lage zur Ausgangslage ändern", "check"], ["bv", "Ausgangslage (% des Kreisradius)", "range", 0, 100, 1], ["co", "Farbe außerhalb der Ausgangslage", "color"], ["ci", "Farbe innerhalb der Ausgangslage", "color"], ["cn", "Farbe auf der Ausgangslage", "color"], ["bl", "Ausgangslage gestrichelt anzeigen", "check"]]],
-    ["Punkte", [["ps", "Punktgröße", "range", 3, 26, 1], ["pc", "Punktfarbe", "color"]]],
-    ["Kreis und Raster", [["R", "Größe des Kreises", "range", 80, 270, 1], ["ring", "Anzahl der Ringe", "range", 1, 10, 1], ["gw", "Dicke des Kreises / der Ringe", "range", 0, 12, .5], ["aw", "Dicke der Achsenlinien", "range", 0, 12, .5], ["round", "Runde Ringe statt Vieleck", "check"], ["over", "Punkte dürfen über den Kreis hinaus", "check"], ["ext", "Maximaler Überstand (Faktor)", "range", 1.1, 2, .05], ["axes", "Achsenlinien", "check"], ["gc", "Rasterfarbe", "color"]]],
-    ["Text und Hintergrund", [["fs", "Schriftgröße", "range", 10, 32, 1], ["sfs", "Schriftgröße der Unterüberschrift", "range", 8, 28, 1], ["sc", "Farbe der Unterüberschrift", "color"], ["ld", "Abstand der Beschriftung", "range", 10, 80, 1], ["tc", "Textfarbe", "color"], ["bg", "Hintergrundfarbe", "color"]]]
+    const raw = JSON.parse(localStorage.getItem(OLD_KEY));
+
+    if (!raw || typeof raw !== "object") return null;
+
+    const baselineShown = !!raw.two && raw.bl !== false;
+
+    return sanitizeChart({
+        ...raw,
+        name: "Diagramm 1",
+        line: raw.smooth === false ? "straight" : "smooth",
+        bl: baselineShown,
+        blh: false
+    });
+}
+
+function loadState() {
+
+    try {
+
+        const saved = JSON.parse(localStorage.getItem(KEY));
+
+        if (saved && Array.isArray(saved.charts) && saved.charts.length) {
+
+            const charts = saved.charts.slice(0, MAX_CHARTS).map(sanitizeChart);
+            const ids = new Set();
+
+            // Doppelte Kennungen vermeiden
+            charts.forEach(chart => { if (ids.has(chart.id)) chart.id = newId(); ids.add(chart.id); });
+
+            return {
+                view: saved.view === "single" ? "single" : "stack",
+                cardSize: ["large", "medium", "small"].includes(saved.cardSize) ? saved.cardSize : "large",
+                activeId: charts.some(chart => chart.id === saved.activeId) ? saved.activeId : charts[0].id,
+                charts
+            };
+        }
+
+    } catch (error) {
+        console.error("Gespeicherte Netzdiagramme konnten nicht gelesen werden:", error);
+    }
+
+    let first = null;
+
+    try { first = migrateOld(); } catch { first = null; }
+
+    migrated = first !== null;
+    first ??= createChart();
+
+    return { view: "stack", cardSize: "large", activeId: first.id, charts: [first] };
+}
+
+const state = loadState();
+
+let saveTimer;
+
+function persist() {
+
+    clearTimeout(saveTimer);
+
+    saveTimer = setTimeout(() => {
+        saveTimer = undefined;
+
+        try {
+
+            localStorage.setItem(KEY, JSON.stringify({ version: 3, ...state }));
+
+            if (storageFailed) {
+                storageFailed = false;
+                message("");
+            }
+
+        } catch {
+
+            storageFailed = true;
+
+            message("Die Diagramme konnten nicht im Browser gespeichert werden. Bitte Dateien exportieren, damit nichts verloren geht.", true);
+        }
+    }, 400);
+}
+
+const byId = id => state.charts.find(chart => chart.id === id);
+const active = () => byId(state.activeId) ?? state.charts[0];
+const indexOf = chart => state.charts.indexOf(chart);
+
+// ----------------------------------------
+// Menü rechts (gehört zum gewählten Diagramm)
+// ----------------------------------------
+
+const SELECT_LINE = [
+    ["arc", "Kreisbogen (folgt dem Kreis)"],
+    ["smooth", "Abgerundete Verbindung"],
+    ["straight", "Gerade Verbindung"]
 ];
 
-let html = "";
+const GROUPS = [
+    ["Allgemein", [
+        ["title", "Titel im Diagramm", "text"],
+        ["n", "Anzahl der Kategorien", "range", 3, 24, 1],
+        ["max", "Skala bis", "range", 2, 20, 1],
+        ["snap", "Auf ganze Werte einrasten", "check"],
+        ["vals", "Werte am Punkt anzeigen", "check"]]],
+    ["Linie und Fläche", [
+        ["lw", "Liniendicke", "range", 0, 14, .5],
+        ["lc", "Linienfarbe", "color"],
+        ["fill", "Füllfarbe", "color"],
+        ["fop", "Deckkraft der Füllung", "range", 0, 1, .05],
+        ["line", "Verbindungslinien", "select", SELECT_LINE]]],
+    ["Ausgangslage", [
+        ["bl", "Ausgangslage als Kreis anzeigen", "check"],
+        ["bv", "Lage der Ausgangslage (% des Kreisradius)", "range", 0, 100, 1],
+        ["blh", "Ausgangslage hervorheben (dickere Linie)", "check"],
+        ["blw", "Linienstärke der Ausgangslage", "range", 1, 14, .5],
+        ["bd", "Ausgangslage gestrichelt", "check"],
+        ["cn", "Farbe der Ausgangslage", "color"],
+        ["two", "Linienfarbe je nach Lage zur Ausgangslage ändern", "check"],
+        ["co", "Farbe außerhalb der Ausgangslage", "color"],
+        ["ci", "Farbe innerhalb der Ausgangslage", "color"]]],
+    ["Punkte", [
+        ["ps", "Punktgröße", "range", 3, 26, 1],
+        ["pc", "Punktfarbe", "color"]]],
+    ["Kreis und Raster", [
+        ["R", "Größe des Kreises", "range", 80, 270, 1],
+        ["ring", "Anzahl der Ringe", "range", 1, 10, 1],
+        ["gw", "Dicke des Kreises / der Ringe", "range", 0, 12, .5],
+        ["aw", "Dicke der Achsenlinien", "range", 0, 12, .5],
+        ["round", "Runde Ringe statt Vieleck", "check"],
+        ["over", "Punkte dürfen über den Kreis hinaus", "check"],
+        ["ext", "Maximaler Überstand (Faktor)", "range", 1.1, 2, .05],
+        ["axes", "Achsenlinien", "check"],
+        ["gc", "Rasterfarbe", "color"]]],
+    ["Sektoren", [
+        ["secOn", "Kreis in farbige Sektoren unterteilen", "check"],
+        ["secCount", "Anzahl der Sektoren", "range", 1, MAX_SECTORS, 1],
+        ["secOp", "Deckkraft der Farben", "range", 0.02, 0.5, 0.01],
+        ["secLabel", "Beschriftung in der Sektorfarbe", "check"],
+        ["secLegend", "Legende mit Sektornamen anzeigen", "check"]]],
+    ["Text und Hintergrund", [
+        ["fs", "Schriftgröße", "range", 10, 32, 1],
+        ["sfs", "Schriftgröße der Unterüberschrift", "range", 8, 28, 1],
+        ["sc", "Farbe der Unterüberschrift", "color"],
+        ["ld", "Abstand der Beschriftung", "range", 10, 80, 1],
+        ["tc", "Textfarbe", "color"],
+        ["bg", "Hintergrundfarbe", "color"]]]
+];
 
-GROUPS.forEach(([title, rows], index) => {
+function fieldHtml([key, label, type, min, max, step]) {
 
-    html += `<details class="panel"${index < 1 ? " open" : ""}><summary>${title}</summary>` + rows.map(([key, label, type, min, max, step]) =>
-        type === "range"
-            ? `<label class="r"><span>${label}</span><output id="o_${key}"></output><input type="range" data-k="${key}" min="${min}" max="${max}" step="${step}"></label>`
-            : type === "check"
-                ? `<label class="c"><input type="checkbox" data-k="${key}">${label}</label>`
-                : `<label class="r"><span>${label}</span><input type="${type}" data-k="${key}"></label>`
-    ).join("") + "</details>";
-
-    if (index === 0) {
-        html += '<details class="panel" open><summary>Kategorien und Werte</summary><div id="cats"></div><button id="rs" type="button">Alle Werte auf die Mitte</button></details>';
+    if (type === "range") {
+        return `<label class="r"><span>${label}</span><output id="o_${key}"></output><input type="range" data-k="${key}" min="${min}" max="${max}" step="${step}"></label>`;
     }
-});
 
-$("#side").innerHTML = html;
+    if (type === "check") {
+        return `<label class="c"><input type="checkbox" data-k="${key}">${label}</label>`;
+    }
 
-const visibility = () => {
+    if (type === "select") {
+        return `<label class="r"><span>${label}</span><select data-k="${key}">${min.map(([value, text]) => `<option value="${value}">${text}</option>`).join("")}</select></label>`;
+    }
+
+    return `<label class="r"><span>${label}</span><input type="${type}" data-k="${key}"></label>`;
+}
+
+function buildSide() {
+
+    let html = `
+        <details class="panel" open id="g-charts">
+            <summary>Diagramme und Ansicht</summary>
+            <p class="gen-editing" id="editing"></p>
+            <label class="r"><span>Bezeichnung des Diagramms</span><input type="text" data-k="name" maxlength="60"></label>
+            <label class="r"><span>Mehrere Diagramme anzeigen</span>
+                <select data-g="view">
+                    <option value="stack">Alle untereinander</option>
+                    <option value="single">Eines, Auswahl per Dropdown</option>
+                </select></label>
+            <label class="r" id="size-row"><span>Größe bei „untereinander“</span>
+                <select data-g="cardSize">
+                    <option value="large">Groß</option>
+                    <option value="medium">Mittel</option>
+                    <option value="small">Klein</option>
+                </select></label>
+            <button id="spread" type="button" title="Farben, Linien, Raster und Schrift dieses Diagramms auf alle anderen übertragen. Werte, Namen und Bezeichnungen bleiben unverändert.">Darstellung auf alle Diagramme übertragen</button>
+        </details>`;
+
+    GROUPS.forEach(([title, rows], index) => {
+
+        html += `<details class="panel" id="g-${index}"${index < 1 ? " open" : ""}><summary>${title}</summary>` + rows.map(fieldHtml).join("");
+
+        if (title === "Sektoren") {
+            html += '<div id="sec-list"></div><p class="hint" id="sec-hint"></p>';
+        }
+
+        html += "</details>";
+
+        if (index === 0) {
+            html += '<details class="panel" open><summary>Kategorien und Werte</summary><div id="cats"></div><button id="rs" type="button">Alle Werte auf die Mitte</button></details>';
+        }
+    });
+
+    $("#side").innerHTML = html;
+}
+
+buildSide();
+
+function visibility() {
+
+    const chart = active();
+
     const show = (key, visible) => {
         const field = document.querySelector(`[data-k="${key}"]`);
         if (field) field.closest("label").hidden = !visible;
     };
-    show("ext", D.over);
-    ["bv", "co", "ci", "cn", "bl"].forEach(key => show(key, D.two));
-};
 
-const output = element => {
-    const node = document.getElementById("o_" + element.dataset.k);
-    if (node) node.textContent = element.value;
-};
+    show("ext", chart.over);
+    show("bv", chart.bl || chart.two);
+    show("blh", chart.bl);
+    show("blw", chart.bl && chart.blh);
+    show("bd", chart.bl);
+    show("cn", chart.bl || chart.two);
+    ["co", "ci"].forEach(key => show(key, chart.two));
+    ["secCount", "secOp", "secLabel", "secLegend"].forEach(key => show(key, chart.secOn));
 
-document.querySelectorAll("[data-k]").forEach(element => {
-    const value = D[element.dataset.k];
-    if (element.type === "checkbox") element.checked = !!value; else element.value = value;
-    output(element);
-});
+    $("#sec-list").hidden = !chart.secOn;
+    $("#sec-hint").hidden = !chart.secOn;
+    $("#size-row").hidden = state.view !== "stack";
+}
 
 function categories() {
-    $("#cats").innerHTML = Array.from({ length: D.n }, (_, i) =>
-        `<div class="cr"><input type="text" data-nm="${i}" value="${E(D.names[i])}" aria-label="Name ${i + 1}"><input type="number" data-vi="${i}" min="0" max="${+(D.max * mx()).toFixed(2)}" step="0.1" value="${+(D.v[i] * D.max).toFixed(1)}" aria-label="Wert ${i + 1}"><input type="text" class="sb" data-sb="${i}" value="${E(D.subs[i] || "")}" placeholder="Unterüberschrift (optional)" aria-label="Unterüberschrift ${i + 1}"></div>`
+
+    const chart = active();
+    const limit = +(chart.max * maxFactor(chart)).toFixed(2);
+
+    $("#cats").innerHTML = Array.from({ length: chart.n }, (_, i) =>
+        `<div class="cr"><input type="text" data-nm="${i}" value="${E(chart.names[i])}" aria-label="Name ${i + 1}"><input type="number" data-vi="${i}" min="0" max="${limit}" step="0.1" value="${+(chart.v[i] * chart.max).toFixed(1)}" aria-label="Wert ${i + 1}"><input type="text" class="sb" data-sb="${i}" value="${E(chart.subs[i] || "")}" placeholder="Unterüberschrift (optional)" aria-label="Unterüberschrift ${i + 1}"></div>`
     ).join("");
 }
 
-function sync() {
+function sectorList() {
+
+    const chart = active();
+
+    $("#sec-list").innerHTML = chart.sectors.map((item, i) =>
+        `<div class="sr"><input type="color" data-sc="${i}" value="${item.color}" aria-label="Farbe Sektor ${i + 1}"><input type="text" data-sn="${i}" value="${E(item.name)}" maxlength="40" aria-label="Name Sektor ${i + 1}"><input type="number" data-sk="${i}" min="1" max="${chart.n}" step="1" value="${item.count}" aria-label="Kategorien in Sektor ${i + 1}" title="Anzahl der Kategorien in diesem Sektor"></div>`
+    ).join("");
+
+    $("#sec-hint").textContent = `Sektor 1 beginnt bei Kategorie 1. Die Kategorienzahlen ergeben zusammen ${chart.n}.`;
+}
+
+function output(element) {
+    const node = document.getElementById("o_" + element.dataset.k);
+    if (node) node.textContent = element.value;
+}
+
+// Menü mit den Werten des gewählten Diagramms füllen.
+
+function syncSide() {
+
+    const chart = active();
+
+    document.querySelectorAll("[data-k]").forEach(element => {
+
+        const value = chart[element.dataset.k];
+
+        if (element.type === "checkbox") element.checked = !!value;
+        else element.value = value;
+
+        output(element);
+    });
+
+    document.querySelectorAll("[data-g]").forEach(element => { element.value = state[element.dataset.g]; });
+
+    $("#editing").innerHTML = `Das Menü gilt für: <strong>${E(chart.name || "Diagramm")}</strong> <span class="gen-up">(<a href="#stage" id="to-chart">zum Diagramm</a>)</span>`;
+
+    visibility();
+    categories();
+    sectorList();
+}
+
+// Werte in den Eingabefeldern nachführen, ohne das gerade bearbeitete Feld zu überschreiben.
+
+function syncValues() {
+
+    const chart = active();
+
     document.querySelectorAll("[data-vi]").forEach(element => {
-        if (document.activeElement !== element) element.value = +(D.v[element.dataset.vi] * D.max).toFixed(1);
+        if (document.activeElement !== element) element.value = +(chart.v[element.dataset.vi] * chart.max).toFixed(1);
     });
 }
 
-$("#side").oninput = event => {
+// ----------------------------------------
+// Diagramme zeichnen
+// ----------------------------------------
 
-    const element = event.target, key = element.dataset.k;
+let drag = null;   // { id, i }
+
+function renderOne(id) {
+
+    const chart = byId(id);
+    const svg = document.querySelector(`[data-card="${id}"] svg`);
+
+    if (!chart || !svg) return;
+
+    svg.innerHTML = renderChart(chart, { interactive: true, dragging: drag?.id === id ? drag.i : -1 });
+}
+
+function cardHtml(chart, index) {
+
+    const last = state.charts.length - 1;
+
+    return `<section class="panel gen-card" data-card="${chart.id}" aria-label="Diagramm ${index + 1}">
+        <div class="gc-head">
+            <input class="gc-name" type="text" value="${E(chart.name)}" maxlength="60" aria-label="Bezeichnung von Diagramm ${index + 1}">
+            <span class="gc-badge">Wird bearbeitet</span>
+        </div>
+        <svg viewBox="0 0 800 800" role="img" aria-label="${E(chart.name)}" font-family="Outfit, Arial, sans-serif"></svg>
+        <div class="gc-actions">
+            <button type="button" data-act="settings" class="gc-settings">Einstellungen</button>
+            <button type="button" data-act="png" title="Dieses Diagramm als PNG speichern">PNG</button>
+            <button type="button" data-act="svg" title="Dieses Diagramm als SVG speichern">SVG</button>
+            <button type="button" data-act="up" aria-label="Nach oben verschieben" title="Nach oben"${index === 0 ? " disabled" : ""}>↑</button>
+            <button type="button" data-act="down" aria-label="Nach unten verschieben" title="Nach unten"${index === last ? " disabled" : ""}>↓</button>
+            <button type="button" data-act="dup" title="Dieses Diagramm duplizieren">Duplizieren</button>
+            <button type="button" data-act="del" class="heff-danger"${state.charts.length < 2 ? " disabled" : ""}>Löschen</button>
+        </div>
+    </section>`;
+}
+
+function markActive() {
+
+    document.querySelectorAll("[data-card]").forEach(card => {
+        card.classList.toggle("is-active", card.dataset.card === state.activeId);
+    });
+}
+
+function buildBar() {
+
+    const pick = $("#pick");
+
+    pick.innerHTML = state.charts.map((chart, i) =>
+        `<option value="${chart.id}">${i + 1}. ${E(chart.name || "Diagramm")}</option>`).join("");
+
+    pick.value = state.activeId;
+
+    $("#pick-wrap").hidden = state.view !== "single";
+    $("#count").textContent = state.view === "stack"
+        ? `${state.charts.length} ${state.charts.length === 1 ? "Diagramm" : "Diagramme"} untereinander – klicke eines an, um es zu bearbeiten.`
+        : `${state.charts.length} ${state.charts.length === 1 ? "Diagramm" : "Diagramme"}`;
+
+    $("#add").disabled = state.charts.length >= MAX_CHARTS;
+    $("#dup").disabled = state.charts.length >= MAX_CHARTS;
+    $("#del").disabled = state.charts.length < 2;
+}
+
+// Anzeige komplett neu aufbauen (nach Hinzufügen, Löschen, Verschieben, Ansichtswechsel).
+
+function buildStage() {
+
+    const list = state.view === "single" ? [active()] : state.charts;
+
+    const holder = $("#charts");
+
+    holder.className = "gen-charts size-" + state.cardSize + " view-" + state.view;
+    holder.innerHTML = list.map(chart => cardHtml(chart, indexOf(chart))).join("");
+
+    list.forEach(chart => renderOne(chart.id));
+
+    markActive();
+    buildBar();
+}
+
+function setActive(id, { build = false } = {}) {
+
+    if (!byId(id)) return;
+
+    const changed = id !== state.activeId;
+
+    state.activeId = id;
+
+    if (build || (state.view === "single" && changed)) buildStage();
+    else { markActive(); buildBar(); }
+
+    if (changed || build) syncSide();
+
+    persist();
+}
+
+// ----------------------------------------
+// Diagramme verwalten
+// ----------------------------------------
+
+function uniqueName() {
+
+    const names = new Set(state.charts.map(chart => chart.name));
+
+    for (let k = state.charts.length + 1; ; k++) {
+        if (!names.has("Diagramm " + k)) return "Diagramm " + k;
+    }
+}
+
+function insertAfter(chart, copy) {
+
+    state.charts.splice(indexOf(chart) + 1, 0, copy);
+
+    setActive(copy.id, { build: true });
+
+    if (state.view === "stack") {
+        document.querySelector(`[data-card="${copy.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+}
+
+// Neues Diagramm: gleiche Darstellung, Kategorien und Sektoren wie das gewählte, Werte in der Mitte.
+
+function addChart(source = active()) {
+
+    if (state.charts.length >= MAX_CHARTS) return;
+
+    const name = uniqueName();
+
+    const copy = sanitizeChart({
+        ...structuredClone(source),
+        id: newId(),
+        name,
+        title: source.title === source.name ? name : source.title,
+        v: Array(N).fill(.5)
+    });
+
+    insertAfter(source, copy);
+}
+
+function duplicateChart(source = active()) {
+
+    if (state.charts.length >= MAX_CHARTS) return;
+
+    const name = (source.name + " (Kopie)").slice(0, 60);
+
+    insertAfter(source, sanitizeChart({
+        ...structuredClone(source),
+        id: newId(),
+        name,
+        title: source.title === source.name ? name : source.title
+    }));
+}
+
+function deleteChart(chart = active()) {
+
+    if (state.charts.length < 2) return;
+
+    if (!confirm(`Diagramm „${chart.name}“ löschen?\n\nDas kann nicht rückgängig gemacht werden.`)) return;
+
+    const index = indexOf(chart);
+
+    state.charts.splice(index, 1);
+
+    setActive(state.charts[Math.min(index, state.charts.length - 1)].id, { build: true });
+}
+
+function moveChart(chart, direction) {
+
+    const index = indexOf(chart);
+    const target = index + direction;
+
+    if (target < 0 || target >= state.charts.length) return;
+
+    [state.charts[index], state.charts[target]] = [state.charts[target], state.charts[index]];
+
+    buildStage();
+    persist();
+
+    document.querySelector(`[data-card="${chart.id}"]`)?.scrollIntoView({ block: "nearest" });
+}
+
+// Darstellung (nicht Werte, Namen, Titel) auf alle Diagramme übertragen.
+
+const DESIGN_KEYS = ["lw", "lc", "fill", "fop", "line", "two", "bv", "co", "ci", "cn", "bl", "blh", "blw", "bd",
+    "ps", "pc", "R", "ring", "gw", "aw", "round", "over", "ext", "axes", "gc", "fs", "ld", "tc", "bg", "sfs", "sc",
+    "secOp", "secLabel", "secLegend"];
+
+function spreadDesign() {
+
+    if (state.charts.length < 2) { message("Es gibt nur ein Diagramm."); return; }
+
+    if (!confirm(`Die Darstellung von „${active().name}“ auf alle ${state.charts.length} Diagramme übertragen?\n\nWerte, Namen und Bezeichnungen bleiben unverändert.`)) return;
+
+    const source = active();
+
+    state.charts.forEach((chart, i) => {
+
+        if (chart === source) return;
+
+        DESIGN_KEYS.forEach(key => { chart[key] = source[key]; });
+
+        // Werte dürfen den neuen Überstand nicht überschreiten
+
+        const limit = maxFactor(chart);
+
+        chart.v = chart.v.map(x => Math.min(x, limit));
+    });
+
+    buildStage();
+    persist();
+    message("Die Darstellung wurde auf alle Diagramme übertragen.");
+}
+
+// ----------------------------------------
+// Eingaben im Menü
+// ----------------------------------------
+
+function afterChange(chart, { rebuildCats = false, rebuildSectors = false, bar = false } = {}) {
+
+    if (rebuildCats) categories();
+    if (rebuildSectors) sectorList();
+
+    visibility();
+    renderOne(chart.id);
+
+    if (bar) {
+        buildBar();
+        document.querySelectorAll(`[data-card="${chart.id}"] .gc-name`).forEach(input => {
+            if (document.activeElement !== input) input.value = chart.name;
+        });
+        $("#editing").innerHTML = `Das Menü gilt für: <strong>${E(chart.name || "Diagramm")}</strong> <span class="gen-up">(<a href="#stage" id="to-chart">zum Diagramm</a>)</span>`;
+    }
+
+    persist();
+}
+
+$("#side").addEventListener("input", event => {
+
+    const element = event.target;
+    const chart = active();
+    const key = element.dataset.k;
+
+    if (element.dataset.g) {
+
+        state[element.dataset.g] = element.value;
+
+        if (element.dataset.g === "view" || element.dataset.g === "cardSize") buildStage();
+
+        visibility();
+        persist();
+        return;
+    }
 
     if (key) {
-        D[key] = element.type === "checkbox" ? element.checked : element.type === "range" ? +element.value : element.value;
-        output(element);
-        if (key === "over" || key === "ext") D.v = D.v.map(x => Math.min(x, mx()));
-        if (["over", "ext", "two"].includes(key)) visibility();
-        if (["n", "max", "over", "ext"].includes(key)) categories();
-    } else if (element.dataset.nm != null) {
-        D.names[+element.dataset.nm] = element.value;
-    } else if (element.dataset.sb != null) {
-        D.subs[+element.dataset.sb] = element.value;
-    } else if (element.dataset.vi != null && element.value !== "") {
-        D.v[+element.dataset.vi] = Math.min(mx(), Math.max(0, +element.value / D.max));
-    }
 
-    render();
-};
+        const value = element.type === "checkbox" ? element.checked
+            : element.type === "range" ? +element.value
+            : element.value;
 
-$("#rs").onclick = () => { D.v.fill(.5); categories(); render(); };
+        // Titel folgt der Bezeichnung, solange beide gleich sind
 
-$("#reset").onclick = () => {
-    if (!confirm("Alle Einstellungen auf die Standardwerte zurücksetzen?")) return;
-    try { localStorage.removeItem(KEY); } catch { /* ignorieren */ }
-    location.reload();
-};
-
-const svg = $("#ch");
-const position = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / D.n; return [400 + r * Math.cos(a), 420 + r * Math.sin(a), a]; };
-const J = p => p[0].toFixed(1) + "," + p[1].toFixed(1);
-
-let timer, dragging = -1;
-
-function render() {
-
-    const n = D.n, R = D.R, P = Array.from({ length: n }, (_, i) => position(i, R * D.v[i]));
-
-    let s = `<rect width="800" height="800" fill="${D.bg}"/>`;
-
-    if (D.title) s += `<text data-e="t" x="400" y="52" text-anchor="middle" font-size="${D.fs * 1.6}" font-weight="700" fill="${D.tc}">${E(D.title)}</text>`;
-
-    for (let k = 1; k <= D.ring; k++) {
-        const r = R * k / D.ring;
-        s += D.round
-            ? `<circle cx="400" cy="420" r="${r}" fill="none" stroke="${D.gc}" stroke-width="${D.gw}"/>`
-            : `<polygon points="${Array.from({ length: n }, (_, i) => J(position(i, r))).join(" ")}" fill="none" stroke="${D.gc}" stroke-width="${D.gw}" stroke-linejoin="round"/>`;
-    }
-
-    if (D.axes) for (let i = 0; i < n; i++) { const q = position(i, R); s += `<line x1="400" y1="420" x2="${q[0]}" y2="${q[1]}" stroke="${D.gc}" stroke-width="${D.aw}"/>`; }
-
-    // Jedes Segment zwischen zwei Punkten ist ein Bézier-Stück (bei geraden Linien mit Kontrollpunkten auf der Geraden).
-
-    const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-
-    const segments = Array.from({ length: n }, (_, i) => {
-
-        const a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n], e = P[(i + 2) % n];
-
-        return D.smooth
-            ? [b, [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6], c]
-            : [b, mix(b, c, 1 / 3), mix(b, c, 2 / 3), c];
-    });
-
-    const split = ([p0, p1, p2, p3], t) => {
-        const a = mix(p0, p1, t), b = mix(p1, p2, t), c = mix(p2, p3, t), d = mix(a, b, t), f = mix(b, c, t), g = mix(d, f, t);
-        return [[p0, a, d, g], [g, f, c, p3]];
-    };
-
-    const part = (segment, t0, t1) => {
-        let result = segment;
-        if (t1 < 1) result = split(result, t1)[0];
-        if (t0 > 0) result = split(result, t0 / t1)[1];
-        return result;
-    };
-
-    const curve = ([p0, p1, p2, p3]) => `M${J(p0)}C${J(p1)} ${J(p2)} ${J(p3)}`;
-
-    const outline = segments.map((segment, i) => (i ? "" : "M" + J(segment[0])) + `C${J(segment[1])} ${J(segment[2])} ${J(segment[3])}`).join("") + "Z";
-
-    if (D.two && D.bl) {
-        s += `<circle cx="400" cy="420" r="${R * D.bv / 100}" fill="none" stroke="${D.cn}" stroke-width="1.5" stroke-dasharray="6 6"/>`;
-    }
-
-    if (!D.two) {
-
-        s += `<path d="${outline}" fill="${D.fill}" fill-opacity="${D.fop}" stroke="${D.lc}" stroke-width="${D.lw}" stroke-linejoin="round"/>`;
-
-    } else {
-
-        // Farbwechsel genau dort, wo der Wert zwischen zwei Punkten die Ausgangslage überschreitet.
-
-        const base = D.bv / 100;
-        const colour = value => Math.abs(value - base) < 1e-9 ? D.cn : value > base ? D.co : D.ci;
-
-        s += `<path d="${outline}" fill="${D.fill}" fill-opacity="${D.fop}" stroke="none"/>`;
-
-        segments.forEach((segment, i) => {
-
-            const v0 = D.v[i], v1 = D.v[(i + 1) % n];
-            const cuts = [0];
-
-            if ((v0 - base) * (v1 - base) < 0) cuts.push((base - v0) / (v1 - v0));
-
-            cuts.push(1);
-
-            for (let k = 0; k < cuts.length - 1; k++) {
-
-                if (cuts[k + 1] - cuts[k] < 1e-6) continue;
-
-                const middle = v0 + (v1 - v0) * (cuts[k] + cuts[k + 1]) / 2;
-
-                s += `<path d="${curve(part(segment, cuts[k], cuts[k + 1]))}" fill="none" stroke="${colour(middle)}" stroke-width="${D.lw}" stroke-linecap="round" stroke-linejoin="round"/>`;
-            }
-        });
-    }
-
-    if (dragging >= 0 && P[dragging]) s += `<circle data-halo="1" cx="${P[dragging][0]}" cy="${P[dragging][1]}" r="${D.ps + 10}" fill="${D.lc}" fill-opacity=".25"/>`;
-
-    P.forEach(p => { s += `<circle cx="${p[0]}" cy="${p[1]}" r="${D.ps}" fill="${D.pc}" stroke="${D.bg}" stroke-width="2.5"/>`; });
-
-    for (let i = 0; i < n; i++) {
-
-        const [x, y0, a] = position(i, D.over ? Math.max(R + D.ld, R * D.v[i] + D.ps + D.ld * .6 + (D.vals ? D.fs * .9 : 0)) : R + D.ld);
-        const c = Math.cos(a), anchor = c > .3 ? "start" : c < -.3 ? "end" : "middle";
-        const sub = (D.subs[i] || "").trim(), shift = sub ? D.fs * .55 + D.sfs * .65 : 0, sn = Math.sin(a);
-        const y = y0 - (sn < -.3 ? shift : sn > .3 ? 0 : shift / 2);
-
-        s += `<text data-e="n${i}" x="${x}" y="${y}" text-anchor="${anchor}" dy=".35em" font-size="${D.fs}" fill="${D.tc}">${E(D.names[i])}</text>`
-            + (sub ? `<text data-e="s${i}" x="${x}" y="${y + shift}" text-anchor="${anchor}" dy=".35em" font-size="${D.sfs}" fill="${D.sc}">${E(sub)}</text>` : "");
-
-        if (D.vals) {
-            const q = position(i, R * D.v[i] + D.ps + 14);
-            s += `<text x="${q[0]}" y="${q[1]}" text-anchor="middle" dy=".35em" font-size="${D.fs * .8}" fill="${D.tc}">${String(+(D.v[i] * D.max).toFixed(1)).replace(".", ",")}</text>`;
+        if (key === "name") {
+            if (chart.title === chart.name) chart.title = value;
+            chart.name = value;
+            afterChange(chart, { bar: true });
+            return;
         }
+
+        chart[key] = value;
+        output(element);
+
+        let rebuildCats = false;
+        let rebuildSectors = false;
+
+        if (key === "over" || key === "ext") {
+            chart.v = chart.v.map(x => Math.min(x, maxFactor(chart)));
+            rebuildCats = true;
+        }
+
+        if (key === "n") {
+            normalizeSectors(chart);
+            rebuildCats = true;
+            rebuildSectors = true;
+        }
+
+        if (key === "max") rebuildCats = true;
+
+        if (key === "secCount") {
+            normalizeSectors(chart);
+            rebuildSectors = true;
+        }
+
+        afterChange(chart, { rebuildCats, rebuildSectors });
+        return;
     }
 
-    P.forEach((p, i) => { s += `<circle data-i="${i}" cx="${p[0]}" cy="${p[1]}" r="${Math.max(D.ps + 16, 26)}" fill="transparent" style="cursor:grab"/>`; });
+    if (element.dataset.nm != null) {
+        chart.names[+element.dataset.nm] = element.value;
+    } else if (element.dataset.sb != null) {
+        chart.subs[+element.dataset.sb] = element.value;
+    } else if (element.dataset.vi != null && element.value !== "") {
+        const number = Number(element.value);
+        if (Number.isFinite(number)) chart.v[+element.dataset.vi] = Math.min(maxFactor(chart), Math.max(0, number / chart.max));
+    } else if (element.dataset.sc != null) {
+        chart.sectors[+element.dataset.sc].color = element.value;
+    } else if (element.dataset.sn != null) {
+        chart.sectors[+element.dataset.sn].name = element.value;
+    } else if (element.dataset.sk != null) {
 
-    svg.innerHTML = s;
+        // Kategorienzahl eines Sektors: erst beim Verlassen des Feldes anpassen (change), hier nur zeichnen
 
-    clearTimeout(timer);
-    timer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch { /* ignorieren */ } }, 400);
-}
+        return;
+    }
 
-// Direktes Bearbeiten von Texten per Doppelklick
+    afterChange(chart);
+});
 
-let lastTarget = null, lastTime = 0;
+// Kategorienzahl je Sektor: nach Abschluss der Eingabe, damit Zwischenwerte beim Tippen nicht stören.
 
-function edit(node) {
+$("#side").addEventListener("change", event => {
 
-    const key = node.dataset.e, i = +key.slice(1);
+    const element = event.target;
+
+    if (element.dataset.sk == null) return;
+
+    const chart = active();
+
+    setSectorCount(chart, +element.dataset.sk, Number(element.value));
+
+    afterChange(chart, { rebuildSectors: true, rebuildCats: false });
+    categories();
+});
+
+$("#rs").addEventListener("click", () => {
+
+    const chart = active();
+
+    chart.v.fill(.5);
+    categories();
+    renderOne(chart.id);
+    persist();
+});
+
+$("#spread").addEventListener("click", spreadDesign);
+
+$("#side").addEventListener("dblclick", event => {
+    if (event.target.matches("input[type=text],input[type=number]")) event.target.select();
+});
+
+$("#side").addEventListener("click", event => {
+
+    if (event.target.id === "to-chart") {
+        event.preventDefault();
+        document.querySelector(`[data-card="${state.activeId}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+});
+
+// ----------------------------------------
+// Karten: Klick, Bezeichnung, Schaltflächen
+// ----------------------------------------
+
+const charts = $("#charts");
+
+// Ein Klick (oder Tippen) auf eine Karte wählt dieses Diagramm zum Bearbeiten.
+charts.addEventListener("pointerdown", event => {
+
+    const card = event.target.closest("[data-card]");
+
+    if (card && card.dataset.card !== state.activeId && !event.target.closest(".gc-actions")) {
+        setActive(card.dataset.card);
+    }
+}, true);
+
+charts.addEventListener("focusin", event => {
+
+    const card = event.target.closest("[data-card]");
+
+    if (card && card.dataset.card !== state.activeId) setActive(card.dataset.card);
+});
+
+charts.addEventListener("input", event => {
+
+    if (!event.target.classList.contains("gc-name")) return;
+
+    const chart = byId(event.target.closest("[data-card]").dataset.card);
+
+    if (chart.title === chart.name) chart.title = event.target.value;
+
+    chart.name = event.target.value;
+
+    const field = document.querySelector('#side [data-k="name"]');
+
+    if (field && chart === active()) field.value = chart.name;
+
+    afterChange(chart, { bar: true });
+});
+
+charts.addEventListener("click", async event => {
+
+    const button = event.target.closest("[data-act]");
+
+    if (!button) return;
+
+    const chart = byId(button.closest("[data-card]").dataset.card);
+
+    switch (button.dataset.act) {
+
+        case "settings":
+            setActive(chart.id);
+            if (matchMedia("(max-width: 900px)").matches) {
+                $("#side").scrollIntoView({ behavior: "smooth", block: "start" });
+            } else {
+                document.querySelector("#side summary")?.focus();
+            }
+            break;
+
+        case "up": moveChart(chart, -1); break;
+        case "down": moveChart(chart, 1); break;
+        case "dup": duplicateChart(chart); break;
+        case "del": deleteChart(chart); break;
+
+        case "png":
+            await run(`PNG von „${chart.name}“ wird erstellt …`, () => downloadPng(chart, indexOf(chart)));
+            break;
+
+        case "svg":
+            downloadSvg(chart, indexOf(chart));
+            break;
+    }
+});
+
+// ----------------------------------------
+// Punkte ziehen und Texte bearbeiten
+// ----------------------------------------
+
+let lastTarget = null;
+let lastTime = 0;
+
+function editText(node, chart) {
+
+    const key = node.dataset.e;
+    const i = +key.slice(1);
+    const svg = node.ownerSVGElement;
 
     const access = key === "t"
-        ? [() => D.title, v => { D.title = v; }, () => document.querySelector('[data-k="title"]')]
+        ? [() => chart.title, v => { chart.title = v; }, () => document.querySelector('#side [data-k="title"]')]
         : key[0] === "n"
-            ? [() => D.names[i], v => { D.names[i] = v; }, () => document.querySelector('[data-nm="' + i + '"]')]
-            : [() => D.subs[i], v => { D.subs[i] = v; }, () => document.querySelector('[data-sb="' + i + '"]')];
+            ? [() => chart.names[i], v => { chart.names[i] = v; }, () => document.querySelector(`#side [data-nm="${i}"]`)]
+            : [() => chart.subs[i], v => { chart.subs[i] = v; }, () => document.querySelector(`#side [data-sb="${i}"]`)];
 
-    const old = access[0](), box = node.getBoundingClientRect();
+    const old = access[0]();
+    const box = node.getBoundingClientRect();
     const scale = svg.getBoundingClientRect().width / 800;
     const size = parseFloat(node.getAttribute("font-size")) * scale;
     const width = Math.max(box.width + 50, 140);
@@ -257,14 +785,22 @@ function edit(node) {
 
     let done = false;
 
+    const apply = value => {
+        access[0] && access[1](value);
+        const field = access[2]();
+        if (field) field.value = value;
+        renderOne(chart.id);
+        persist();
+    };
+
     const finish = ok => {
         if (done) return;
         done = true;
-        if (!ok) { access[1](old); const field = access[2](); if (field) field.value = old; render(); }
+        if (!ok) apply(old);
         input.remove();
     };
 
-    input.oninput = () => { access[1](input.value); const field = access[2](); if (field) field.value = input.value; render(); };
+    input.oninput = () => apply(input.value);
     input.onkeydown = event => { if (event.key === "Enter") finish(true); else if (event.key === "Escape") finish(false); };
     input.onblur = () => finish(true);
 
@@ -273,90 +809,217 @@ function edit(node) {
     input.select();
 }
 
-svg.onpointerdown = event => {
+charts.addEventListener("pointerdown", event => {
 
+    const svg = event.target.closest("svg");
+
+    if (!svg) return;
+
+    const id = svg.closest("[data-card]").dataset.card;
+    const chart = byId(id);
     const data = event.target.dataset;
 
     if (data.e) {
+
         const now = Date.now();
-        if (lastTarget === data.e && now - lastTime < 450) {
+
+        if (lastTarget === data.e + id && now - lastTime < 450) {
             lastTarget = null;
             const node = event.target;
             event.preventDefault();
-            setTimeout(() => edit(node), 0);
+            setTimeout(() => editText(node, chart), 0);
         } else {
-            lastTarget = data.e;
+            lastTarget = data.e + id;
             lastTime = now;
         }
+
         return;
     }
 
     if (data.i == null) return;
 
-    dragging = +data.i;
+    drag = { id, i: +data.i };
+
     svg.setPointerCapture(event.pointerId);
     event.preventDefault();
-    render();
-};
+    renderOne(id);
+});
 
-svg.onpointermove = event => {
+charts.addEventListener("pointermove", event => {
 
-    if (dragging < 0) return;
+    if (!drag) return;
+
+    const chart = byId(drag.id);
+    const svg = document.querySelector(`[data-card="${drag.id}"] svg`);
+
+    if (!chart || !svg) return;
 
     const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
-    const a = -Math.PI / 2 + dragging * 2 * Math.PI / D.n;
+    const a = angleOf(chart, drag.i);
 
-    let f = ((p.x - 400) * Math.cos(a) + (p.y - 420) * Math.sin(a)) / D.R;
+    let f = ((p.x - CX) * Math.cos(a) + (p.y - CY) * Math.sin(a)) / chart.R;
 
-    f = Math.min(mx(), Math.max(0, f));
+    const limit = maxFactor(chart);
 
-    if (D.snap) f = Math.min(Math.round(f * D.max) / D.max, Math.floor(mx() * D.max + 1e-9) / D.max);
+    f = Math.min(limit, Math.max(0, f));
 
-    D.v[dragging] = f;
-    render();
-    sync();
+    if (chart.snap) f = Math.min(Math.round(f * chart.max) / chart.max, Math.floor(limit * chart.max + 1e-9) / chart.max);
+
+    chart.v[drag.i] = f;
+
+    renderOne(drag.id);
+
+    if (chart === active()) syncValues();
+
+    persist();
+});
+
+const endDrag = () => {
+
+    if (!drag) return;
+
+    const id = drag.id;
+
+    drag = null;
+    renderOne(id);
 };
 
-svg.onpointerup = svg.onpointercancel = () => { dragging = -1; render(); };
+charts.addEventListener("pointerup", endDrag);
+charts.addEventListener("pointercancel", endDrag);
 
-// Export
+// ----------------------------------------
+// Leiste über den Diagrammen und Kopfzeile
+// ----------------------------------------
 
-$("#side").ondblclick = event => { if (event.target.matches("input[type=text],input[type=number]")) event.target.select(); };
+$("#pick").addEventListener("change", event => setActive(event.target.value, { build: true }));
+$("#add").addEventListener("click", () => addChart());
+$("#dup").addEventListener("click", () => duplicateChart());
+$("#del").addEventListener("click", () => deleteChart());
 
-function markup() {
-    const clone = svg.cloneNode(true);
-    clone.removeAttribute("style");
-    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    clone.querySelectorAll("[data-i],[data-halo]").forEach(node => node.remove());
-    clone.querySelectorAll("[data-e]").forEach(node => node.removeAttribute("data-e"));
-    clone.setAttribute("width", 1600);
-    clone.setAttribute("height", 1600);
-    return new XMLSerializer().serializeToString(clone);
+function message(text, error = false) {
+
+    const box = $("#gen-status");
+
+    box.textContent = text;
+    box.classList.toggle("save-error", error);
 }
 
-function save(name, blob) {
-    const url = URL.createObjectURL(blob), link = document.createElement("a");
-    link.href = url;
-    link.download = name;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+// Aktion mit Statusmeldung und Fehlerbehandlung ausführen.
+
+async function run(text, action) {
+
+    message(text);
+
+    try {
+
+        await action();
+
+        message("");
+
+    } catch (error) {
+
+        console.error(error);
+
+        message(error?.message || "Die Aktion ist fehlgeschlagen.", true);
+    }
 }
 
-$("#svgb").onclick = () => save("netzdiagramm.svg", new Blob([markup()], { type: "image/svg+xml" }));
+$("#png").addEventListener("click", () => run("PNG wird erstellt …", () => downloadPng(active(), indexOf(active()))));
 
-$("#png").onclick = () => {
-    const image = new Image();
-    image.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = 3200;
-        canvas.getContext("2d").drawImage(image, 0, 0, 3200, 3200);
-        canvas.toBlob(blob => blob && save("netzdiagramm.png", blob), "image/png");
+$("#svgb").addEventListener("click", () => downloadSvg(active(), indexOf(active())));
+
+$("#pdfb").addEventListener("click", async event => {
+
+    const button = event.currentTarget;
+
+    button.disabled = true;
+
+    await run("PDF wird erstellt …", () => downloadPdf(state.charts, {
+        onProgress: (done, total) => message(`PDF wird erstellt … Diagramm ${done} von ${total}`)
+    }));
+
+    button.disabled = false;
+});
+
+// Alle Grafiken gesammelt: kleines Fenster mit Formatwahl, danach eine ZIP-Datei.
+
+$("#zipb").addEventListener("click", () => {
+
+    document.getElementById("zip-dialog")?.remove();
+
+    const dialog = document.createElement("dialog");
+
+    dialog.id = "zip-dialog";
+    dialog.className = "heff-tool-dialog";
+
+    dialog.innerHTML = `
+        <div class="heff-tool-heading"><h2>Alle Grafiken herunterladen</h2><button type="button" data-x>Schließen</button></div>
+        <div class="heff-tool-form">
+            <p>${state.charts.length === 1 ? "Das Diagramm wird" : `Alle ${state.charts.length} Diagramme werden`} als einzelne Dateien in einer ZIP-Datei gespeichert – mit nur einem Klick.</p>
+            <label class="c"><input type="checkbox" id="zip-png" checked> PNG (Bild, ${3200} × ${3200} Pixel)</label>
+            <label class="c"><input type="checkbox" id="zip-svg" checked> SVG (verlustfrei skalierbar)</label>
+            <p id="zip-msg" role="alert"></p>
+            <button type="button" id="zip-go" class="button-primary">ZIP-Datei herunterladen</button>
+        </div>`;
+
+    document.body.append(dialog);
+
+    dialog.querySelector("[data-x]").onclick = () => dialog.close();
+    dialog.addEventListener("close", () => dialog.remove());
+
+    dialog.querySelector("#zip-go").onclick = async event => {
+
+        const messageBox = dialog.querySelector("#zip-msg");
+        const go = event.currentTarget;
+
+        go.disabled = true;
+        messageBox.textContent = "";
+
+        try {
+
+            await downloadAll(state.charts, {
+                png: dialog.querySelector("#zip-png").checked,
+                svg: dialog.querySelector("#zip-svg").checked,
+                onProgress: (done, total) => { messageBox.textContent = `Datei ${done} von ${total} wird erstellt …`; }
+            });
+
+            dialog.close();
+
+        } catch (error) {
+
+            messageBox.textContent = error.message || "Der Download ist fehlgeschlagen.";
+            go.disabled = false;
+        }
     };
-    image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(markup());
-};
 
-visibility();
-categories();
-render();
+    dialog.showModal();
+});
+
+$("#reset").addEventListener("click", () => {
+
+    if (!confirm("Alle Diagramme und Einstellungen auf die Standardwerte zurücksetzen?\n\nAlle angelegten Diagramme werden gelöscht.")) return;
+
+    try {
+        localStorage.removeItem(KEY);
+        localStorage.removeItem(OLD_KEY);
+        clearTimeout(saveTimer);
+        saveTimer = undefined;
+    } catch { /* ignorieren */ }
+
+    location.reload();
+});
+
+// ----------------------------------------
+// Start
+// ----------------------------------------
+
+syncSide();
+buildStage();
+if (migrated) persist();
+
+window.addEventListener("pagehide", () => {
+    if (saveTimer === undefined && !storageFailed) return;
+    clearTimeout(saveTimer);
+    saveTimer = undefined;
+    try { localStorage.setItem(KEY, JSON.stringify({ version: 3, ...state })); } catch { /* ignorieren */ }
+});
