@@ -40,6 +40,8 @@ export default {
     },
     "designChoice": {
         "label": "Design",
+        "atlas": "Atlas",
+        "atlasNote": "Clear, with a blue header",
         "signpost": "Signpost",
         "signpostNote": "Hiking map and yellow signs",
         "classic": "Classic",
@@ -1363,7 +1365,7 @@ export default {
         "openContract": "Open: conclude the agreement and note it here",
         "openThirdCountry": "Open: state according to the chosen provider or enter “does not take place”",
         "fontsHeading": "6. Fonts",
-        "noExternalFonts": "The site loads no fonts from external servers. The fonts of the “Signpost” (Overpass) and “Blackboard” (Atkinson Hyperlegible Next) designs are stored on the same server as the site. The “Minimal” design only uses standard system fonts (Helvetica or Arial). The “Classic” design uses the “Outfit” font if installed on your device, otherwise a standard system font (e.g. Arial). No data is passed to third parties.",
+        "noExternalFonts": "The site loads no fonts from external servers. The fonts of the “Atlas” and “Signpost” (Overpass) and “Blackboard” (Atkinson Hyperlegible Next) designs are stored on the same server as the site. The “Minimal” design only uses standard system fonts (Helvetica or Arial). The “Classic” design uses the “Outfit” font if installed on your device, otherwise a standard system font (e.g. Arial). No data is passed to third parties.",
         "minorsHeading": "7. Use at school and minors",
         "openLegalBasis": "Open: clarify the legal basis and, where applicable, informing parents or obtaining consent as required by the school or school authority.",
         "rightsHeading": "8. Your rights",
@@ -3538,7 +3540,7 @@ export default {
                 "3": {
                     "items": {
                         "7": "**Smartphone**: the radar chart shows numbers; the names are in the list below it. Tap a name to open its rating. Once destination and year are filled in, the page collapses these details.",
-                        "8": "**Design**: At the top, next to the language, you can choose between **Signpost**, **Classic**, **Blackboard** (dark) and **Minimal**. This only changes what you see on screen; exports, PDFs and printouts stay the same.",
+                        "8": "**Design**: At the top, next to the language, you can choose between **Atlas**, **Signpost**, **Classic**, **Blackboard** (dark) and **Minimal**. This only changes what you see on screen; exports, PDFs and printouts stay the same.",
                         "1": "**Load example project**: Next to **Start tour** you find an invented, completed example (the island of Sonnenhorn). It replaces your current project, so the page asks first.",
                         "2": "**Sentence starters**: Below the **Justification** field, starters such as “This can be seen from …” help you. A tap inserts the starter at the cursor; you finish the sentence yourself.",
                         "3": "**Source helper**: Under **Sources** you enter author, title, year and link. The page adds a finished line to the source list and can append the access date to web addresses.",

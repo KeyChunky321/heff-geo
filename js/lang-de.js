@@ -40,6 +40,8 @@ export default {
     },
     "designChoice": {
         "label": "Design",
+        "atlas": "Atlas",
+        "atlasNote": "Übersichtlich, mit blauer Kopfzeile",
         "signpost": "Wegweiser",
         "signpostNote": "Wanderkarte und gelbe Schilder",
         "classic": "Klassisch",
@@ -1363,7 +1365,7 @@ export default {
         "openContract": "Offen: Vertrag abschließen und hier vermerken",
         "openThirdCountry": "Offen: abhängig vom gewählten Anbieter angeben oder „findet nicht statt“ eintragen",
         "fontsHeading": "6. Schriftarten",
-        "noExternalFonts": "Die Seite lädt keine Schriftarten von externen Servern. Die Schriften der Designs „Wegweiser“ (Overpass) und „Tafel“ (Atkinson Hyperlegible Next) liegen auf demselben Server wie die Seite. Das Design „Minimal“ verwendet nur Standardschriften deines Systems (Helvetica oder Arial). Das Design „Klassisch“ verwendet die Schrift „Outfit“, sofern sie auf deinem Gerät installiert ist, sonst eine Standardschrift deines Systems (z. B. Arial). Dabei werden keine Daten an Dritte übertragen.",
+        "noExternalFonts": "Die Seite lädt keine Schriftarten von externen Servern. Die Schriften der Designs „Atlas“ und „Wegweiser“ (Overpass) und „Tafel“ (Atkinson Hyperlegible Next) liegen auf demselben Server wie die Seite. Das Design „Minimal“ verwendet nur Standardschriften deines Systems (Helvetica oder Arial). Das Design „Klassisch“ verwendet die Schrift „Outfit“, sofern sie auf deinem Gerät installiert ist, sonst eine Standardschrift deines Systems (z. B. Arial). Dabei werden keine Daten an Dritte übertragen.",
         "minorsHeading": "7. Einsatz in der Schule und Minderjährige",
         "openLegalBasis": "Offen: Rechtsgrundlage und gegebenenfalls Information der Eltern bzw. Einwilligung nach Vorgabe der Schule bzw. Schulbehörde klären.",
         "rightsHeading": "8. Deine Rechte",
@@ -3538,7 +3540,7 @@ export default {
                 "3": {
                     "items": {
                         "7": "**Smartphone**: Im Netzdiagramm stehen Nummern, die Namen stehen in der Liste darunter. Ein Tipp auf einen Namen öffnet die Bewertung. Sind Destination und Jahr eingetragen, klappt die Seite die Angaben ein.",
-                        "8": "**Design**: Oben neben der Sprache wählst du zwischen **Wegweiser**, **Klassisch**, **Tafel** (dunkel) und **Minimal**. Das ändert nur die Ansicht am Bildschirm; Exporte, PDF und Druck bleiben gleich.",
+                        "8": "**Design**: Oben neben der Sprache wählst du zwischen **Atlas**, **Wegweiser**, **Klassisch**, **Tafel** (dunkel) und **Minimal**. Das ändert nur die Ansicht am Bildschirm; Exporte, PDF und Druck bleiben gleich.",
                         "1": "**Beispielprojekt laden**: Neben **Rundgang starten** findest du ein erfundenes, ausgefülltes Beispiel (die Insel Sonnenhorn). Es ersetzt dein aktuelles Projekt, deshalb fragt die Seite vorher nach.",
                         "2": "**Satzanfänge**: Unter dem Feld **Begründung** helfen Satzanfänge wie „Das zeigt sich daran, dass …“. Ein Tipp fügt den Satzanfang an der Cursorstelle ein, den Satz schreibst du selbst zu Ende.",
                         "3": "**Quellenhilfe**: Unter **Quellen** gibst du Autor, Titel, Jahr und Link ein. Die Seite trägt daraus eine fertige Zeile in die Quellenliste ein und hängt bei Webadressen auf Wunsch das Abrufdatum an.",

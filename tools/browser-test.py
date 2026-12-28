@@ -1185,14 +1185,14 @@ def test_review_teachers(browser, base):
     ctx.close()
 
 def test_designs(browser, base):
-    """v8.41/v8.42: vier Designs, Startdesign, Speichern, alle Seiten, gleiche Exporte und gleicher Druck in jedem Design."""
+    """v8.41 bis v8.43: fünf Designs, Startdesign, Speichern, alle Seiten, gleiche Exporte und gleicher Druck in jedem Design."""
     design = "document.documentElement.dataset.design"
     font = "getComputedStyle(document.body).fontFamily"
     ctx, page = context(browser)
     foreign = []
     page.on("request", lambda r: None if r.url.startswith((base, "data:", "blob:")) else foreign.append(r.url))
     page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle")
-    check("Design: Start mit Wegweiser", page.evaluate(design) == "wegweiser" and "Overpass" in page.evaluate(font), page.evaluate(font))
+    check("Design: Start mit Atlas", page.evaluate(design) == "atlas" and "Overpass" in page.evaluate(font), page.evaluate(font))
     check("Design: ohne Wahl wird nichts gespeichert", page.evaluate("localStorage.getItem('heff-design')") is None)
 
     def graphics():
@@ -1208,7 +1208,7 @@ def test_designs(browser, base):
 
     reference = graphics()
     page.fill("#justification", "Noch nicht gespeicherter Text")
-    for name, key, family in (("Tafel", "tafel", "Atkinson"), ("Klassisch", "klassisch", "Outfit"), ("Minimal", "minimal", "Helvetica")):
+    for name, key, family in (("Wegweiser", "wegweiser", "Overpass"), ("Tafel", "tafel", "Atkinson"), ("Klassisch", "klassisch", "Outfit"), ("Minimal", "minimal", "Helvetica")):
         choose(name)
         check(f"Design {name}: sofort sichtbar und gespeichert", page.evaluate(design) == key and page.evaluate("localStorage.getItem('heff-design')") == key and family in page.evaluate(font), page.evaluate(font))
         check(f"Design {name}: Eingaben bleiben beim Umschalten", page.locator("#justification").input_value() == "Noch nicht gespeicherter Text")
@@ -1222,7 +1222,7 @@ def test_designs(browser, base):
         check(f"Design {name}: exportierte Grafiken unverändert", len(reference) >= 14 and files.keys() == reference.keys() and not different, str(different[:3]))
     page.emulate_media(media="print")
     papers = set()
-    for key in ("wegweiser", "klassisch", "tafel", "minimal"):
+    for key in ("atlas", "wegweiser", "klassisch", "tafel", "minimal"):
         page.evaluate(f"document.documentElement.dataset.design='{key}'")
         papers.add(page.evaluate("[document.body,document.querySelector('.assessment-panel')].map(n=>{const c=getComputedStyle(n);return c.backgroundColor+c.color+c.fontFamily}).join()"))
     check("Design: Druck ist in allen Designs gleich", len(papers) == 1, str(papers))
@@ -1232,7 +1232,7 @@ def test_designs(browser, base):
         page.goto(f"{base}/{name}.html"); page.wait_for_timeout(150)
         check(f"Design auf {name}: gewähltes Design und Menü", page.evaluate(design) == "tafel" and page.locator(".design-toggle").count() == 1 and page.evaluate("getComputedStyle(document.body).backgroundColor") != "rgb(255, 255, 255)")
     page.evaluate("localStorage.setItem('heff-design','unsinn')"); page.reload()
-    check("Design: unbekannter Wert führt zum Startdesign", page.evaluate(design) == "wegweiser")
+    check("Design: unbekannter Wert führt zum Startdesign", page.evaluate(design) == "atlas")
     check("Design: nichts wird von fremden Servern geladen", not foreign, str(foreign[:3]))
     check("Konsole ohne Fehler (Designs)", not page.errors, str(page.errors[:2]))
     ctx.close()
@@ -1240,7 +1240,7 @@ def test_designs(browser, base):
     for width in (1001, 1024, 1150, 1320):
         ctx, page = context(browser); page.set_viewport_size({"width": width, "height": 800})
         page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle")
-        for key in ("wegweiser", "klassisch", "tafel", "minimal"):
+        for key in ("atlas", "wegweiser", "klassisch", "tafel", "minimal"):
             page.evaluate(f"document.documentElement.dataset.design='{key}'"); page.wait_for_timeout(120); page.evaluate("document.fonts.ready.then(()=>true)")
             check(f"Design {key} bei {width}px: Kopfzeile passt", page.evaluate("document.documentElement.scrollWidth<=innerWidth && document.querySelector('.header-menus').getBoundingClientRect().right<=innerWidth"))
         ctx.close()

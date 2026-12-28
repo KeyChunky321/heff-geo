@@ -2,11 +2,11 @@
 // Klassisches Skript im <head>, damit es vor den Stylesheets läuft. Auswahl und Speichern: js/design-choice.js.
 (function () {
 
-    var design = "wegweiser";      // Startdesign
+    var design = "atlas";      // Startdesign
 
     try {
         var saved = localStorage.getItem("heff-design");
-        if (["wegweiser", "klassisch", "tafel", "minimal"].indexOf(saved) !== -1) design = saved;
+        if (["atlas", "wegweiser", "klassisch", "tafel", "minimal"].indexOf(saved) !== -1) design = saved;
     } catch (error) { /* Speicher gesperrt: Startdesign */ }
 
     document.documentElement.setAttribute("data-design", design);

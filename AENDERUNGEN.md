@@ -172,3 +172,10 @@ Technik
 - „Minimal“ lädt keine eigene Schrift, sondern nutzt Helvetica oder Arial
 - „Wegweiser“ und „Tafel“: Einträge im Menü „Hintergrund“ stehen wieder linksbündig
 - Anleitung und Datenschutzerklärung angepasst, Anleitungs-PDFs neu erzeugt; test_designs prüft alle vier Designs
+
+## v8.43 (Neues Startdesign „Atlas“)
+- Fünftes Design „Atlas“: Aufbau und Bedienung wie „Klassisch“, aber mit dunkelblauer Kopfzeile, Registerreitern, die mit dem Blatt darunter verbunden sind, und Kästen mit Linien statt Karten mit Schatten. Knöpfe sind weiß mit Rand, der nächste Schritt ist blau
+- „Atlas“ ist das Startdesign. Wer schon ein Design gewählt hat, behält es
+- „Atlas“: Kriterien-Set in einer Zeile direkt unter den Projektangaben; Zeitleiste und Dreieck auf breiten Bildschirmen nebeneinander
+- „Wegweiser“, „Tafel“: Ö-Punkte von „Ökonomie“ am Dreieck werden nicht mehr abgeschnitten
+- Anleitung und Datenschutzerklärung angepasst, Anleitungs-PDFs neu erzeugt; test_designs prüft alle fünf Designs

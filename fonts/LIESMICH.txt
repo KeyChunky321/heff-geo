@@ -1,7 +1,7 @@
 Schriften der Designs. Sie liegen hier, damit nichts von fremden Servern geladen wird (Datenschutz).
 
 Overpass-latin.woff2, Overpass-latin-ext.woff2
-  Design "Wegweiser". Quelle: Google Fonts, SIL Open Font License 1.1 (Overpass-OFL.txt)
+  Designs "Atlas" und "Wegweiser". Quelle: Google Fonts, SIL Open Font License 1.1 (Overpass-OFL.txt)
 
 AtkinsonHyperlegibleNext-latin.woff2, AtkinsonHyperlegibleNext-latin-ext.woff2
   Design "Tafel". Quelle: Google Fonts, SIL Open Font License 1.1 (AtkinsonHyperlegibleNext-OFL.txt)

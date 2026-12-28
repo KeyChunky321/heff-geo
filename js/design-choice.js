@@ -1,6 +1,7 @@
-// Designwahl: vier Designs für die ganze Website, umschaltbar in der Kopfzeile neben der Sprache.
+// Designwahl: fünf Designs für die ganze Website, umschaltbar in der Kopfzeile neben der Sprache.
 //
-//   wegweiser   Startdesign: Wanderkarte und gelbe Wegweiser
+//   atlas       Startdesign: aufgebaut wie Klassisch, gestaltet wie ein Schulatlas
+//   wegweiser   Wanderkarte und gelbe Wegweiser
 //   klassisch   das frühere Design; seine Werte stehen in style.css
 //   tafel       dunkel, wie eine Schultafel
 //   minimal     nur Schrift und Weißraum, Farbe allein in der Auswertung
@@ -15,6 +16,7 @@ import { createDropdown } from "./dropdown-menu.js";
 const KEY = "heff-design";
 
 const DESIGNS = [
+    { id: "atlas", name: t("designChoice.atlas"), note: t("designChoice.atlasNote") },
     { id: "wegweiser", name: t("designChoice.signpost"), note: t("designChoice.signpostNote") },
     { id: "klassisch", name: t("designChoice.classic"), note: t("designChoice.classicNote") },
     { id: "tafel", name: t("designChoice.board"), note: t("designChoice.boardNote") },

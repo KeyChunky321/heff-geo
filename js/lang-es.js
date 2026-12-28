@@ -40,6 +40,8 @@ export default {
     },
     "designChoice": {
         "label": "Diseño",
+        "atlas": "Atlas",
+        "atlasNote": "Claro, con cabecera azul",
         "signpost": "Sendero",
         "signpostNote": "Mapa de senderismo y señales amarillas",
         "classic": "Clásico",
@@ -1363,7 +1365,7 @@ export default {
         "openContract": "Pendiente: firmar el contrato y anotarlo aquí",
         "openThirdCountry": "Pendiente: indicar según el proveedor elegido o anotar «no se produce»",
         "fontsHeading": "6. Tipografías",
-        "noExternalFonts": "La página no carga tipografías de servidores externos. Las fuentes de los diseños «Sendero» (Overpass) y «Pizarra» (Atkinson Hyperlegible Next) están en el mismo servidor que la página. El diseño «Minimalista» solo usa fuentes estándar del sistema (Helvetica o Arial). El diseño «Clásico» usa «Outfit» si está instalada en tu dispositivo y, si no, una fuente estándar del sistema (p. ej. Arial). No se transmiten datos a terceros.",
+        "noExternalFonts": "La página no carga tipografías de servidores externos. Las fuentes de los diseños «Atlas» y «Sendero» (Overpass) y «Pizarra» (Atkinson Hyperlegible Next) están en el mismo servidor que la página. El diseño «Minimalista» solo usa fuentes estándar del sistema (Helvetica o Arial). El diseño «Clásico» usa «Outfit» si está instalada en tu dispositivo y, si no, una fuente estándar del sistema (p. ej. Arial). No se transmiten datos a terceros.",
         "minorsHeading": "7. Uso escolar y menores",
         "openLegalBasis": "Pendiente: aclarar la base jurídica y, en su caso, la información o el consentimiento de las familias según exijan el centro o la autoridad educativa.",
         "rightsHeading": "8. Tus derechos",
@@ -3538,7 +3540,7 @@ export default {
                 "3": {
                     "items": {
                         "7": "**Móvil**: el gráfico radial muestra números; los nombres están en la lista de abajo. Toca un nombre para abrir su valoración. Cuando el destino y el año están rellenados, la página pliega esos datos.",
-                        "8": "**Diseño**: arriba, junto al idioma, eliges entre **Sendero**, **Clásico**, **Pizarra** (oscuro) y **Minimalista**. Solo cambia lo que ves en pantalla; las exportaciones, los PDF y la impresión no cambian.",
+                        "8": "**Diseño**: arriba, junto al idioma, eliges entre **Atlas**, **Sendero**, **Clásico**, **Pizarra** (oscuro) y **Minimalista**. Solo cambia lo que ves en pantalla; las exportaciones, los PDF y la impresión no cambian.",
                         "1": "**Cargar proyecto de ejemplo**: junto a **Iniciar recorrido** hay un ejemplo inventado y rellenado (la isla Sonnenhorn). Sustituye tu proyecto actual, por eso la página pregunta antes.",
                         "2": "**Comienzos de frase**: bajo el campo **Justificación** hay ayudas como «Esto se ve en que …». Al tocarlas se insertan en el cursor y tú terminas la frase.",
                         "3": "**Ayuda para fuentes**: en **Fuentes** escribes autor, título, año y enlace. La página añade una línea terminada a la lista y, si quieres, la fecha de consulta a las direcciones web.",
