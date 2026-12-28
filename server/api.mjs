@@ -11,6 +11,7 @@ const ADMIN_TOKEN_TTL = 8 * 60 * 60 * 1000;
 const PRESENCE_TTL = 15000;
 const MAX_LOG = 400;
 const MAX_ROOMS = 3000;
+const LANGUAGES = ["", "de", "en", "es"];
 
 // Die Oberfläche übersetzt den Code; der deutsche Text bleibt für ältere, noch geladene Seiten dabei.
 const fail = (status, code) => ({ status, body: { code, error: de.errors[code] } });
@@ -29,7 +30,8 @@ export function createApi({ store, config }) {
 
     const tokens = createTokens(config.secret);
 
-    const submitLimiter = createLimiter(30, 10 * 60 * 1000);      // 30 Abgaben je 10 Minuten und IP
+    // Schulen haben meist eine gemeinsame IP-Adresse: Die Grenzen müssen für mehrere Klassen gleichzeitig reichen.
+    const submitLimiter = createLimiter(200, 10 * 60 * 1000);     // 200 Abgaben je 10 Minuten und IP
     const MAX_SUBMISSIONS = 300;
 
     const loginLimiter = createLimiter(8, 10 * 60 * 1000);       // 8 Anmeldeversuche je 10 Minuten und IP
@@ -37,8 +39,8 @@ export function createApi({ store, config }) {
 
     // Passwort der Lehrkräfte: bevorzugt als Hash (HEFF_ADMIN_PASSWORD_HASH), sonst im Klartext
     const passwordSetting = config.adminPasswordHash || config.adminPassword || "";
-    const createLimiterRooms = createLimiter(30, 60 * 60 * 1000);
-    const requestLimiter = createLimiter(900, 60 * 1000);
+    const createLimiterRooms = createLimiter(120, 60 * 60 * 1000);
+    const requestLimiter = createLimiter(6000, 60 * 1000);        // ein Gerät fragt beim gemeinsamen Arbeiten 30-mal je Minute nach
 
     const presence = new Map();                                  // Raum → Map(Client → { name, time })
 
@@ -270,6 +272,7 @@ export function createApi({ store, config }) {
 
                     await store.putClass({
                         slug, name, features: cleanFeatures(item.features), banner: typeof item.banner === "string" ? item.banner.trim().slice(0, 500) : "",
+                        material: typeof item.material === "string" ? item.material.trim().slice(0, 3000) : "", language: LANGUAGES.includes(item.language) ? item.language : "",
                         tourAuto: item.tourAuto !== false, ...cleanCriteriaSetting(item), template, active: item.active !== false, expires: date.value,
                         createdAt: Number.isFinite(item.createdAt) ? item.createdAt : Date.now(), updatedAt: Date.now()
                     });
@@ -292,13 +295,14 @@ export function createApi({ store, config }) {
                 if (!validSlug(slug)) return fail(400, "theAddressMayOnlyContain");
                 if (store.getClass(slug)) return fail(409, "thisAddressIsAlreadyTaken");
 
-                // Duplizieren: Einstellungen, Mitteilung und Vorlage einer bestehenden Klasse übernehmen
+                // Duplizieren: Einstellungen, Mitteilung, Material, Sprache und Vorlage einer bestehenden Klasse übernehmen
                 const source = body?.copyFrom ? store.getClass(String(body.copyFrom)) : null;
 
                 if (body?.copyFrom && !source) return fail(404, "theClassToCopyDoes");
 
                 const entry = {
-                    slug, name, features: cleanFeatures(source ? source.features : body.features), banner: source?.banner ?? "", tourAuto: source ? source.tourAuto !== false : true, ...cleanCriteriaSetting(source ?? body),
+                    slug, name, features: cleanFeatures(source ? source.features : body.features), banner: source?.banner ?? "",
+                    material: source?.material ?? "", language: source?.language ?? "", tourAuto: source ? source.tourAuto !== false : true, ...cleanCriteriaSetting(source ?? body),
                     template: source?.template ? structuredClone(source.template) : null, active: true, expires: null, createdAt: Date.now(), updatedAt: Date.now()
                 };
 
@@ -318,7 +322,7 @@ export function createApi({ store, config }) {
                 if (typeof body?.name === "string" && body.name.trim()) next.name = body.name.trim().slice(0, 60);
                 if (body?.features) next.features = cleanFeatures(body.features);
                 if (typeof body?.banner === "string") next.banner = body.banner.trim().slice(0, 500);
-                if (["", "de", "en", "es"].includes(body?.language)) next.language = body.language;
+                if (LANGUAGES.includes(body?.language)) next.language = body.language;
                 if (typeof body?.material === "string") next.material = body.material.trim().slice(0, 3000);
                 if (typeof body?.tourAuto === "boolean") next.tourAuto = body.tourAuto;
                 if (body && ("criteriaSet" in body || "symptomPreselection" in body)) {

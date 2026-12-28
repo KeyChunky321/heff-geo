@@ -321,7 +321,7 @@ function addGraphic(parent, project, point, type) {
         : "radar-figure";
 
     const title = type === "radar"
-        ? "HEFF-Kreisdiagramm"
+        ? t("graphics.radarChart")
         : t("rating.triangle");
 
     element("h3", title, figure);

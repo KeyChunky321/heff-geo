@@ -517,7 +517,7 @@ function renderOptions() {
 
     options.replaceChildren();
 
-    // Viele Achsen (z. B. 37 Symptome): Alle Anmerkungen machen die Seite sehr lang und auf dem Smartphone klein.
+    // Viele Achsen (z. B. alle 50 Symptome): Alle Anmerkungen machen die Seite sehr lang und auf dem Smartphone klein.
     const manyHint = view.querySelector("#presentation-many-hint");
 
     if (manyHint) {

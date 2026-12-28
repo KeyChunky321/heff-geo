@@ -612,7 +612,7 @@ await test("Sicherung: Export nur für Lehrkräfte; Import legt an, lässt Vorha
     assert.equal((await call("POST", "/api/admin/import", { body: { format: "heff-klassen", classes: [] } })).status, 401);
 
     await call("POST", "/api/admin/classes", { headers: auth(), body: { name: "Sicherungs-Klasse" } });
-    await call("PUT", "/api/admin/classes/sicherungs-klasse", { headers: auth(), body: { banner: "Hallo", features: { triangle: false }, template: project("Aus Sicherung") } });
+    await call("PUT", "/api/admin/classes/sicherungs-klasse", { headers: auth(), body: { banner: "Hallo", material: "Atlas S. 12", language: "en", features: { triangle: false }, template: project("Aus Sicherung") } });
 
     const exported = await call("GET", "/api/admin/export", { headers: auth() });
 
@@ -637,6 +637,8 @@ await test("Sicherung: Export nur für Lehrkräfte; Import legt an, lässt Vorha
     const back = (await call("GET", "/api/class/sicherungs-klasse")).data;
 
     assert.equal(back.banner, "Hallo");
+    assert.equal(back.material, "Atlas S. 12");
+    assert.equal(back.language, "en");
     assert.equal(back.features.triangle, false);
     assert.equal((await call("GET", "/api/class/sicherungs-klasse/template")).data.destination, "Aus Sicherung");
 
@@ -665,6 +667,48 @@ await test("Sicherung: Export nur für Lehrkräfte; Import legt an, lässt Vorha
 
     assert.equal((await call("POST", "/api/admin/import", { headers: auth(), body: { classes: [] } })).status, 400);
     assert.equal((await call("POST", "/api/admin/import", { headers: auth(), body: { format: "heff-klassen", classes: Array.from({ length: 201 }, (_, i) => ({ slug: `k-${i}`, name: "k" })) } })).status, 400);
+});
+
+await test("Klassen: Duplizieren übernimmt Material und Sprache", async () => {
+
+    const copy = await call("POST", "/api/admin/classes", { headers: auth(), body: { name: "Kopie Material", copyFrom: "sicherungs-klasse" } });
+
+    assert.equal(copy.data.class.material, "Atlas S. 12");
+    assert.equal(copy.data.class.language, "en");
+});
+
+await test("Klassen: Namen eingebauter Eigenschaften sind keine Klassen, Abgaben dorthin werden abgelehnt", async () => {
+
+    for (const slug of ["__proto__", "constructor", "toString"]) {
+        assert.equal((await call("GET", `/api/class/${slug}`)).status, 404, slug);
+        assert.equal((await call("POST", `/api/class/${slug}/submit`, { body: { key: "abcdefghijklmnop", project: project("X") } })).status, 404, slug);
+    }
+
+    const inherited = [];
+    for (const key in {}) inherited.push(key);
+    assert.deepEqual(inherited, []);
+});
+
+await test("Abgaben: eine ganze Schule hinter einer IP-Adresse wird nicht ausgebremst", async () => {
+
+    const school = await startServer({ port: 0, host: "127.0.0.1", dataDir: await fs.mkdtemp(path.join(os.tmpdir(), "heff-test5-")), adminPassword: PASSWORD });
+
+    await school.store.putClass({ slug: "klasse-9b", name: "Klasse 9b", features: {}, active: true, expires: null });
+
+    const submit = i => fetch(school.url + "/api/class/klasse-9b/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: `gruppe-${i}-abcdefghijk`, project: project("X") }) }).then(r => r.status);
+    const results = await Promise.all(Array.from({ length: 60 }, (_, i) => submit(i)));
+
+    assert.deepEqual([...new Set(results)], [200]);
+    await school.close();
+});
+
+await test("Beschädigte Datendatei: Der Server startet nicht und überschreibt nichts", async () => {
+
+    const broken = await fs.mkdtemp(path.join(os.tmpdir(), "heff-test6-"));
+    await fs.writeFile(path.join(broken, "classes.json"), '{"klasse-9b":{"slug"');
+
+    await assert.rejects(() => startServer({ port: 0, host: "127.0.0.1", dataDir: broken, adminPassword: PASSWORD }), /beschädigt/);
+    assert.equal(await fs.readFile(path.join(broken, "classes.json"), "utf8"), '{"klasse-9b":{"slug"');
 });
 
 // ---------- Mehrere Personen gleichzeitig ----------

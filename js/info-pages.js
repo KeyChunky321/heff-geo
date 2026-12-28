@@ -514,7 +514,7 @@ function showSupport() {
     );
 
     addParagraph(
-        t("info.contactPending")
+        t("info.contactHint")
     );
 
     addHeading(t("info.technicalProblems"));

@@ -513,7 +513,7 @@ function cardHtml(chart, index) {
             <input class="gc-name" type="text" value="${E(localName(chart.name))}" maxlength="60" aria-label="${t("netChart.chartNameN", { n: index + 1 })}">
             <span class="gc-badge">${t("netChart.beingEdited")}</span>
         </div>
-        <svg viewBox="0 0 800 800" role="img" aria-label="${E(localName(chart.name))}" font-family="Outfit, Arial, sans-serif"></svg>
+        <svg viewBox="0 0 800 800" role="group" aria-label="${E(localName(chart.name))}" font-family="Outfit, Arial, sans-serif"></svg>
         <ol class="gc-key" hidden></ol>
         <div class="gc-actions">
             <button type="button" data-act="settings" class="gc-settings" title="${t("netChart.toSettings")}">${t("netChart.toTheSettings")}</button>

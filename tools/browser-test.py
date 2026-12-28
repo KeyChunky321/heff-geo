@@ -1206,6 +1206,12 @@ def test_designs(browser, base):
     def choose(name):
         page.click(".design-toggle"); page.locator("#design-list button", has_text=name).click(); page.wait_for_timeout(400)
 
+    wide = "[...document.querySelectorAll('.workspace,#triangle-panel,#timeline-panel')].map(n=>{const r=n.getBoundingClientRect();return [Math.round(r.left),Math.round(r.width)].join()})"
+    check("Atlas: Dreieck und Zeitleiste gehen über die ganze Breite", len(set(page.evaluate(wide))) == 1, str(page.evaluate(wide)))
+    top = "(()=>{const s=document.getElementById('triangle');const label=Math.max(...[...s.querySelectorAll('text')].slice(0,3).map(n=>{const b=n.getBBox();return b.y+b.height}));const tip=Math.min(...[...s.querySelectorAll('polygon')].flatMap(p=>[...p.points].map(q=>q.y)));return [label,tip]})()"
+    label, tip = page.evaluate(top)
+    check("Dreieck: Spitze liegt unter der Beschriftung", label <= tip, f"{label} {tip}")
+
     reference = graphics()
     page.fill("#justification", "Noch nicht gespeicherter Text")
     for name, key, family in (("Wegweiser", "wegweiser", "Overpass"), ("Tafel", "tafel", "Atkinson"), ("Klassisch", "klassisch", "Outfit"), ("Minimal", "minimal", "Helvetica")):

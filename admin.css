@@ -55,6 +55,7 @@
 .admin-main .admin-set-option { display: flex; align-items: flex-start; gap: 10px; margin: 8px 0; font-weight: 400; }
 .admin-set-option input { flex: none; margin-top: 4px; }
 .admin-set-option strong { display: block; }
+@media (min-width: 700px) { .admin-new-set .admin-set-option strong { flex: none; } }
 .admin-preselect { margin: 10px 0 4px; padding: 12px 14px; background: var(--soft); border-radius: min(8px, var(--radius-max)); }
 .admin-preselect[hidden] { display: none; }
 .admin-preselect h4 { margin: 0 0 4px; font-size: 16px; }

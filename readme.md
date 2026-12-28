@@ -123,7 +123,7 @@ Beispiel hinter einem Proxy:
 Ein Projekt nutzt eines von zwei Sets (Felder `criteriaSet` und `symptomSelection` im Projekt, gültig für alle Untersuchungsjahre):
 
 - **Standard-Set**: die 15 Kriterien (E1–S5), unverändert. Projekte ohne Set-Angabe (ältere Projektdateien) zählen als Standard-Set.
-- **Symptome des globalen Wandels**: 37 Symptome (E01–E09, O01–O18, S01–S10), davon wählen die Schüler eine Auswahl (mindestens 3). Skala und Berechnung sind gleich: +5 starke Verbesserung, −5 starke Verschlechterung. Nimmt ein Problem ab, ist das positiv. Bei zweideutigen Symptomen entscheiden die Schüler selbst und begründen es.
+- **Symptome des globalen Wandels**: 50 Symptome (js/symptoms.js), davon wählen die Schüler eine Auswahl (mindestens 3). Skala und Berechnung sind gleich: +5 starke Verbesserung, −5 starke Verschlechterung. Nimmt ein Problem ab, ist das positiv. Bei zweideutigen Symptomen entscheiden die Schüler selbst und begründen es.
 
 Wechselt man das Set oder die Auswahl, gehen keine Bewertungen verloren: Bewertungen des gerade nicht aktiven Sets bleiben im Projekt gespeichert, werden aber nicht angezeigt und nicht berechnet. „Geringe Datenabdeckung“ erscheint im Symptom-Set bei weniger als 3 bewerteten Symptomen je Dimension.
 

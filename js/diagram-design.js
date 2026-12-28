@@ -427,6 +427,7 @@ function updateTimeline() {
             document.createElement("div");
 
         extra.style.display = "flex";
+        extra.style.margin = "0 -4px";
         extra.style.gap = "8px";
         extra.style.flexWrap = "wrap";
 
@@ -464,6 +465,13 @@ function updateTimeline() {
     container.after(wrapper);
 
     currentWrapper = wrapper;
+
+    // Passt die Zeitachse nicht ganz auf den Bildschirm, steht das gewählte Jahr in der Mitte.
+    const chosen = track.querySelector('[aria-pressed="true"]');
+
+    if (chosen) {
+        wrapper.scrollLeft = chosen.offsetLeft + track.offsetLeft - wrapper.clientWidth / 2;
+    }
 }
 
 

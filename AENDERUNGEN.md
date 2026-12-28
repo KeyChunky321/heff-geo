@@ -179,3 +179,17 @@ Technik
 - „Atlas“: Kriterien-Set in einer Zeile direkt unter den Projektangaben; Zeitleiste und Dreieck auf breiten Bildschirmen nebeneinander
 - „Wegweiser“, „Tafel“: Ö-Punkte von „Ökonomie“ am Dreieck werden nicht mehr abgeschnitten
 - Anleitung und Datenschutzerklärung angepasst, Anleitungs-PDFs neu erzeugt; test_designs prüft alle fünf Designs
+
+## v8.44 (Abschlussprüfung)
+- „Atlas“: Nachhaltigkeitsdreieck und Zeitliche Entwicklung gehen wieder über die ganze Breite, das Dreieck ist größer
+- Nachhaltigkeitsdreieck (Seite, Exporte, PDF): Die Spitze ragt nicht mehr in die oberste Beschriftung (js/triangle.js)
+- Zeitleiste: Passt sie nicht auf den Bildschirm (Smartphone), steht das gewählte Jahr in der Mitte statt außerhalb
+- Kleinigkeiten in „Atlas“: Knöpfe „Rundgang starten“ und „Beispielprojekt laden“ in einer Zeile, Abstand vor „Nicht bewertet“, „Quellenhilfe“ zugeklappt ohne leeren Rand
+- Barrierefreiheit: Die Punkte der eigenen Netzdiagramme sind für Screenreader erreichbar, Kontrast der Bewertungsskala in „Atlas“ erhöht
+- PDF-Bericht: Überschrift „Netzdiagramm“ statt „HEFF-Kreisdiagramm“, auch auf Englisch und Spanisch übersetzt
+- Feedback & Support verweist auf die E-Mail-Adresse im Impressum
+- Server: Adressen wie /api/class/__proto__ gelten nicht mehr als Klasse (Sicherheitslücke, Abgaben veränderten interne Objekte)
+- Server: Grenzen je IP-Adresse erhöht, weil Schulen meist eine gemeinsame Adresse haben (200 Abgaben je 10 Minuten, 120 neue Freigaben je Stunde, 6000 Anfragen je Minute)
+- Server: Material und Sprache einer Klasse bleiben beim Duplizieren und beim Wiederherstellen aus einer Sicherung erhalten
+- Server: Ist classes.json oder submissions.json beschädigt, startet der Server mit einer Meldung nicht, statt die Daten zu überschreiben
+- Neue Tests für diese Punkte

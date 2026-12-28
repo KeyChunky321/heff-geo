@@ -18,6 +18,29 @@ async function writeAtomic(file, data) {
     await fs.rename(temp, file);
 }
 
+// Fehlt die Datei, gibt es noch keine Daten. Ist sie beschädigt oder nicht lesbar, startet der Server nicht:
+// Sonst würde das nächste Speichern alle vorhandenen Klassen oder Abgaben überschreiben.
+async function readData(file) {
+
+    let text;
+
+    try {
+        text = await fs.readFile(file, "utf8");
+    } catch (error) {
+        if (error.code === "ENOENT") return {};
+        throw error;
+    }
+
+    try {
+        return JSON.parse(text);
+    } catch {
+        throw new Error(`${file} ist beschädigt. Bitte aus einer Sicherung wiederherstellen oder die Datei umbenennen, um neu zu beginnen.`);
+    }
+}
+
+// Nur eigene Einträge: Adressen wie „constructor“ oder „__proto__“ dürfen keine eingebauten Eigenschaften liefern.
+const own = (object, key) => object && Object.hasOwn(object, key) ? object[key] : undefined;
+
 export async function createStore(dir) {
 
     await fs.mkdir(path.join(dir, "rooms"), { recursive: true });
@@ -28,17 +51,8 @@ export async function createStore(dir) {
 
     // Abgaben der Schülerinnen und Schüler je Klasse: { [slug]: { [id]: { id, destination, project, updated } } }
     const submissionsFile = path.join(dir, "submissions.json");
-    let submissions = {};
-
-    try {
-        submissions = JSON.parse(await fs.readFile(submissionsFile, "utf8"));
-    } catch { /* noch keine Abgaben */ }
-
-    let classes = {};
-
-    try {
-        classes = JSON.parse(await fs.readFile(classesFile, "utf8"));
-    } catch { /* noch keine Klassen */ }
+    const submissions = await readData(submissionsFile);
+    const classes = await readData(classesFile);
 
     const enqueue = (file, task) => {
         const next = (chains.get(file) ?? Promise.resolve()).then(task, task);
@@ -63,7 +77,7 @@ export async function createStore(dir) {
     return {
 
         // ---- Klassen
-        getClass: slug => classes[slug] ?? null,
+        getClass: slug => own(classes, slug) ?? null,
         listClasses: () => Object.values(classes).sort((a, b) => a.name.localeCompare(b.name, "de")),
         putClass(entry) {
             classes[entry.slug] = entry;
@@ -71,23 +85,24 @@ export async function createStore(dir) {
         },
         deleteClass(slug) {
             delete classes[slug];
-            if (submissions[slug]) { delete submissions[slug]; enqueue(submissionsFile, () => writeAtomic(submissionsFile, submissions)); }
+            if (own(submissions, slug)) { delete submissions[slug]; enqueue(submissionsFile, () => writeAtomic(submissionsFile, submissions)); }
             return enqueue(classesFile, () => writeAtomic(classesFile, classes));
         },
 
         // ---- Abgaben (Lehrkraft sieht sie nur nach Anmeldung)
-        submissionCount: slug => Object.keys(submissions[slug] ?? {}).length,
-        hasSubmission: (slug, id) => !!submissions[slug]?.[id],
-        listSubmissions: slug => Object.values(submissions[slug] ?? {})
+        submissionCount: slug => Object.keys(own(submissions, slug) ?? {}).length,
+        hasSubmission: (slug, id) => !!own(own(submissions, slug), id),
+        listSubmissions: slug => Object.values(own(submissions, slug) ?? {})
             .map(({ id, team, feedback, destination, updated, timepoints }) => ({ id, team, feedback, destination, updated, timepoints }))
             .sort((a, b) => b.updated - a.updated),
-        getSubmission: (slug, id) => submissions[slug]?.[id] ?? null,
+        getSubmission: (slug, id) => own(own(submissions, slug), id) ?? null,
         putSubmission(slug, entry) {
-            (submissions[slug] ??= {})[entry.id] = entry;
+            if (!own(submissions, slug)) submissions[slug] = {};
+            submissions[slug][entry.id] = entry;
             return enqueue(submissionsFile, () => writeAtomic(submissionsFile, submissions));
         },
         deleteSubmission(slug, id) {
-            if (submissions[slug]) delete submissions[slug][id];
+            if (own(submissions, slug)) delete submissions[slug][id];
             return enqueue(submissionsFile, () => writeAtomic(submissionsFile, submissions));
         },
         deleteClassSubmissions(slug) {

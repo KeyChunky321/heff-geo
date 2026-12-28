@@ -8,10 +8,11 @@ import { t } from "./t.js";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const CENTER_X = 200;
-const CENTER_Y = 200;
+const CENTER_Y = 226;
 
-const BASE_RADIUS = 100;
-const STEP_SIZE = 16;
+// Die Spitze (Wert +5) liegt unter der obersten Beschriftung, damit sich Linien und Text nicht überdecken.
+const BASE_RADIUS = 92;
+const STEP_SIZE = 14.5;
 
 function element(tag, attributes = {}) {
 
@@ -162,9 +163,9 @@ export function renderTriangle(svg, timepoint) {
 
     const labels = count === 3
         ? [
-            { x: 200, y: 10 },
-            { x: 310, y: 315 },
-            { x: 90, y: 315 }
+            { x: 200, y: 14 },
+            { x: 320, y: 326 },
+            { x: 80, y: 326 }
         ]
         : DIMENSIONS.map((_, index) => {
 
@@ -237,7 +238,7 @@ export function renderTriangle(svg, timepoint) {
 
     const scaleLabel = element("text", {
         x: 200,
-        y: 382,
+        y: 390,
         "text-anchor": "middle",
         "font-size": 11,
         fill: "#64748B"
