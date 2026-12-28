@@ -1,4 +1,3 @@
-import { pine, teal, grid } from "./palette.js";
 // Setzt den Untersuchungsbericht (aufgebaut in pdf-report.js als Dokumentbaum) in eine echte
 // PDF-Datei um – ohne Druckfenster des Browsers. Grafiken werden in hoher Auflösung eingebettet,
 // Tabellen wiederholen ihre Kopfzeile, Überschriften bleiben beim folgenden Text, Kästen und
@@ -6,6 +5,7 @@ import { pine, teal, grid } from "./palette.js";
 
 import { PdfDocument, PdfFlow, A4, mm, textWidth } from "./pdf-writer.js";
 import { serializeSvg, markupToCanvas } from "./svg-raster.js";
+import { t } from "./t.js";
 
 const IMAGE_WIDTH = 2400;                // Breite der eingebetteten Grafiken in Pixeln
 
@@ -27,14 +27,14 @@ function cssColor(value, fallback) {
 // Aussehen der Absätze je nach Klasse (entspricht dem früheren Drucklayout).
 
 const PARAGRAPH = {
-    brand: { size: 18, font: "B", color: teal, after: 70 },
-    eyebrow: { size: 10, font: "B", color: pine, charSpace: 1.6, after: 6 },
-    subtitle: { size: 13, color: pine, after: 10 },
-    muted: { size: 9, color: pine },
-    missing: { font: "I", color: pine },
+    brand: { size: 18, font: "B", color: "#3869A5", after: 70 },
+    eyebrow: { size: 10, font: "B", color: "#64748B", charSpace: 1.6, after: 6 },
+    subtitle: { size: 13, color: "#64748B", after: 10 },
+    muted: { size: 9, color: "#64748B" },
+    missing: { font: "I", color: "#777777" },
     score: { font: "B" },
-    "source-reference": { size: 9, color: pine, after: 9 },
-    "graphic-legend": { size: 8.5, color: teal, align: "center", after: 8 },
+    "source-reference": { size: 9, color: "#64748B", after: 9 },
+    "graphic-legend": { size: 8.5, color: "#475569", align: "center", after: 8 },
     "bibliography-entry": { size: 10, after: 6 }
 };
 
@@ -49,13 +49,13 @@ function paragraphStyle(node) {
 
 const text = node => node.textContent.replace(/[ \t]+\n/g, "\n").trim();
 
-export async function renderReportPdf(article, { title = "HEFF-Bericht", author = "", institution = "" } = {}) {
+export async function renderReportPdf(article, { title = t("pdf.reportTitle"), author = "", institution = "" } = {}) {
 
     const doc = new PdfDocument({
         title,
         author,
-        subject: institution ? "HEFF-Modell · " + institution : "HEFF-Modell",
-        creator: "HEFF-Modell"
+        subject: institution ? t("common.appName") + " · " + institution : t("common.appName"),
+        creator: t("common.appName")
     });
 
     const flow = new PdfFlow(doc, {
@@ -65,16 +65,16 @@ export async function renderReportPdf(article, { title = "HEFF-Bericht", author 
 
             const y = A4.height - mm(12);
 
-            page.line(mm(17), y - 5, A4.width - mm(17), y - 5, { color: grid, width: 0.5 });
+            page.line(mm(17), y - 5, A4.width - mm(17), y - 5, { color: "#DCE1E7", width: 0.5 });
 
             // Titel kürzen, damit er nie in die Seitenzahl läuft
 
-            let label = "HEFF-Modell · " + title;
+            let label = t("common.appName") + " · " + title;
 
             while (label.length > 4 && textWidth(label, 8) > A4.width - mm(34) - 90) label = label.slice(0, -2) + "…";
 
-            page.text(label, mm(17), y, { size: 8, color: pine });
-            page.text(`Seite ${number} von ${total}`, A4.width - mm(17), y, { size: 8, color: pine, align: "right" });
+            page.text(label, mm(17), y, { size: 8, color: "#64748B" });
+            page.text(t("netChart.pageOfTotal", { number: number, total: total }), A4.width - mm(17), y, { size: 8, color: "#64748B", align: "right" });
         }
     });
 
@@ -122,7 +122,7 @@ export async function renderReportPdf(article, { title = "HEFF-Bericht", author 
 
         if (picture) flow.image(picture.id, picture.width, picture.height, { maxWidth, maxHeight });
 
-        if (caption) flow.paragraph(text(caption), { size: 8.5, color: pine, align: "center", after: 4 });
+        if (caption) flow.paragraph(text(caption), { size: 8.5, color: "#64748B", align: "center", after: 4 });
 
         if (legend) flow.paragraph(text(legend), { ...paragraphStyle(legend) });
 
@@ -168,7 +168,7 @@ export async function renderReportPdf(article, { title = "HEFF-Bericht", author 
             if (tag === "h1") {
                 flow.paragraph(text(child), { size: 30, font: "B", lineHeight: 1.2, before: 20, after: 12 });
             } else if (tag === "h2") {
-                flow.paragraph(text(child), { size: 21, color: teal, lineHeight: 1.25, after: 8 });
+                flow.paragraph(text(child), { size: 21, color: "#475569", lineHeight: 1.25, after: 8 });
             } else if (tag === "p") {
                 flow.paragraph(text(child), { size: 10.5, ...paragraphStyle(child) });
             } else if (child.classList.contains("cover-info")) {
@@ -196,7 +196,7 @@ export async function renderReportPdf(article, { title = "HEFF-Bericht", author 
             // Wie im Drucklayout: jeder Abschnitt beginnt auf einer neuen Seite,
             // nur der erste Abschnitt einer Destination folgt direkt auf deren Titel.
 
-            if (!firstSection) pageBreak();
+            if (!firstSection && !node.classList.contains("compact")) pageBreak();
 
             for (const child of node.children) await block(child, node);
 
@@ -210,7 +210,7 @@ export async function renderReportPdf(article, { title = "HEFF-Bericht", author 
             flow.paragraph(text(node), {
                 size: project ? 22 : 18, font: "B", lineHeight: 1.25,
                 before: 10, after: 6, keepNext: 100,
-                color: cssColor(node.style.color, teal)
+                color: cssColor(node.style.color, "#243247")
             });
 
             return;
@@ -232,8 +232,8 @@ export async function renderReportPdf(article, { title = "HEFF-Bericht", author 
 
             if (node.classList.contains("method-note")) {
 
-                flow.beginBox(pine);
-                flow.paragraph(text(node), { size: 10, color: teal, after: 4 });
+                flow.beginBox("#64748B");
+                flow.paragraph(text(node), { size: 10, color: "#475569", after: 4 });
                 flow.endBox();
                 flow.spacer(6);
 
@@ -243,7 +243,7 @@ export async function renderReportPdf(article, { title = "HEFF-Bericht", author 
             if (node.classList.contains("bibliography-entry")) {
 
                 flow.paragraph(text(node), { ...style, after: 3 });
-                flow.rule(grid, 0.5);
+                flow.rule("#E5E7EB", 0.5);
 
                 return;
             }
@@ -259,7 +259,7 @@ export async function renderReportPdf(article, { title = "HEFF-Bericht", author 
 
         if (tag === "div" && node.classList.contains("criterion")) {
 
-            flow.beginBox(cssColor(node.style.borderLeftColor, grid));
+            flow.beginBox(cssColor(node.style.borderLeftColor, "#DCE1E7"));
             fields(node);
             flow.endBox();
             flow.spacer(6);

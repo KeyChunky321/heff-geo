@@ -30,7 +30,8 @@ const exists = file => fs.existsSync(path.join(ROOT, file));
 const htmlFiles = fs.readdirSync(ROOT).filter(name => name.endsWith(".html")).sort();
 const jsFiles = [
     "script.js",
-    ...fs.readdirSync(path.join(ROOT, "js")).filter(n => n.endsWith(".js")).map(n => "js/" + n)
+    ...fs.readdirSync(path.join(ROOT, "js")).filter(n => n.endsWith(".js")).map(n => "js/" + n),
+    ...fs.readdirSync(path.join(ROOT, "js", "individual")).filter(n => n.endsWith(".js")).map(n => "js/individual/" + n)
 ];
 
 const LEGAL = new Set(["impressum.html", "datenschutz.html"]);
@@ -45,7 +46,7 @@ for (const file of htmlFiles) {
     if (!/<html[^>]*\slang="de"/.test(html)) fail(`${file}: lang="de" fehlt`);
     if (!/<meta charset="UTF-8">/i.test(html)) fail(`${file}: meta charset fehlt`);
     if (!/<meta name="viewport"/.test(html)) fail(`${file}: meta viewport fehlt`);
-    if (!/<title>[^<]+ – HEFF-Modell<\/title>/.test(html)) fail(`${file}: Titel „… – HEFF-Modell“ fehlt`);
+    if (!/<title[^>]*>[^<]+ – HEFF-Modell<\/title>/.test(html)) fail(`${file}: Titel „… – HEFF-Modell“ fehlt`);
     if (!LEGAL.has(file) && !/<meta name="description"/.test(html)) fail(`${file}: meta description fehlt`);
 
     for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
@@ -79,7 +80,7 @@ for (const file of jsFiles) {
 
 // 4: Startdiagnose
 const startup = read("js/startup-check.js");
-const listed = new Set([...startup.matchAll(/"((?:js\/)?[\w.-]+\.(?:js|css))"/g)].map(m => m[1]));
+const listed = new Set([...startup.matchAll(/"((?:js\/(?:individual\/)?)?[\w.-]+\.(?:js|css))"/g)].map(m => m[1]));
 const actual = new Set([...jsFiles, "style.css"].filter(f => f !== "js/startup-check.js"));
 
 for (const file of actual) if (!listed.has(file)) fail(`js/startup-check.js: „${file}“ fehlt in REQUIRED_FILES`);
@@ -94,7 +95,7 @@ for (const page of pages) if (!exists(page.file)) fail(`js/site-map.js: Seite �
 // 6: Externe Adressen
 for (const file of [...htmlFiles, ...jsFiles, "style.css"]) {
 
-    for (const match of read(file).matchAll(/https?:\/\/[^\s"'<>)]+/g)) {
+    for (const match of read(file).matchAll(/https?:\/\/[\w-][^\s"'<>)]*/g)) {
 
         if (/^https?:\/\/www\.w3\.org\/(2000\/svg|1999\/xlink)/.test(match[0])) continue;
 

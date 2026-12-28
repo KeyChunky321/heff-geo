@@ -1,12 +1,15 @@
-import { pine, teal, lavender, grid, seriesColors } from "./palette.js";
+import { locale } from "./locale.js";
+
 import {
     CRITERIA,
     DIMENSIONS
 } from "./criteria.js";
 
 import {
-    calculateDimension
+    calculateDimension,
+    unitContext
 } from "./model.js";
+import { t } from "./t.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -41,30 +44,28 @@ export function createChart(container) {
 
         <section class="panel">
 
-            <h2>Verlaufsanalyse</h2>
+            <h2>${t("classes.trendAnalysis")}</h2>
 
             <p id="chart-destination"></p>
 
             <p class="hint">
 
-                Untersuche die langfristige Entwicklung
-                der Nachhaltigkeitsdimensionen oder
-                einzelner Bewertungskriterien.
+                ${t("chart.trendIntro")}
 
             </p>
 
             <label for="chart-mode">
-                Analyseebene
+                ${t("chart.levelOfAnalysis")}
             </label>
 
             <select id="chart-mode">
 
                 <option value="dimensions">
-                    Nachhaltigkeitsdimensionen
+                    ${t("chart.sustainabilityDimensions")}
                 </option>
 
                 <option value="criteria">
-                    Einzelne Bewertungskriterien
+                    ${t("chart.individualCriteria")}
                 </option>
 
             </select>
@@ -75,14 +76,14 @@ export function createChart(container) {
 
         <section class="panel">
 
-            <h2>Zeitliche Entwicklung</h2>
+            <h2>${t("rating.development")}</h2>
 
             <div id="chart-empty"></div>
 
             <svg id="development-chart"
                  viewBox="0 0 900 450"
                  role="group"
-                 aria-label="Verlaufsdiagramm">
+                 aria-label="${t("graphics.trendChart")}">
 
             </svg>
 
@@ -90,10 +91,7 @@ export function createChart(container) {
 
             <p class="hint">
 
-                Die Linien verbinden die eingegebenen
-                Untersuchungszeitpunkte. Zwischenwerte
-                stellen keine eigenständig erhobenen
-                Bewertungen dar.
+                ${t("chart.linesConnect")}
 
             </p>
 
@@ -102,7 +100,7 @@ export function createChart(container) {
         <section class="panel">
 
             <h2 id="chart-detail-title">
-                Untersuchungsergebnisse
+                ${t("chart.results")}
             </h2>
 
             <div id="chart-details"></div>
@@ -138,14 +136,14 @@ export function createChart(container) {
 
         if (!Number.isFinite(value)) {
 
-            return "Nicht bewertet";
+            return t("design.notRated");
         }
 
         const rounded =
             Math.round(value * 100) / 100;
 
         return (rounded > 0 ? "+" : "") +
-            rounded.toLocaleString("de-DE", {
+            rounded.toLocaleString(locale(), {
 
                 maximumFractionDigits: 2
             });
@@ -180,11 +178,38 @@ export function createChart(container) {
 
     function getCriterionColor(criterion) {
 
+        const colors = [
+
+            "#2563eb",
+            "#0891b2",
+            "#4338ca",
+            "#64748b",
+            "#0284c7",
+
+            "#15803d",
+            "#65a30d",
+            "#0f766e",
+            "#047857",
+            "#84a32a",
+
+            "#b45309",
+            "#9333ea",
+            "#be185d",
+            "#c2410c",
+            "#a16207"
+        ];
+
         const index = CRITERIA.findIndex(
             item => item.id === criterion.id
         );
 
-        return seriesColors[index % seriesColors.length];
+        // Das Symptom-Set kann mehr als fünfzehn Reihen haben: Weitere Farben werden gleichmäßig über den Farbkreis verteilt
+        // (die ersten fünfzehn bleiben wie im Standard-Set).
+        if (index < 0) return colors[0];
+
+        return index < colors.length
+            ? colors[index]
+            : `hsl(${Math.round((index * 137.508) % 360)}, 55%, 38%)`;
     }
 
     function getSeries() {
@@ -354,26 +379,22 @@ export function createChart(container) {
         if (!timepoint) {
 
             detailTitle.textContent =
-                "Untersuchungsergebnisse";
+                t("chart.results");
 
             details.textContent =
-                "Wähle einen Untersuchungszeitpunkt.";
+                t("chart.selectTimepoint");
 
             return;
         }
 
         detailTitle.textContent =
-            "Untersuchungsergebnisse " +
-            timepoint.year;
+            t("chart.resultsForYear", { year: timepoint.year });
 
         if (timepoint.baseline) {
 
             details.textContent =
 
-                "Ausgangssituation: Der Wert 0 " +
-                "entspricht dem definierten " +
-                "Referenzzustand und ist keine " +
-                "eigenständig erhobene Bewertung.";
+                t("chart.baselineExplanation");
 
             return;
         }
@@ -381,7 +402,7 @@ export function createChart(container) {
         if (series.length === 0) {
 
             details.textContent =
-                "Wähle mindestens eine Datenreihe.";
+                t("chart.selectSeries");
 
             return;
         }
@@ -415,11 +436,11 @@ export function createChart(container) {
 
             if (score > 0) {
 
-                value.style.color = pine;
+                value.style.color = "#29864f";
 
             } else if (score < 0) {
 
-                value.style.color = teal;
+                value.style.color = "#c74444";
             }
 
             row.append(color, name, value);
@@ -436,9 +457,7 @@ export function createChart(container) {
                     document.createElement("small");
 
                 note.textContent =
-                    coverage.assessed + "/" +
-                    coverage.total +
-                    " Kriterien bewertet";
+                    t("chart.ratedCount", { rated: coverage.assessed, total: coverage.total, context: unitContext() });
 
                 row.appendChild(note);
             }
@@ -485,8 +504,7 @@ export function createChart(container) {
 
             emptyMessage.textContent =
 
-                "Lege zunächst im Bearbeitungsmodus " +
-                "ein Untersuchungsjahr fest.";
+                t("chart.setYearFirst");
 
             svg.hidden = true;
 
@@ -500,7 +518,7 @@ export function createChart(container) {
 
         emptyMessage.textContent =
             series.length === 0
-                ? "Wähle mindestens eine Datenreihe."
+                ? t("chart.selectSeries")
                 : "";
 
         if (!points.some(
@@ -554,8 +572,8 @@ export function createChart(container) {
                 y2: y(value),
 
                 stroke: value === 0
-                    ? pine
-                    : grid,
+                    ? "#888888"
+                    : "#e2e5e9",
 
                 "stroke-width": value === 0 ? 2 : 1
             }));
@@ -567,7 +585,7 @@ export function createChart(container) {
 
                 "text-anchor": "end",
                 "font-size": 15,
-                fill: teal
+                fill: "#555555"
 
             }, value > 0 ? "+" + value : value));
         }
@@ -587,7 +605,7 @@ export function createChart(container) {
                 y1: top,
                 y2: bottom,
 
-                stroke: grid,
+                stroke: "#e2e5e9",
                 "stroke-width": 1
             }));
 
@@ -600,7 +618,7 @@ export function createChart(container) {
 
                     "text-anchor": "middle",
                     "font-size": 15,
-                    fill: teal
+                    fill: "#555555"
 
                 }, point.year));
 
@@ -617,7 +635,7 @@ export function createChart(container) {
             y1: top,
             y2: bottom,
 
-            stroke: pine,
+            stroke: "#888888",
             "stroke-width": 1.5,
             "stroke-dasharray": "5 5"
         }));
@@ -711,7 +729,7 @@ export function createChart(container) {
                         : 5,
 
                     fill: item.color,
-                    stroke: lavender,
+                    stroke: "#ffffff",
                     "stroke-width": 2
                 });
 
@@ -781,7 +799,7 @@ export function createChart(container) {
 
         destination.textContent =
             project.destination ||
-            "Unbenannte Destination";
+            t("chart.unnamedDestination");
 
         renderSelection();
 

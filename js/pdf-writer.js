@@ -1,4 +1,4 @@
-import { teal, lavender, grid } from "./palette.js";
+import { t } from "./t.js";
 // Eigener PDF-Erzeuger ohne Fremdbibliothek und ohne Druckfenster des Browsers.
 //
 //   PdfDocument  – schreibt die PDF-Datei (Seiten, Schriften, Bilder, Dokumentinfo).
@@ -83,13 +83,13 @@ const ASCII = {
 
 // Breite für Latin-1-Zeichen: Buchstaben mit Akzent wie der Grundbuchstabe.
 const BASE = {
-    "ÀÁÂÃÄÅ": "A", "Ç": "C", "ÈÉÊË": "E", "ÌÍÎÏ": "I", "Ñ": "N", "ÒÓÔÕÖ": "O",
-    "ÙÚÛÜ": "U", "Ý": "Y", "àáâãäå": "a", "ç": "c", "èéêë": "e", "ìíîï": "i",
-    "ñ": "n", "òóôõö": "o", "ùúûü": "u", "ýÿ": "y"
+    "ÀÁÂÃÄÅ": "A", "Ç": "C", "ÈÉÊË": "E", "ÌÍÎÏ": "I", "Ñ": "N", "ÒÓÔÕÖ": "O", // i18n-ok: Zeichentabelle
+    "ÙÚÛÜ": "U", "Ý": "Y", "àáâãäå": "a", "ç": "c", "èéêë": "e", "ìíîï": "i", // i18n-ok: Zeichentabelle
+    "ñ": "n", "òóôõö": "o", "ùúûü": "u", "ýÿ": "y" // i18n-ok: Zeichentabelle
 };
 
 const EXTRA = {   // [normal, fett]
-    "Æ": [1000, 1000], "Ð": [722, 722], "Þ": [667, 667], "ß": [611, 611], "æ": [889, 889],
+    "Æ": [1000, 1000], "Ð": [722, 722], "Þ": [667, 667], "ß": [611, 611], "æ": [889, 889], // i18n-ok: Zeichentabelle
     "ð": [556, 611], "þ": [556, 611], "Ø": [778, 778], "ø": [611, 611], "×": [584, 584], "÷": [584, 584],
     "¡": [333, 333], "¢": [556, 556], "£": [556, 556], "¥": [556, 556], "§": [556, 556],
     "©": [737, 737], "«": [556, 556], "»": [556, 556], "°": [400, 400], "±": [584, 584],
@@ -222,8 +222,7 @@ export class PdfPage {
 
     // Text: x = linker Rand (oder Mitte/rechter Rand je nach align), top = Oberkante der Zeile.
 
-    text(string, x, top, { size = 10.5, font = "R", color = teal, align = "left", charSpace = 0, lineHeight } = {}) {
-
+    text(string, x, top, { size = 10.5, font = "R", color = "#243247", align = "left", charSpace = 0, lineHeight } = {}) {
         const bytes = toWinAnsi(string);
 
         if (!bytes.length) return;
@@ -265,7 +264,7 @@ export class PdfPage {
         this.ops.push("Q");
     }
 
-    line(x1, y1, x2, y2, { color = grid, width = 0.5, dash } = {}) {
+    line(x1, y1, x2, y2, { color = "#DCE1E7", width = 0.5, dash } = {}) {
 
         this.ops.push(
             "q",
@@ -298,7 +297,7 @@ export class PdfPage {
 
 export class PdfDocument {
 
-    constructor({ title = "", author = "", subject = "", creator = "HEFF-Modell" } = {}) {
+    constructor({ title = "", author = "", subject = "", creator = t("common.appName") } = {}) {
 
         this.info = { title, author, subject, creator };
         this.pages = [];
@@ -419,7 +418,7 @@ export class PdfDocument {
         const info = add(
             `<< /Title ${utf16Hex(this.info.title)} /Author ${utf16Hex(this.info.author)} ` +
             `/Subject ${utf16Hex(this.info.subject)} /Creator ${utf16Hex(this.info.creator)} ` +
-            `/Producer ${utf16Hex("HEFF-Modell")} /CreationDate (${stamp}) >>`
+            `/Producer ${utf16Hex(t("common.appName"))} /CreationDate (${stamp}) >>`
         );
 
         // Datei zusammensetzen
@@ -535,7 +534,6 @@ export class PdfFlow {
     // Zeilenumbruch eines Textes. Lange Wörter (Adressen) werden zeichenweise getrennt.
 
     wrap(text, { size, font = "R", width = this.width, charSpace = 0 }) {
-
         const bold = font === "B";
         const lines = [];
 
@@ -587,7 +585,7 @@ export class PdfFlow {
     // Absatz. keepTogether: ganz auf einer Seite halten, falls er hineinpasst.
 
     paragraph(text, {
-        size = 10.5, font = "R", color = teal, align = "left",
+        size = 10.5, font = "R", color = "#243247", align = "left",
         lineHeight = 1.45, before = 0, after = 5, charSpace = 0, keepNext = 0, keepTogether = false
     } = {}) {
 
@@ -630,12 +628,12 @@ export class PdfFlow {
         }[level];
 
         this.paragraph(text, {
-            size: spec.size, font: "B", color: color || teal,
+            size: spec.size, font: "B", color: color || "#243247",
             lineHeight: 1.25, before: spec.before, after: spec.after, keepNext: spec.keep - spec.size * 1.25
         });
     }
 
-    rule(color = grid, width = 0.75) {
+    rule(color = "#DCE1E7", width = 0.75) {
 
         this.ensure(6);
         this.page.line(this.left, this.y, this.right, this.y, { color, width });
@@ -644,7 +642,7 @@ export class PdfFlow {
 
     // Kasten mit farbigem Streifen links (z. B. ein Bewertungskriterium).
 
-    beginBox(color = grid, padding = 9) {
+    beginBox(color = "#DCE1E7", padding = 9) {
 
         this.ensure(60);
 
@@ -717,7 +715,7 @@ export class PdfFlow {
 
     // Tabelle: Kopfzeile wird auf jeder Seite wiederholt, Zeilen werden nicht zerschnitten.
 
-    table(headers, rows, { widths, size = 9, headerFill = lavender, pad = 5 } = {}) {
+    table(headers, rows, { widths, size = 9, headerFill = "#F1F3F6", pad = 5 } = {}) {
 
         const count = headers.length;
         const ratios = widths || Array(count).fill(1 / count);
@@ -746,7 +744,7 @@ export class PdfFlow {
                 x += columns[index];
             });
 
-            this.page.line(this.left, this.y + height, this.right, this.y + height, { color: grid, width: 0.6 });
+            this.page.line(this.left, this.y + height, this.right, this.y + height, { color: "#DCE1E7", width: 0.6 });
 
             this.y += height;
         };

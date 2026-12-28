@@ -1,25 +1,26 @@
+import { t } from "./t.js";
+import { labelMap } from "./label-lookup.js";
 // Kurzbeschreibungen (Tooltips) für Schaltflächen.
 // Der frühere „Hilfe“-Dialog (Funktionsübersicht) ist in die Bedienungsanleitung
 // umgezogen (Abschnitt „Wo finde ich welche Funktion?“), damit es nur eine Hilfe gibt.
 
-const TITLES = [
-    [/^Bearbeitung/i, "Bewertungen eingeben und Punkte im Netzdiagramm verschieben"],
-    [/^Animation/i, "Die Entwicklung über die Jahre als Animation abspielen"],
-    [/^Verlaufsanalyse/i, "Verlauf einzelner Kriterien und Dimensionen als Liniendiagramm"],
-    [/Projekt öffnen/i, "Eine gespeicherte HEFF-Projektdatei laden"],
-    [/Projekt speichern/i, "Das gesamte Projekt als HEFF-Datei herunterladen"],
-    [/Analyse exportieren/i, "Vollständigen Bericht als PDF erstellen"],
-    [/Zurücksetzen/i, "Alle Eingaben dieses Projekts löschen"],
-    [/Destinationen/i, "Gespeicherte Destinationen verwalten und vergleichen"],
-    [/Bewertungshilfe/i, "Erklärungen zur Bewertung des gewählten Kriteriums"]
-];
+const titleFor = labelMap([
+    [t("tooltips.editModeHint"), ["home.editMode"]],
+    [t("tooltips.animationHint"), ["home.animationMode", "graphics.animation"]],
+    [t("tooltips.trendHint"), ["classes.trendAnalysis"]],
+    [t("tooltips.openProjectHint"), ["projectFiles.openProject"]],
+    [t("tooltips.saveProjectHint"), ["home.saveProject"]],
+    [t("tooltips.reportHint"), ["classes.featurePdfExport", "graphicExport.exportAnalysis"]],
+    [t("tooltips.resetHint"), ["home.resetProject"]],
+    [t("tooltips.destinationsHint"), ["classes.myDestinations"]],
+    [t("tooltips.ratingHelpHint"), ["classes.ratingHelp", "design.openRatingHelp"]]
+]);
 
 function applyTitles() {
     document.querySelectorAll("button").forEach(button => {
         if (button.title) return;
-        const label = button.textContent.replace(/\s+/g, " ").trim();
-        const match = TITLES.find(([pattern]) => pattern.test(label));
-        if (match) button.title = match[1];
+        const title = titleFor(button.textContent);
+        if (title) button.title = title;
     });
 }
 

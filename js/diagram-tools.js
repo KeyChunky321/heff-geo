@@ -1,43 +1,50 @@
-import { teal, lavender, seriesColors } from "./palette.js";
+import { localName, storedName, userName } from "./default-names.js";
+import { fileWord } from "./locale.js";
 // Bedienelemente am Netzdiagramm: Darstellung anpassen und Grafik exportieren.
 
-import { download } from "./export.js";
 import { CRITERIA, DIMENSIONS } from "./criteria.js";
-import { loadProject } from "./storage.js";
-import { loadIndividualProject } from "./individual-storage.js";
-import { DEFAULTS, getStyle, setStyle, resetStyle, onStyleChange } from "./diagram-settings.js";
+import { peekProject } from "./storage.js";
+import { loadIndividualProject } from "./individual/individual-storage.js";
+import { DEFAULTS, getStyle, setStyle, resetStyle } from "./diagram-settings.js";
 import { createGraphic, createDevelopmentGraphic, sortedPoints } from "./pdf-report.js";
 import { createZip } from "./zip-writer.js";
+import { markupToCanvas, downloadBlob } from "./svg-raster.js";
+import { t } from "./t.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const B = document.body.dataset.modelVariant === "B";
+
+const IDS = B
+    ? { radar: "b-radar", triangle: "b-triangle" }
+    : { radar: "radar", triangle: "triangle" };
 
 const destinationName = () => (
     document.getElementById(B ? "b-destination" : "destination")?.value || ""
 ).trim();
 
 const GROUPS = [
-    ["Linien im Netzdiagramm", [
-        ["positive", "Verbesserung", "color"],
-        ["neutral", "Keine Veränderung", "color"],
-        ["negative", "Verschlechterung", "color"],
-        ["lineWidth", "Liniendicke", "range", 1, 10, 0.5]]],
-    ["Bewertungspunkte", [
-        ["pointColor", "Punktfarbe", "color"],
-        ["emptyPointFill", "Füllung (nicht bewertet)", "color"],
-        ["pointSize", "Punktgröße", "range", 4, 16, 1],
-        ["selectColor", "Markierung des gewählten Punkts", "color"]]],
-    ["Raster und Achsen", [
-        ["gridColor", "Rasterlinien", "color"],
-        ["gridWidth", "Rasterdicke", "range", 0.5, 4, 0.1],
-        ["zeroColor", "Nulllinie", "color"],
-        ["zeroWidth", "Dicke der Nulllinie", "range", 1, 8, 0.5],
-        ["axisColor", "Achsen", "color"],
-        ["axisWidth", "Achsendicke", "range", 0.5, 4, 0.5]]],
-    ["Dimensionen", DIMENSIONS.map(d => [`dim_${d.id}`, d.name, "color"])],
-    ["Nachhaltigkeitsdreieck", [
-        ["triangleColor", "Farbe der Fläche und Linie", "color"],
-        ["triangleWidth", "Liniendicke", "range", 1, 8, 0.5]]]
+    [t("graphics.radarLines"), [
+        ["positive", t("rating.better"), "color"],
+        ["neutral", t("rating.unchanged"), "color"],
+        ["negative", t("rating.worse"), "color"],
+        ["lineWidth", t("netChart.lineWidth"), "range", 1, 10, 0.5],
+        ["linePatterns", t("graphics.lineStyles"), "checkbox"]]],
+    [t("graphics.ratingPoints"), [
+        ["pointColor", t("netChart.pointColour"), "color"],
+        ["emptyPointFill", t("graphics.fillNotRated"), "color"],
+        ["pointSize", t("netChart.pointSize"), "range", 4, 16, 1],
+        ["selectColor", t("graphics.pointMarker"), "color"]]],
+    [t("graphics.gridAndAxes"), [
+        ["gridColor", t("graphics.gridLines"), "color"],
+        ["gridWidth", t("graphics.gridThickness"), "range", 0.5, 4, 0.1],
+        ["zeroColor", t("graphics.zeroLine"), "color"],
+        ["zeroWidth", t("graphics.zeroLineThickness"), "range", 1, 8, 0.5],
+        ["axisColor", t("graphics.axes"), "color"],
+        ["axisWidth", t("graphics.axisThickness"), "range", 0.5, 4, 0.5]]],
+    [t("graphics.dimensions"), DIMENSIONS.map(d => [`dim_${d.id}`, d.name, "color"])],
+    [t("rating.triangle"), [
+        ["triangleColor", t("graphics.areaColor"), "color"],
+        ["triangleWidth", t("netChart.lineWidth"), "range", 1, 8, 0.5]]]
 ];
 
 function el(tag, props = {}, ...children) {
@@ -48,15 +55,15 @@ function el(tag, props = {}, ...children) {
 
 function openDialog(id, title, body) {
     document.getElementById(id)?.remove();
-    const close = el("button", { type: "button", textContent: "Schließen" });
+    const close = el("button", { type: "button", textContent: t("teacher.close") });
     const dialog = el("dialog", { id, className: "heff-tool-dialog" },
-        el("div", { className: "heff-tool-heading" }, el("h2", { textContent: title }), close),
+        el("div", { className: "heff-tool-heading" }, el("h2", { id: id + "-title", textContent: title }), close),
         body);
+    dialog.setAttribute("aria-labelledby", id + "-title");
     close.onclick = () => dialog.close();
     dialog.addEventListener("close", () => dialog.remove());
     document.body.append(dialog);
     dialog.showModal();
-    return dialog;
 }
 
 // ---------- Darstellung anpassen ----------
@@ -68,12 +75,12 @@ function openStyleDialog() {
     GROUPS.forEach(([name, fields], index) => {
         const details = el("details", { open: index === 0 }, el("summary", { textContent: name }));
         fields.forEach(([key, label, type, min, max, step]) => {
-            const input = el("input", { type, id: `style-${key}`, value: getStyle()[key] });
+            const input = el("input", { type, id: `style-${key}`, value: getStyle()[key], checked: getStyle()[key] === true });
             if (type === "range") Object.assign(input, { min, max, step });
             const out = el("output", { textContent: type === "range" ? input.value : "" });
             input.oninput = () => {
                 out.textContent = type === "range" ? input.value : "";
-                setStyle({ [key]: type === "range" ? Number(input.value) : input.value });
+                setStyle({ [key]: type === "checkbox" ? input.checked : type === "range" ? Number(input.value) : input.value });
             };
             inputs.push([key, input, out]);
             details.append(el("div", { className: "heff-tool-row" },
@@ -82,34 +89,35 @@ function openStyleDialog() {
         body.append(details);
     });
 
-    const reset = el("button", { type: "button", textContent: "Standard wiederherstellen" });
+    const reset = el("button", { type: "button", textContent: t("graphics.restoreDefaults") });
     reset.onclick = () => {
         resetStyle();
         inputs.forEach(([key, input, out]) => {
             input.value = DEFAULTS[key];
+            input.checked = DEFAULTS[key] === true;
             if (out.textContent) out.textContent = input.value;
         });
     };
     body.append(reset);
-    openDialog("heff-style-dialog", "Darstellung anpassen", body);
+    openDialog("heff-style-dialog", t("classes.adjustAppearance"), body);
 }
 
 // ---------- Grafik exportieren ----------
 
 const TARGETS = B
     ? [
-        ["b-radar", "Netzdiagramm"],
-        ["b-triangle", "Nachhaltigkeitsdreieck"],
-        ["b-chart", "Verlaufsdiagramm"],
-        ["b-presentation-radar", "Präsentation: Netzdiagramm"],
-        ["b-presentation-triangle", "Präsentation: Dreieck"]
+        ["b-radar", t("graphics.radarChart")],
+        ["b-triangle", t("rating.triangle")],
+        ["b-chart", t("graphics.trendChart")],
+        ["b-presentation-radar", t("graphics.presentationRadarChart")],
+        ["b-presentation-triangle", t("graphics.presentationTriangle")]
     ]
     : [
-        ["radar", "Netzdiagramm"],
-        ["triangle", "Nachhaltigkeitsdreieck"],
-        ["development-chart", "Verlaufsdiagramm"],
-        ["presentation-radar", "Präsentation: Netzdiagramm"],
-        ["presentation-triangle", "Präsentation: Dreieck"]
+        ["radar", t("graphics.radarChart")],
+        ["triangle", t("rating.triangle")],
+        ["development-chart", t("graphics.trendChart")],
+        ["presentation-radar", t("graphics.presentationRadarChart")],
+        ["presentation-triangle", t("graphics.presentationTriangle")]
     ];
 
 const ANIM = B
@@ -119,7 +127,9 @@ const ANIM = B
 const slug = text => text.replace(/[^\p{L}\p{N}-]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 
 const fileName = (base, extension) =>
-    `HEFF-${base}-${slug(destinationName()) || "Analyse"}.${extension}`;
+    `HEFF-${base}-${slug(destinationName()) || fileWord(t("graphics.analysis"))}.${extension}`;
+
+const download = downloadBlob;
 
 function svgSize(svg) {
     const box = svg.getAttribute("viewBox");
@@ -151,7 +161,7 @@ function prepare(svg, { title, transparent }) {
         text.setAttribute("text-anchor", "middle");
         text.setAttribute("font-size", 30);
         text.setAttribute("font-weight", 700);
-        text.setAttribute("fill", teal);
+        text.setAttribute("fill", "#243247");
         text.textContent = title;
         clone.prepend(text);
     }
@@ -161,7 +171,7 @@ function prepare(svg, { title, transparent }) {
         rect.setAttribute("y", y - top);
         rect.setAttribute("width", w);
         rect.setAttribute("height", h + top);
-        rect.setAttribute("fill", lavender);
+        rect.setAttribute("fill", "#ffffff");
         clone.prepend(rect);
     }
     return { clone, width: w, height: h + top };
@@ -177,10 +187,10 @@ const toImage = async svg => {
 
 async function exportGraphic({ target, format, scale, transparent, withTitle }) {
     const svg = document.getElementById(target);
-    if (!svg?.children.length) throw new Error("Diese Grafik wurde noch nicht erzeugt. Bitte zuerst den passenden Reiter (z. B. Verlaufsanalyse oder Präsentation) öffnen.");
-    const base = slug(TARGETS.find(item => item[0] === target)?.[1] || "Grafik");
+    if (!svg?.children.length) throw new Error(t("graphics.notRendered"));
+    const base = slug(TARGETS.find(item => item[0] === target)?.[1] || t("graphics.graphic"));
     const { clone, width, height } = prepare(svg, {
-        title: withTitle ? (destinationName() || "HEFF-Modell") : "",
+        title: withTitle ? (destinationName() || t("common.appName")) : "",
         transparent
     });
     const svgBlob = new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" });
@@ -193,34 +203,15 @@ async function exportGraphic({ target, format, scale, transparent, withTitle }) 
 
 async function pngFromMarkup(svgBlob, width, height, scale) {
 
-    const url = URL.createObjectURL(svgBlob);
+    const canvas = await markupToCanvas(await svgBlob.text(), width * scale, height * scale, 8192);
 
-    try {
+    const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
 
-        const image = await new Promise((resolve, reject) => {
-            const img = new Image();
-            img.onload = () => resolve(img);
-            img.onerror = () => reject(new Error("Die Grafik konnte nicht erzeugt werden."));
-            img.src = url;
-        });
+    canvas.width = canvas.height = 0;
 
-        const factor = Math.min(scale, 8192 / width, 8192 / height);
-        const canvas = el("canvas", { width: Math.round(width * factor), height: Math.round(height * factor) });
+    if (!png) throw new Error(t("graphics.pngFailed"));
 
-        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-
-        const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-
-        canvas.width = canvas.height = 0;
-
-        if (!png) throw new Error("PNG-Erstellung fehlgeschlagen.");
-
-        return png;
-
-    } finally {
-
-        URL.revokeObjectURL(url);
-    }
+    return png;
 }
 
 // Alle Grafiken des Projekts auf einmal: je Untersuchungsjahr Netzdiagramm und Dreieck sowie das
@@ -228,35 +219,31 @@ async function pngFromMarkup(svgBlob, width, height, scale) {
 
 async function exportAll({ format, scale, transparent, withTitle, onProgress = () => {} }) {
 
-    if (B) throw new Error("Der Sammel-Export steht hier nicht zur Verfügung.");
+    if (B) throw new Error(t("graphics.bulkUnavailable"));
 
-    if (document.getElementById("save-status")?.classList.contains("save-error")) {
-        throw new Error("Das aktuelle Projekt konnte nicht gespeichert werden.");
-    }
-
-    const project = loadProject();
-    const dest = destinationName() || "Analyse";
+    const project = peekProject();
+    const dest = destinationName() || t("graphics.analysis");
     const items = [];
 
     sortedPoints(project).forEach((point, index) => {
 
-        const label = point.year ?? "Zeitpunkt-" + (index + 1);
-        const shown = point.year ?? "Zeitpunkt " + (index + 1);
+        const label = point.year ?? fileWord(t("graphics.timePoint")) + "-" + (index + 1);
+        const shown = point.year ?? t("graphics.timePoint") + " " + (index + 1);
 
-        items.push({ base: `Netzdiagramm-${label}`, title: `${dest} · Netzdiagramm ${shown}`, svg: createGraphic(project, point, "radar") });
-        items.push({ base: `Dreieck-${label}`, title: `${dest} · Nachhaltigkeitsdreieck ${shown}`, svg: createGraphic(project, point, "triangle") });
+        items.push({ base: `${fileWord(t("graphics.radarChart"))}-${label}`, title: `${dest} · ${t("graphics.radarChart")} ${shown}`, svg: createGraphic(project, point, "radar") });
+        items.push({ base: `${fileWord(t("graphics.triangle"))}-${label}`, title: `${dest} · ${t("rating.triangle")} ${shown}`, svg: createGraphic(project, point, "triangle") });
     });
 
     const development = createDevelopmentGraphic(project);
 
     if (development) {
-        items.push({ base: "Verlaufsdiagramm", title: `${dest} · Zeitliche Entwicklung`, svg: development });
+        items.push({ base: fileWord(t("graphics.trendChart")), title: `${dest} · ${t("rating.development")}`, svg: development });
     }
 
-    if (!items.length) throw new Error("Es gibt noch keine Grafiken zum Exportieren.");
+    if (!items.length) throw new Error(t("graphics.nothingToExport"));
 
     const files = [];
-    const prefix = "HEFF-" + (slug(dest) || "Analyse") + "-";
+    const prefix = "HEFF-" + (slug(dest) || fileWord(t("graphics.analysis"))) + "-";
     const wantPng = format !== "svg";
     const wantSvg = format !== "png";
     const total = items.length * (Number(wantPng) + Number(wantSvg));
@@ -284,34 +271,28 @@ async function exportAll({ format, scale, transparent, withTitle, onProgress = (
         await new Promise(resolve => setTimeout(resolve, 0));
     }
 
-    download(createZip(files), `HEFF-Grafiken-${slug(dest) || "Analyse"}.zip`);
+    download(createZip(files), `HEFF-${fileWord(t("graphics.graphics"))}-${slug(dest) || fileWord(t("graphics.analysis"))}.zip`);
 }
 
 // Animation als Video: der Zeitregler wird durchgefahren, jedes Bild aus Netzdiagramm und Dreieck zusammengesetzt.
 
-let recordingAnimation = false;
-
-async function exportAnimation({ seconds, withTitle, dialog }) {
+async function exportAnimation({ seconds, withTitle }) {
 
     const slider = document.getElementById(ANIM.slider);
 
     if (!slider || slider.disabled) {
-        throw new Error("Für die Animation werden mindestens zwei Zeitpunkte mit Jahreszahl benötigt.");
+        throw new Error(t("graphics.animationNeedsTwo"));
     }
 
     if (slider.offsetParent === null) {
-        throw new Error("Bitte zuerst in den Animationsmodus wechseln.");
-    }
-
-    if (recordingAnimation) {
-        throw new Error("Bitte warte, bis die vorige Aufnahme beendet ist.");
+        throw new Error(t("graphics.switchToAnimation"));
     }
 
     const mime = typeof MediaRecorder === "undefined"
         ? null
         : ["video/webm;codecs=vp9", "video/webm", "video/mp4"].find(type => MediaRecorder.isTypeSupported(type));
 
-    if (!mime) throw new Error("Dieser Browser kann keine Videos aufnehmen. Bitte Chrome, Edge, Firefox oder aktuelles Safari nutzen.");
+    if (!mime) throw new Error(t("graphics.videoUnsupported"));
 
     const radar = document.getElementById(ANIM.radar);
     const triangle = document.getElementById(ANIM.triangle);
@@ -321,16 +302,11 @@ async function exportAnimation({ seconds, withTitle, dialog }) {
     const chunks = [];
     const stream = canvas.captureStream(30);
     const track = stream.getVideoTracks()[0];
-    let recorder;
-    let finished;
+    const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+    const finished = new Promise(resolve => { recorder.onstop = resolve; });
     const previous = slider.value;
 
-    const active = () => dialog.isConnected && dialog.open && !slider.disabled && slider.offsetParent !== null;
-
-    function seek(value) {
-        slider.value = value;
-        slider.dispatchEvent(new Event("input", { bubbles: true }));
-    }
+    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
 
     function place(item, x, y, w, h) {
         const ratio = Math.min(w / item.width, h / item.height);
@@ -340,14 +316,12 @@ async function exportAnimation({ seconds, withTitle, dialog }) {
 
     async function frame() {
         const [a, b] = await Promise.all([toImage(radar), toImage(triangle)]);
-        if (!active()) return;
-
-        context.fillStyle = lavender;
+        context.fillStyle = "#ffffff";
         context.fillRect(0, 0, W, H);
-        context.fillStyle = teal;
+        context.fillStyle = "#243247";
         context.font = "700 34px Arial, sans-serif";
         context.textAlign = "left";
-        context.fillText(withTitle ? (destinationName() || "HEFF-Modell") : "", 50, 60);
+        context.fillText(withTitle ? (destinationName() || t("common.appName")) : "", 50, 60);
         context.textAlign = "right";
         context.font = "600 32px Arial, sans-serif";
         context.fillText(document.getElementById(ANIM.year)?.textContent.trim() || "", W - 50, 60);
@@ -356,53 +330,38 @@ async function exportAnimation({ seconds, withTitle, dialog }) {
         track.requestFrame?.();
     }
 
-    recordingAnimation = true;
     try {
-        seek(0);
         await frame();
-        if (!active()) return;
-
-        recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
-        finished = new Promise(resolve => { recorder.onstop = resolve; });
-        recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
         recorder.start(250);
         const start = performance.now();
-        while (active()) {
+        for (;;) {
             const progress = Math.min(1, (performance.now() - start) / (seconds * 1000));
-            seek(progress);
+            slider.value = String(progress);
+            slider.dispatchEvent(new Event("input", { bubbles: true }));
             await frame();
             if (progress >= 1) break;
             await new Promise(resolve => setTimeout(resolve, 4));
         }
-        if (active()) await new Promise(resolve => setTimeout(resolve, 300));
+        await new Promise(resolve => setTimeout(resolve, 300));
     } finally {
-        try {
-            if (recorder && recorder.state !== "inactive") {
-                recorder.stop();
-                await finished;
-            }
-        } finally {
-            track.stop();
-            recordingAnimation = false;
-            if (active()) seek(previous);
-        }
+        if (recorder.state !== "inactive") recorder.stop();
+        await finished;
+        slider.value = previous;
+        slider.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
-    if (!active()) return;
-    if (!chunks.length) throw new Error("Die Videoaufnahme enthält keine Bilder.");
-
-    download(new Blob(chunks, { type: mime }), fileName("Animation", mime.startsWith("video/mp4") ? "mp4" : "webm"));
+    download(new Blob(chunks, { type: mime }), fileName(fileWord(t("graphics.animation")), mime.startsWith("video/mp4") ? "mp4" : "webm"));
 }
 
 function exportCsv() {
-    const project = B ? loadIndividualProject() : loadProject();
+    const project = B ? loadIndividualProject() : peekProject();
     const points = [...project.timepoints].sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity));
     const columns = [
-        ...(B ? [["Ausgangssituation", id => project.baselineAssessments[id]?.value]] : []),
-        ...points.map(p => [p.year ?? "Ohne Jahr", id => p.assessments[id]?.value])
+        ...(B ? [[t("pdf.initialSituation"), id => project.baselineAssessments[id]?.value]] : []),
+        ...points.map(p => [p.year ?? t("graphics.noYear"), id => p.assessments[id]?.value])
     ];
     const cell = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
-    const rows = [["Kürzel", "Dimension", "Kriterium", ...columns.map(column => column[0])]];
+    const rows = [[t("graphics.code"), t("destinations.dimension"), t("graphics.criterion"), ...columns.map(column => column[0])]];
     CRITERIA.forEach(c => rows.push([
         c.id,
         DIMENSIONS.find(d => d.id === c.dimension)?.name,
@@ -410,7 +369,7 @@ function exportCsv() {
         ...columns.map(column => column[1](c.id))
     ]));
     const csv = "\uFEFF" + rows.map(row => row.map(cell).join(";")).join("\r\n");
-    download(new Blob([csv], { type: "text/csv;charset=utf-8" }), fileName("Daten", "csv"));
+    download(new Blob([csv], { type: "text/csv;charset=utf-8" }), fileName(fileWord(t("graphics.data")), "csv"));
 }
 
 function select(id, label, options) {
@@ -423,29 +382,29 @@ function openExportDialog(preselect = "") {
 
     const options = TARGETS.map(([id, label]) => [
         id,
-        document.getElementById(id)?.children.length ? label : label + " (zuerst den Reiter öffnen)"
+        document.getElementById(id)?.children.length ? label : t("graphics.openTabFirst", { name: label })
     ]);
 
-    if (!B) options.push(["__all", "Alle Grafiken (ZIP-Datei mit einzelnen Dateien)"]);
+    if (!B) options.push(["__all", t("graphics.allAsZipHint")]);
 
-    options.push(["__animation", "Animation (Video)"]);
+    options.push(["__animation", t("graphics.animationVideo")]);
 
-    const [l1, , target] = select("exp-target", "Grafik", options);
-    const [l2, , format] = select("exp-format", "Format", [["png", "PNG (Bild)"]]);
-    const [l3, , scale] = select("exp-scale", "Auflösung", [["1", "Standard"], ["2", "Hoch (2×)"], ["4", "Sehr hoch (4×)"]]);
-    const [l4, , bg] = select("exp-bg", "Hintergrund", [["opaque", "Flieder"], ["transparent", "Transparent"]]);
-    const [l5, , seconds] = select("exp-seconds", "Dauer des Videos", [["6", "6 Sekunden"], ["10", "10 Sekunden"], ["20", "20 Sekunden"]]);
+    const [l1, , target] = select("exp-target", t("graphics.graphic"), options);
+    const [l2, , format] = select("exp-format", t("graphics.format"), [["png", t("graphics.pngImage")]]);
+    const [l3, , scale] = select("exp-scale", t("graphics.resolution"), [["1", t("graphics.standard")], ["2", t("graphics.resolutionHigh")], ["4", t("graphics.resolutionVeryHigh")]]);
+    const [l4, , bg] = select("exp-bg", t("graphics.background"), [["white", t("graphics.white")], ["transparent", t("graphics.transparent")]]);
+    const [l5, , seconds] = select("exp-seconds", t("graphics.videoLength"), [6, 10, 20].map(count => [String(count), t("graphics.seconds", { count })]));
     const title = el("input", { type: "checkbox", id: "exp-title", checked: true });
-    const titleLabel = el("label", {}, title, " Titel (Destination) einfügen");
+    const titleLabel = el("label", {}, title, ` ${t("graphics.includeTitle")}`);
     const message = el("p", { role: "alert" });
-    const run = el("button", { type: "button", textContent: "Datei erstellen" });
+    const run = el("button", { type: "button", textContent: t("graphics.createFile") });
 
     // Schnellzugriff: alle Grafiken (PNG und SVG) mit einem Klick als ZIP-Datei
 
     const all = el("button", {
         type: "button",
-        textContent: "Alle Grafiken als ZIP",
-        title: "Alle Netzdiagramme, Dreiecke und das Verlaufsdiagramm als einzelne Dateien in einer ZIP-Datei",
+        textContent: t("graphics.allAsZip"),
+        title: t("graphics.zipContents"),
         hidden: B,
         onclick: () => {
             target.value = "__all";
@@ -461,16 +420,16 @@ function openExportDialog(preselect = "") {
         const zipTarget = target.value === "__all";
 
         format.replaceChildren(...(animation
-            ? [["video", "Video (WebM oder MP4)"]]
+            ? [["video", t("graphics.videoFormat")]]
             : zipTarget
-                ? [["both", "PNG und SVG"], ["png", "Nur PNG"], ["svg", "Nur SVG"]]
-                : [["png", "PNG (Bild)"], ["svg", "SVG (verlustfrei)"], ["csv", "CSV (Bewertungstabelle)"]]
+                ? [["both", t("graphics.pngAndSvg")], ["png", t("graphics.pngOnly")], ["svg", t("graphics.svgOnly")]]
+                : [["png", t("graphics.pngImage")], ["svg", t("graphics.svgLossless")], ["csv", t("graphics.csvRatingTable")]]
         ).map(([value, text]) => el("option", { value, textContent: text })));
 
         [l5, seconds].forEach(node => { node.hidden = !animation; });
         [l3, scale, l4, bg].forEach(node => { node.hidden = animation; });
 
-        run.textContent = target.value === "__all" ? "ZIP-Datei herunterladen" : "Datei erstellen";
+        run.textContent = target.value === "__all" ? t("graphics.downloadZipFile") : t("graphics.createFile");
         all.hidden = B || target.value === "__all" || animation;
     }
 
@@ -484,7 +443,6 @@ function openExportDialog(preselect = "") {
 
         message.textContent = "";
         run.disabled = true;
-        all.disabled = true;
 
         try {
 
@@ -492,12 +450,12 @@ function openExportDialog(preselect = "") {
                 await exportAll({
                     format: format.value, scale: Number(scale.value),
                     transparent: bg.value === "transparent", withTitle: title.checked,
-                    onProgress: (done, total) => { message.textContent = `Datei ${done} von ${total} wird erstellt …`; }
+                    onProgress: (done, total) => { message.textContent = t("graphics.fileProgress", { done: done, total: total }); }
                 });
                 message.textContent = "";
             } else if (target.value === "__animation") {
-                message.textContent = "Video wird aufgenommen, bitte warten …";
-                await exportAnimation({ seconds: Number(seconds.value), withTitle: title.checked, dialog });
+                message.textContent = t("graphics.recordingVideo");
+                await exportAnimation({ seconds: Number(seconds.value), withTitle: title.checked });
                 message.textContent = "";
             } else if (format.value === "csv") {
                 exportCsv();
@@ -512,18 +470,17 @@ function openExportDialog(preselect = "") {
             message.textContent = error.message;
         } finally {
             run.disabled = false;
-            all.disabled = false;
         }
     };
 
-    const dialog = openDialog("heff-export-dialog", "Grafik exportieren", el("div", { className: "heff-tool-form" },
+    openDialog("heff-export-dialog", t("graphics.exportGraphic"), el("div", { className: "heff-tool-form" },
         l1, target, l2, format, l3, scale, l4, bg, l5, seconds, titleLabel, message, run, all));
 }
 
 // ---------- Eigene Kategorien  ----------
 
 const CATEGORY_KEY = "heff-categories-v1";
-const PALETTE = { G4: teal, G5: seriesColors[4], G6: seriesColors[5] };
+const PALETTE = { G4: "#8E44AD", G5: "#C0392B", G6: "#16A085" };
 
 function openCategoryDialog() {
 
@@ -535,9 +492,9 @@ function openCategoryDialog() {
         saved = {};
     }
 
-    const [modeLabel, , mode] = select("cat-mode", "Kategoriensatz", [
-        ["tourism", "Tourismusfolgen (Standard)"],
-        ["custom", "Eigene Kategorien"]
+    const [modeLabel, , mode] = select("cat-mode", t("graphics.categorySet"), [
+        ["tourism", t("graphics.tourismImpactsStandard")],
+        ["custom", t("classes.customCategories")]
     ]);
 
     mode.value = saved.mode === "custom" ? "custom" : "tourism";
@@ -546,11 +503,11 @@ function openCategoryDialog() {
         ? saved.dimensions
         : DIMENSIONS;
 
-    const dims = source.map(item => ({ id: item.id, name: item.name, color: item.color }));
+    const dims = source.map(item => ({ id: item.id, name: source === saved.dimensions ? item.name : storedName(item.name), color: item.color }));
 
     const rows = Array.isArray(saved.criteria) && saved.criteria.length
         ? saved.criteria.map(item => ({ ...item }))
-        : CRITERIA.map(item => ({ name: item.name, short: "", dimension: item.dimension }));
+        : CRITERIA.map(item => ({ name: storedName(item.name), short: "", dimension: item.dimension }));
 
     const groupList = el("div", { className: "heff-tool-form" });
     const list = el("div", { className: "heff-tool-form" });
@@ -561,23 +518,25 @@ function openCategoryDialog() {
 
         rows.forEach((row, index) => {
 
-            const name = el("input", { type: "text", value: row.name || "", placeholder: "Kategorie", maxLength: 80 });
-            const short = el("input", { type: "text", value: row.short || "", placeholder: "Kurzname (Diagramm)", maxLength: 24 });
+            row.name ||= "";
+            row.short ||= "";
+            const name = el("input", { type: "text", value: localName(row.name), placeholder: t("graphics.category"), maxLength: 80 });
+            const short = el("input", { type: "text", value: localName(row.short), placeholder: t("graphics.shortNameChart"), maxLength: 24 });
             const group = el("select");
 
-            dims.forEach(item => group.append(el("option", { value: item.id, textContent: item.name })));
+            dims.forEach(item => group.append(el("option", { value: item.id, textContent: localName(item.name) })));
 
             group.value = dims.some(item => item.id === row.dimension) ? row.dimension : dims[0].id;
             row.dimension = group.value;
 
-            const remove = el("button", { type: "button", textContent: "Entfernen", disabled: rows.length <= 3 });
+            const remove = el("button", { type: "button", textContent: t("graphics.remove"), disabled: rows.length <= 3 });
 
-            name.setAttribute("aria-label", "Name der Kategorie " + (index + 1));
-            short.setAttribute("aria-label", "Kurzname der Kategorie " + (index + 1));
-            group.setAttribute("aria-label", "Gruppe der Kategorie " + (index + 1));
+            name.setAttribute("aria-label", t("graphics.categoryNameN", { n: index + 1 }));
+            short.setAttribute("aria-label", t("graphics.categoryShortNameN", { n: index + 1 }));
+            group.setAttribute("aria-label", t("graphics.categoryGroupN", { n: index + 1 }));
 
-            name.oninput = () => { row.name = name.value; };
-            short.oninput = () => { row.short = short.value; };
+            name.oninput = () => { row.name = userName(name.value); };
+            short.oninput = () => { row.short = userName(short.value); };
             group.onchange = () => { row.dimension = group.value; };
             remove.onclick = () => { rows.splice(index, 1); renderRows(); };
 
@@ -591,21 +550,21 @@ function openCategoryDialog() {
 
         dims.forEach((item, index) => {
 
-            const name = el("input", { type: "text", value: item.name, maxLength: 40 });
+            const name = el("input", { type: "text", value: localName(item.name), maxLength: 40 });
 
-            name.setAttribute("aria-label", "Name der Gruppe " + (index + 1));
+            name.setAttribute("aria-label", t("graphics.groupNameN", { n: index + 1 }));
 
-            name.oninput = () => { item.name = name.value; };
-            name.onchange = () => { item.name = name.value.trim() || item.name; renderRows(); };
+            name.oninput = () => { item.name = userName(name.value); };
+            name.onchange = () => { item.name = userName(name.value.trim()) || item.name; renderRows(); };
 
             const line = el("div", { className: "heff-tool-form" }, name);
 
             if (/^G/.test(item.id)) {
 
                 const color = el("input", { type: "color", value: item.color });
-                const remove = el("button", { type: "button", textContent: "Gruppe entfernen" });
+                const remove = el("button", { type: "button", textContent: t("graphics.removeGroup") });
 
-                color.setAttribute("aria-label", "Farbe der Gruppe " + (index + 1));
+                color.setAttribute("aria-label", t("graphics.groupColorN", { n: index + 1 }));
 
                 color.oninput = () => { item.color = color.value; };
 
@@ -626,7 +585,7 @@ function openCategoryDialog() {
     renderGroups();
     renderRows();
 
-    const addGroup = el("button", { type: "button", textContent: "Gruppe hinzufügen" });
+    const addGroup = el("button", { type: "button", textContent: t("graphics.addGroup") });
 
     addGroup.onclick = () => {
 
@@ -634,12 +593,12 @@ function openCategoryDialog() {
 
         if (!id) return;
 
-        dims.push({ id, name: "Neue Gruppe", color: PALETTE[id] });
+        dims.push({ id, name: t("graphics.newGroup", { lng: "de" }), color: PALETTE[id] });
         renderGroups();
         renderRows();
     };
 
-    const addRow = el("button", { type: "button", textContent: "Kategorie hinzufügen" });
+    const addRow = el("button", { type: "button", textContent: t("graphics.addCategory") });
 
     addRow.onclick = () => {
 
@@ -650,14 +609,14 @@ function openCategoryDialog() {
     };
 
     const message = el("p", { role: "alert" });
-    const save = el("button", { type: "button", textContent: "Speichern und neu laden" });
+    const save = el("button", { type: "button", textContent: t("graphics.saveAndReload") });
 
     save.onclick = () => {
 
         const valid = rows.filter(row => row.name.trim());
 
         if (mode.value === "custom" && valid.length < 3) {
-            message.textContent = "Bitte mindestens drei Kategorien benennen.";
+            message.textContent = t("graphics.minThreeCategories");
             return;
         }
 
@@ -678,52 +637,43 @@ function openCategoryDialog() {
 
             localStorage.setItem(CATEGORY_KEY, JSON.stringify({
                 mode: mode.value,
-                dimensions: dims.map(item => ({ ...item, name: item.name.trim() || "Gruppe" })),
+                dimensions: dims.map(item => ({ ...item, name: item.name.trim() || t("graphics.group", { lng: "de" }) })),
                 criteria: valid
             }));
 
             location.reload();
 
         } catch {
-            message.textContent = "Die Einstellung konnte nicht gespeichert werden.";
+            message.textContent = t("graphics.settingSaveFailed");
         }
     };
 
-    openDialog("heff-category-dialog", "Kategorien", el("div", { className: "heff-tool-form" },
-        el("p", { textContent: "Eigene Kategorien haben ein eigenes Projekt und eine eigene Destinationsbibliothek. Dein Tourismusprojekt bleibt unverändert gespeichert." }),
+    openDialog("heff-category-dialog", t("graphics.categories"), el("div", { className: "heff-tool-form" },
+        el("p", { textContent: t("graphics.customHasOwnProject") }),
         modeLabel, mode,
-        el("h3", { textContent: "Gruppen (3 bis 6)" }), groupList, addGroup,
-        el("h3", { textContent: "Kategorien (3 bis 24)" }), list, addRow, message, save));
+        el("h3", { textContent: t("graphics.groupRange") }), groupList, addGroup,
+        el("h3", { textContent: t("graphics.categoryRange") }), list, addRow, message, save));
 }
 
 // ---------- Schaltflächen ----------
 
 function attachTools() {
 
-    document.querySelectorAll(".diagram-panel").forEach(panel => {
+    document.querySelectorAll(".diagram-header").forEach(header => {
 
-        if (panel.closest("dialog")) return;
+        if (header.closest("dialog")) return;
 
-        if (panel.querySelector(".diagram-tools")) return;
-        const graphic = panel.querySelector(":scope > svg");
-        if (!graphic) return;
+        if (header.querySelector(".diagram-tools")) return;
 
-        const make = (text, title, handler) => el("button", { type: "button", textContent: text, title, onclick: () => handler() });
+        const make = (text, title, handler, feature) => { const node = el("button", { type: "button", textContent: text, title, onclick: () => handler() }); node.dataset.feature = feature; return node; };
 
         const tools = el("div", { className: "diagram-tools" },
-            make("Kategorien", "Eigene Kategorien statt Tourismusfolgen verwenden", openCategoryDialog),
-            make("Darstellung anpassen", "Farben und Linienstärken ändern", openStyleDialog),
-            make("Grafik exportieren", "PNG, SVG, CSV, Video" + (B ? "" : " oder alle Grafiken als ZIP"), openExportDialog));
+            make(t("graphics.categories"), t("graphics.useCustomCategories"), openCategoryDialog, "categories"),
+            make(t("classes.adjustAppearance"), t("graphics.colorsAndWidths"), openStyleDialog, "style"),
+            make(t("graphics.exportGraphic"), t("graphics.exportFormats"), openExportDialog, "export-graphics"));
 
-        graphic.before(tools);
+        header.insertBefore(tools, header.querySelector(".history-controls"));
     });
-}
-
-function updateLegendColors() {
-    const colors = getStyle();
-    for (const name of ["positive", "negative", "neutral"]) {
-        document.body.style.setProperty("--" + name, colors[name]);
-    }
 }
 
 function attachAnimationExport() {
@@ -732,24 +682,21 @@ function attachAnimationExport() {
 
     if (!slider || document.getElementById("heff-animation-export")) return;
 
-    const button = el("button", {
+    const exportButton = el("button", {
         type: "button",
         id: "heff-animation-export",
-        disabled: slider.disabled,
-        textContent: "Animation exportieren",
-        title: "Animation als Video speichern",
+        textContent: t("graphics.exportAnimation"),
+        title: t("graphics.saveVideo"),
         onclick: () => openExportDialog("__animation")
     });
 
-    slider.parentElement.append(button);
-    new MutationObserver(() => { button.disabled = slider.disabled; })
-        .observe(slider, { attributeFilter: ["disabled"] });
+    exportButton.dataset.feature = "export-graphics";     // Lehrkräfte können den Export klassenweise ausblenden
+
+    slider.parentElement.append(exportButton);
 }
 
 attachTools();
 attachAnimationExport();
-updateLegendColors();
-onStyleChange(updateLegendColors);
 
 new MutationObserver(attachAnimationExport).observe(document.body, { childList: true, subtree: true });
 

@@ -3,36 +3,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <meta name="robots" content="noindex">
-    <title>Datenschutz – HEFF-Modell</title>
+    <title data-i18n="privacy.privacyHeffModel">Datenschutz – HEFF-Modell</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main class="legal">
-<h1>Datenschutzerklärung</h1>
-<p class="muted">Stand: Dezember 2026</p>
+<h1 data-i18n="privacy.privacyPolicy">Datenschutzerklärung</h1>
+<p class="muted" data-i18n="privacy.asOf">Stand: Dezember 2026</p>
 
-<p class="todo">Gelb markierte Platzhalter bitte ergänzen. Diese Erklärung ist eine Vorlage und keine Rechtsberatung. Prüfe sie nach jeder technischen Änderung, besonders beim Hosting und bei den Schriftarten.</p>
+<p class="todo" data-i18n="privacy.fillPlaceholders">Gelb markierte Platzhalter bitte ergänzen. Diese Erklärung ist eine Vorlage und keine Rechtsberatung. Sie beschreibt, was die Anwendung technisch tut. Ob und wie sie an einer Schule eingesetzt werden darf, muss vor dem Einsatz fachlich geprüft werden (Datenschutzbeauftragte/r, Schulbehörde). Prüfe die Erklärung nach jeder technischen Änderung, besonders beim Hosting.</p>
 
-<h2>1. Verantwortlicher</h2>
-<p><mark>Vor- und Nachname, Anschrift, E-Mail wie im <a href="impressum.html">Impressum</a></mark></p>
+<h2 data-i18n="privacy.controllerHeading">1. Verantwortlicher</h2>
+<p><mark data-i18n-html="privacy.controllerPlaceholder">Vor- und Nachname, Anschrift, E-Mail wie im <a href="impressum.html">Impressum</a></mark></p>
+<p><span data-i18n="privacy.schoolResponsibility">Wird die Anwendung von einer Schule im Unterricht eingesetzt, ist für die dortige Nutzung in der Regel die Schule verantwortlich.</span> <mark data-i18n="privacy.openRoles">Offen: Rollenverteilung zwischen Betreiber und Schule (Verantwortlicher oder Auftragsverarbeiter) klären und hier eintragen.</mark></p>
 
-<h2>2. Kurzfassung</h2>
-<p>Die Anwendung braucht kein Konto und setzt keine Tracking- oder Analyse-Dienste ein. Deine Eingaben (Bewertungen, Notizen, Quellen, Darstellungs- und Kategorieeinstellungen) werden in deinem Browser gespeichert und nicht an den Betreiber übertragen.</p>
+<h2 data-i18n="privacy.summaryHeading">2. Kurzfassung</h2>
+<p data-i18n="privacy.noAccountNeeded">Die Anwendung braucht kein Konto, keine Anmeldung für Schülerinnen und Schüler und setzt keine Tracking-, Analyse- oder Werbedienste ein. Es gibt keine Cookies.</p>
+<p data-i18n="privacy.twoModes">Sie kann auf zwei Arten betrieben werden:</p>
+<ul>
+<li data-i18n-html="privacy.modeWebsiteOnly"><strong>Nur als Website (ohne Server-Funktionen):</strong> Deine Eingaben (Bewertungen, Notizen, Quellen, Darstellungs- und Kategorieeinstellungen) werden in deinem Browser gespeichert und nicht an den Betreiber übertragen.</li>
+<li data-i18n-html="privacy.modeWithServer"><strong>Mit Server (Klassenlinks, gemeinsames Arbeiten, Lehrer-Bereich):</strong> Zusätzlich werden Klasseneinstellungen vom Server geladen. Wer eine Freigabe nutzt, überträgt den Inhalt des gemeinsam bearbeiteten Projekts an den Server. Näheres in Abschnitt 4.</li>
+</ul>
+<p><span data-i18n="privacy.activeMode">Welche Betriebsart auf dieser Seite gerade aktiv ist:</span> <mark data-i18n="privacy.openChooseMode">Offen: eintragen (nur Website oder mit Server)</mark></p>
 
-<h2>3. Speicherung im Browser</h2>
-<p>Damit dein Projekt beim nächsten Besuch noch da ist, speichert die Anwendung es automatisch im lokalen Speicher deines Browsers (Local Storage). Die Daten verlassen dein Gerät nicht. Die Speicherung erfolgt, weil du die Funktion nutzt, und ist dafür technisch erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst die Daten jederzeit mit „Projekt zurücksetzen“ oder über die Browsereinstellungen löschen. Exportierte Dateien (z. B. Projektdateien, Bilder, PDF-Berichte) werden nur lokal auf deinem Gerät erzeugt.</p>
+<h2 data-i18n="privacy.browserStorageHeading">3. Speicherung im Browser</h2>
+<p data-i18n="privacy.browserStorageIntro">Damit dein Projekt beim nächsten Besuch noch da ist, speichert die Anwendung Daten im lokalen Speicher deines Browsers (Local Storage, teilweise Session Storage). Dazu gehören:</p>
+<ul>
+<li data-i18n="privacy.storedProject">dein Projekt (Destination, Untersuchungsjahre, Bewertungen, Notizen, Quellen, gewähltes Kriterien-Set und Auswahl der Symptome),</li>
+<li data-i18n="privacy.storedSettings">Einstellungen der Darstellung und eigene Kategorien,</li>
+<li data-i18n="privacy.storedLibrary">deine Bibliothek „Meine Destinationen“ und deine eigenen Netzdiagramme,</li>
+<li data-i18n="privacy.storedTourSeen">ob du die Einführung schon gesehen hast,</li>
+        <li data-i18n="privacy.storedPreferences">die gewählte Sprache, dein Gruppenkürzel und eine zufällige Kennung deiner Abgabe,</li>
+        <li data-i18n="privacy.storedBackup">den gesicherten Stand, den du vor dem Laden des Beispielprojekts hattest,</li>
+<li data-i18n="privacy.storedClassId">bei Nutzung eines Klassenlinks: die Kennung der Klasse und die zuletzt geladenen Klasseneinstellungen,</li>
+<li data-i18n="privacy.storedShareAccess">bei gemeinsamem Arbeiten: die Zugangsdaten zur Freigabe, an der du teilnimmst, sowie eine zufällige Kennung deines Browser-Tabs (nur für die Dauer der Sitzung).</li>
+</ul>
+<p data-i18n="privacy.storageReason">Diese Speicherung erfolgt, weil du die jeweilige Funktion nutzt, und ist dafür technisch erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Ohne Server-Funktionen verlassen diese Daten dein Gerät nicht. Du kannst sie jederzeit mit „Projekt zurücksetzen“ oder über die Browsereinstellungen löschen. Exportierte Dateien (z. B. Projektdateien, Bilder, PDF-Berichte) werden nur lokal auf deinem Gerät erzeugt.</p>
+<p data-i18n="privacy.sharedDevices">Auf gemeinsam genutzten Geräten (Schulrechner) bleiben diese Daten für die nächste Person sichtbar, solange sie nicht gelöscht werden. Lösche dort nach der Arbeit das Projekt oder nutze ein privates Browserfenster.</p>
 
-<h2>4. Hosting und Server-Logfiles</h2>
-<p>Beim Aufruf der Seite verarbeitet der Hosting-Anbieter technisch notwendige Verbindungsdaten, zum Beispiel IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browsertyp. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (sicherer und stabiler Betrieb der Seite).</p>
-<p>Hosting-Anbieter: <mark>Name und Anschrift des Anbieters, Speicherdauer der Logfiles</mark></p>
+<h2 data-i18n="privacy.serverHeading">4. Betrieb mit Server</h2>
+<p data-i18n="privacy.serverScope">Dieser Abschnitt gilt nur, wenn die Seite mit dem zugehörigen Server betrieben wird.</p>
 
-<h2>5. Schriftarten</h2>
-<p>Die Seite lädt keine Schriftarten von externen Servern. Sie verwendet die Schrift „Outfit“, sofern sie auf deinem Gerät installiert ist, sonst eine Standardschrift deines Systems (z. B. Arial). Dabei werden keine Daten an Dritte übertragen.</p>
+<h3 data-i18n="privacy.classLinksHeading">4.1 Klassenlinks</h3>
+<p data-i18n-html="privacy.classLinkData">Ruft jemand einen Klassenlink auf (Adresse mit <code>/k/</code> und dem Namen der Klasse), lädt der Browser die Einstellungen dieser Klasse vom Server: Name der Klasse, eingeschaltete Funktionen, einen Hinweistext, das Kriterien-Set und eine Symptom-Vorauswahl. Diese Einstellungen enthalten keine Angaben zu einzelnen Schülerinnen und Schülern. Dabei übermittelt der Browser technisch bedingt die IP-Adresse (siehe 4.4).</p>
 
-<h2>6. Deine Rechte</h2>
-<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Wende dich dafür an die oben genannte Adresse. Außerdem kannst du dich bei der zuständigen Datenschutz-Aufsichtsbehörde beschweren.</p>
+<h3 data-i18n="privacy.sharingHeading">4.2 Gemeinsames Arbeiten (Freigaben)</h3>
+<p data-i18n="privacy.shareStorage">Erstellst du einen Freigabelink, wird der Inhalt deines Projekts auf dem Server gespeichert: Destination, Beschreibung, Untersuchungsjahre, Bewertungen sowie alle Texte und Quellenangaben, die du oder deine Gruppe eingibt. Wer den Link kennt, kann das Projekt lesen und bearbeiten. Gib den Link deshalb nur an deine Gruppe weiter. Ein Anzeigename ist freiwillig; er wird den anderen Teilnehmenden als „online“ angezeigt (höchstens 40 Zeichen) und nur im Arbeitsspeicher des Servers gehalten, nicht dauerhaft gespeichert.</p>
+<p data-i18n-html="privacy.noPersonalData"><strong>Bitte keine personenbezogenen Daten eingeben</strong> (keine Klarnamen, Adressen, Fotos oder Angaben zu Dritten) in Textfelder, die du freigibst. Für die Arbeit mit dem Modell sind solche Angaben nicht nötig.</p>
+<p data-i18n="privacy.submissionsToTeacher">Abgaben an die Lehrkraft: Über den Knopf „Bei Lehrkraft abgeben“ kann eine Kopie des Projekts an die Klasse gesendet werden. Übertragen wird außerdem ein selbst gewähltes Gruppenkürzel (bitte keine echten Namen). Die Lehrkraft kann eine Rückmeldung speichern, die nur mit der zufälligen Kennung im Browser der Abgabe abgerufen wird. In einer Klasse können alle Abgaben in einem Gruppenvergleich nebeneinander angezeigt werden. Die Abgabe enthält die vom Projekt eingegebenen Inhalte und ist nur für die Lehrkraft im Lehrerbereich sichtbar. Sie wird gelöscht, wenn die Lehrkraft sie oder die Klasse löscht.</p>
+<p><span data-i18n="privacy.retention">Speicherdauer: Eine Freigabe kann von den Teilnehmenden jederzeit auf dem Server gelöscht werden. Freigaben ohne Aktivität werden automatisch nach einer festgelegten Zeit gelöscht (Voreinstellung 90 Tage).</span> <mark data-i18n="privacy.openRetention">Offen: tatsächlich eingestellte Dauer eintragen (Einstellung HEFF_ROOM_TTL_DAYS).</mark> <span data-i18n="privacy.retentionBackup">Sichere deine Ergebnisse als Projektdatei, bevor eine Freigabe gelöscht wird.</span></p>
+
+<h3 data-i18n="privacy.teacherAreaHeading">4.3 Lehrer-Bereich</h3>
+<p data-i18n="privacy.teacherLogin">Lehrkräfte melden sich mit einem gemeinsamen Passwort an. Es gibt keine Benutzerkonten und keine Namen von Lehrkräften auf dem Server. Nach der Anmeldung speichert der Browser ein befristetes Anmelde-Token im Session Storage; es wird beim Abmelden und beim Schließen des Tabs gelöscht. Auf dem Server liegen die Klassen mit ihren Einstellungen (Name, Funktionsschalter, Hinweistext, Kriterien-Set, Vorauswahl, gegebenenfalls eine Projektvorlage, Sprache und Material der Klasse) sowie die Abgaben mit Gruppenkürzel und Rückmeldung. Die Freigaben-Übersicht zeigt Angaben zu den Freigaben ohne deren Inhalt und erlaubt das Löschen.</p>
+
+<h3 data-i18n="privacy.ipHeading">4.4 IP-Adressen und Protokolle</h3>
+<p data-i18n="privacy.serverSoftwareLogs">Die Server-Software der Anwendung verwendet IP-Adressen nur im Arbeitsspeicher, um Missbrauch zu begrenzen (Begrenzung von Anmeldeversuchen und Anfragen, Rechtsgrundlage Art. 6 Abs. 1 lit. f DSGVO). Sie schreibt dazu keine eigenen Zugriffsprotokolle in den Datenordner. Vorgeschaltete Systeme (Hosting-Anbieter, Reverse-Proxy, Firewall) können eigene Protokolle führen, siehe Abschnitt 5.</p>
+
+<h2 data-i18n="privacy.hostingHeading">5. Hosting und Server-Logfiles</h2>
+<p data-i18n="privacy.hostLogs">Beim Aufruf der Seite verarbeitet der Hosting-Anbieter technisch notwendige Verbindungsdaten, zum Beispiel IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browsertyp. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (sicherer und stabiler Betrieb der Seite).</p>
+<p><span data-i18n="privacy.websiteHost">Hosting-Anbieter der Website:</span> <mark data-i18n="privacy.websiteProvider">Name und Anschrift des Anbieters, Standort der Verarbeitung, Speicherdauer der Logfiles</mark></p>
+<p><span data-i18n="privacy.serverHost">Hosting des Servers (falls genutzt):</span> <mark data-i18n="privacy.serverProvider">Name und Anschrift des Anbieters, Standort des Servers, Speicherdauer der Logfiles, Datensicherungen</mark></p>
+<p><span data-i18n="privacy.processingAgreement">Auftragsverarbeitung (Art. 28 DSGVO) mit dem Anbieter:</span> <mark data-i18n="privacy.openContract">Offen: Vertrag abschließen und hier vermerken</mark></p>
+<p><span data-i18n="privacy.thirdCountryTransfer">Übermittlung in Länder außerhalb der EU/des EWR:</span> <mark data-i18n="privacy.openThirdCountry">Offen: abhängig vom gewählten Anbieter angeben oder „findet nicht statt“ eintragen</mark></p>
+
+<h2 data-i18n="privacy.fontsHeading">6. Schriftarten</h2>
+<p data-i18n="privacy.noExternalFonts">Die Seite lädt keine Schriftarten von externen Servern. Sie verwendet die Schrift „Outfit“, sofern sie auf deinem Gerät installiert ist, sonst eine Standardschrift deines Systems (z. B. Arial). Dabei werden keine Daten an Dritte übertragen.</p>
+
+<h2 data-i18n="privacy.minorsHeading">7. Einsatz in der Schule und Minderjährige</h2>
+<p><span data-i18n="privacy.schoolUse">Die Anwendung ist so gebaut, dass Schülerinnen und Schüler sie ohne Konto und ohne Angabe ihres Namens nutzen können. Sie richtet sich auch an Minderjährige. Ob und unter welchen Bedingungen sie im Unterricht eingesetzt wird, entscheidet die jeweilige Schule nach den Vorgaben des Landes (Schulgesetz, Datenschutzvorschriften der Schulbehörde).</span> <mark data-i18n="privacy.openLegalBasis">Offen: Rechtsgrundlage und gegebenenfalls Information der Eltern bzw. Einwilligung nach Vorgabe der Schule bzw. Schulbehörde klären.</mark> <span data-i18n="privacy.teachersInstruct">Lehrkräfte sollten Schülerinnen und Schüler anleiten, keine personenbezogenen Daten einzugeben.</span></p>
+
+<h2 data-i18n="privacy.rightsHeading">8. Deine Rechte</h2>
+<p><span data-i18n="privacy.yourRights">Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Wende dich dafür an die oben genannte Adresse. Außerdem kannst du dich bei der zuständigen Datenschutz-Aufsichtsbehörde beschweren.</span> <mark data-i18n="privacy.openAuthority">Offen: zuständige Aufsichtsbehörde mit Anschrift eintragen.</mark> <span data-i18n="privacy.rightsIdentification">Da die Anwendung keine Namen von Schülerinnen und Schülern verlangt, kann der Betreiber Daten einer Freigabe nur dann einer Person zuordnen, wenn du den Freigabelink nennst.</span></p>
 </main>
 <script type="module" src="js/site-nav.js"></script>
 </body>

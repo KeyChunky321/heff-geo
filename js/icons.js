@@ -30,6 +30,12 @@ const paths = {
 
     pause: '<path d="M9 5v14M15 5v14"/>',
 
+    fullscreen: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+
+    first: '<path d="M5 5v14M19 5 8 12l11 7Z"/>',
+
+    last: '<path d="M19 5v14M5 5l11 7L5 19Z"/>',
+
     chart: '<path d="M3 3v18h18M6 15l5-5 4 3 6-8"/>',
 
     edit: '<path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14Z"/>',

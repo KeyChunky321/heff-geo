@@ -1,13 +1,18 @@
-import { sky, pine, lavender } from "./palette.js";
+import { createStyleSheet } from "./dom-style.js";
+
 import {
     CRITERIA,
-    DIMENSIONS,
-    readableColor
+    DIMENSIONS
 } from "./criteria.js";
 
 import {
-    loadProject
+    peekProject
 } from "./storage.js";
+
+import {
+    MIN_COVERAGE
+} from "./model.js";
+import { t } from "./t.js";
 
 const SVG_NS =
     "http://www.w3.org/2000/svg";
@@ -16,47 +21,50 @@ const CENTER = 400;
 
 const LABEL_RADIUS = 405;
 
+const BASE_RADIUS = 220;
+
+const STEP_SIZE = 30;
+
 // Kurze, verständliche Achsenbeschriftungen
 
 const SHORT_LABELS = {
 
-    E1: ["Beschäftigung"],
+    E1: [t("criteria.E1.name")],
 
-    E2: ["Wertschöpfung"],
+    E2: [t("labels.valueAdded")],
 
-    E3: ["Wirtschafts-", "struktur"],
+    E3: [t("labels.economic"), t("labels.structure")],
 
-    E4: ["Infrastruktur"],
+    E4: [t("labels.infrastructure")],
 
-    E5: ["Preise &", "Einkommen"],
+    E5: [t("labels.prices"), t("labels.income")],
 
-    O1: ["Biodiversität"],
+    O1: [t("labels.biodiversity")],
 
-    O2: ["Flächennutzung"],
+    O2: [t("labels.landUse")],
 
-    O3: ["Ressourcen-", "verbrauch"],
+    O3: [t("labels.resource"), t("labels.use")],
 
-    O4: ["Umwelt-", "verschmutzung"],
+    O4: [t("labels.environmental"), t("labels.pollution")],
 
-    O5: ["Klima &", "Emissionen"],
+    O5: [t("labels.climate"), t("labels.emissions")],
 
-    S1: ["Lebensqualität"],
+    S1: [t("labels.qualityOfLife")],
 
-    S2: ["Kultur &", "Identität"],
+    S2: [t("labels.culture"), t("labels.identity")],
 
-    S3: ["Kultureller", "Austausch"],
+    S3: [t("labels.cultural"), t("labels.exchange")],
 
-    S4: ["Soziale", "Gerechtigkeit"],
+    S4: [t("labels.social"), t("labels.justice")],
 
-    S5: ["Sozialer", "Zusammenhalt"]
+    S5: [t("labels.socialAdjective"), t("labels.cohesion")]
 };
 
 // SVG-Element erstellen
 
 function svgElement(
     tag,
-    attributes = {},
-    text = ""
+    attributes = {}
 ) {
 
     const element =
@@ -75,7 +83,6 @@ function svgElement(
         }
     );
 
-    element.textContent = text;
     return element;
 }
 
@@ -154,7 +161,7 @@ function improveRadarLabels(svg) {
 
         const lines =
             SHORT_LABELS[criterionId] ||
-            [criterion.name];
+            (criterion.short ? [criterion.short] : [criterion.name]);
 
         // Beschriftungen oberhalb des Kreises
         // nach oben wachsen lassen.
@@ -207,7 +214,7 @@ function improveRadarLabels(svg) {
 
         label.setAttribute(
             "fill",
-            readableColor(dimension.color)
+            dimension.color
         );
 
         // Weißer Texthintergrund:
@@ -216,7 +223,7 @@ function improveRadarLabels(svg) {
 
         label.setAttribute(
             "stroke",
-            lavender
+            "#ffffff"
         );
 
         label.setAttribute(
@@ -243,7 +250,6 @@ function improveRadarLabels(svg) {
 
             const span = svgElement("tspan", {
 
-                class: "radar-criterion-name",
                 x: x,
 
                 dy: lineIndex === 0
@@ -255,15 +261,6 @@ function improveRadarLabels(svg) {
 
             label.appendChild(span);
         });
-
-        label.appendChild(svgElement("tspan", {
-            class: "radar-criterion-code",
-            x,
-            y,
-            display: "none",
-            "aria-hidden": "true"
-        }, criterionId));
-        label.appendChild(svgElement("title", {}, criterion.name));
 
         label.setAttribute(
             "aria-label",
@@ -713,14 +710,16 @@ const progress =
 progress.id =
     "analysis-progress";
 
+progress.dataset.feature = "progress";
+
 progress.innerHTML = `
 
     <div class="progress-heading">
 
-        <span>Analysefortschritt</span>
+        <span>${t("labels.analysisProgress")}</span>
 
         <strong id="progress-count">
-            0/${CRITERIA.length} bewertet
+            ${t("labels.ratedCount", { rated: 0, total: CRITERIA.length })}
         </strong>
 
     </div>
@@ -734,14 +733,16 @@ progress.innerHTML = `
     <div class="progress-details">
 
         <span id="progress-justified">
-            0/${CRITERIA.length} begründet
+            ${t("labels.justifiedCount", { justified: 0, total: CRITERIA.length })}
         </span>
 
         <span id="progress-sources">
-            0/${CRITERIA.length} mit Quellen
+            ${t("labels.sourcedCount", { sourced: 0, total: CRITERIA.length })}
         </span>
-
     </div>
+    <ul class="progress-dimensions"
+        id="progress-dimensions"
+        aria-label="${t("labels.progressByDimension")}"></ul>
 `;
 
 const diagramPanel =
@@ -749,12 +750,60 @@ const diagramPanel =
         ".diagram-panel"
     );
 
-diagramPanel.querySelector(".legend").after(progress);
+const diagramHeader =
+    diagramPanel.querySelector(
+        ".diagram-header"
+    );
+
+diagramHeader.after(progress);
 
 let lastProgressState = "";
 
-// Fortschritt aktualisieren
+// Fortschritt je Dimension: kleine Balken mit Anzahl bewerteter Kriterien (ab drei von fünf ausreichend)
+function renderDimensionProgress(perDimension) {
 
+    const list = document.getElementById("progress-dimensions");
+
+    list.replaceChildren(...DIMENSIONS.map(dimension => {
+
+        const count = perDimension.get(dimension.id) ?? 0;
+        const total = CRITERIA.filter(item => item.dimension === dimension.id).length;
+        const low = count > 0 && count < MIN_COVERAGE;
+
+        const item = document.createElement("li");
+        const label = document.createElement("span");
+        const track = document.createElement("span");
+        const fill = document.createElement("span");
+        const number = document.createElement("strong");
+
+        label.textContent = dimension.name;
+        label.className = "progress-dimension-name";
+
+        track.className = "progress-dimension-track";
+        track.setAttribute("aria-hidden", "true");
+
+        fill.className = "progress-dimension-fill";
+        fill.style.width = (total ? count / total * 100 : 0) + "%";
+        fill.style.background = dimension.color;
+        track.appendChild(fill);
+
+        number.textContent = `${count}/${total}`;
+        number.className = low ? "progress-dimension-low" : "";
+
+        item.append(label, track, number);
+
+        if (low) {
+            const hint = document.createElement("span");
+            hint.className = "progress-dimension-hint";
+            hint.textContent = t("labels.lowDataCoverage");
+            item.appendChild(hint);
+        }
+
+        return item;
+    }));
+}
+
+// Fortschritt aktualisieren
 function updateProgress() {
 
     const animationMode =
@@ -766,24 +815,8 @@ function updateProgress() {
 
     if (animationMode) return;
 
-    const saveStatus =
-        document.getElementById(
-            "save-status"
-        );
-
-    if (
-        saveStatus.classList.contains(
-            "save-error"
-        )
-    ) {
-
-        progress.hidden = true;
-
-        return;
-    }
-
     const project =
-        loadProject();
+        peekProject();
 
     const timepoint =
         project.timepoints.find(
@@ -796,10 +829,11 @@ function updateProgress() {
     if (!timepoint) return;
 
     let assessed = 0;
-
     let justified = 0;
-
     let sourced = 0;
+
+    // Bewertete Kriterien je Dimension (für die kleinen Balken)
+    const perDimension = new Map(DIMENSIONS.map(dimension => [dimension.id, 0]));
 
     CRITERIA.forEach(criterion => {
 
@@ -817,6 +851,10 @@ function updateProgress() {
         ) {
 
             assessed++;
+            perDimension.set(
+                criterion.dimension,
+                (perDimension.get(criterion.dimension) ?? 0) + 1
+            );
 
             if (
                 assessment.justification.trim()
@@ -839,8 +877,7 @@ function updateProgress() {
     });
 
     const state =
-
-        `${assessed}-${justified}-${sourced}`;
+        `${assessed}-${justified}-${sourced}-${[...perDimension.values()].join(".")}`;
 
     if (state === lastProgressState) {
 
@@ -858,7 +895,7 @@ function updateProgress() {
 
     ).textContent =
 
-        `${assessed}/${total} bewertet`;
+        t("labels.ratedCount", { rated: assessed, total });
 
     document.getElementById(
 
@@ -866,7 +903,7 @@ function updateProgress() {
 
     ).textContent =
 
-        `${justified}/${total} begründet`;
+        t("labels.justifiedCount", { justified, total });
 
     document.getElementById(
 
@@ -874,7 +911,9 @@ function updateProgress() {
 
     ).textContent =
 
-        `${sourced}/${total} mit Quellen`;
+        t("labels.sourcedCount", { sourced, total });
+
+    renderDimensionProgress(perDimension);
 
     const fill =
         document.getElementById(
@@ -889,22 +928,31 @@ function updateProgress() {
 
         assessed === total
 
-            ? pine
+            ? "#29864f"
 
-            : sky;
+            : "#5383bb";
 }
 
 // Gestaltung der Fortschrittsanzeige
 
 const styles =
-    document.createElement("style");
+    createStyleSheet();
 
 styles.textContent = `
 
     #analysis-progress {
-        margin: 8px 0 0;
-        padding: 0 0 6px;
-        border-bottom: 1px solid var(--border);
+
+        margin-top: 16px;
+
+        margin-bottom: 12px;
+
+        padding: 11px 13px;
+
+        background: #f7f8fa;
+
+        border: 1px solid #e7e9ed;
+
+        border-radius: 8px;
     }
 
     .progress-heading {
@@ -919,12 +967,12 @@ styles.textContent = `
 
         font-size: 12px;
 
-        color: var(--muted);
+        color: #5B6675;
     }
 
     .progress-heading strong {
 
-        color: var(--text);
+        color: #444b54;
 
         font-weight: 600;
     }
@@ -933,8 +981,9 @@ styles.textContent = `
 
         height: 5px;
 
-        background: var(--accent-light);
+        background: #e2e5e9;
 
+        border-radius: 10px;
 
         margin: 8px 0;
 
@@ -947,10 +996,11 @@ styles.textContent = `
 
         height: 100%;
 
-        background: var(--accent);
+        background: #5383bb;
 
+        border-radius: 10px;
 
-        transition: width 180ms var(--ease-out);
+        transition: width 0.2s;
     }
 
     .progress-details {
@@ -965,7 +1015,7 @@ styles.textContent = `
 
         font-size: 11px;
 
-        color: var(--muted);
+        color: #5B6675;
     }
 
     body.animation-mode #analysis-progress {
@@ -977,7 +1027,7 @@ styles.textContent = `
 
         #analysis-progress {
 
-            padding: 0 0 6px;
+            padding: 9px 10px;
         }
 
         .progress-heading {
@@ -991,8 +1041,7 @@ styles.textContent = `
         }
     }
 `;
-
-document.head.appendChild(styles);
+
 
 // Alle Verbesserungen anwenden
 

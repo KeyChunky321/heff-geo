@@ -1,12 +1,25 @@
+import { fileWord } from "./locale.js";
+import { downloadBlob } from "./svg-raster.js";
 
 import {
     CRITERIA,
-    SCALE
+    CATEGORY_MODE,
+    STANDARD_CRITERIA,
+    SCALE,
+    criteriaSetOf
 } from "./criteria.js";
+
+import {
+    SYMPTOMS,
+    SET_SYMPTOMS,
+    normalizeSelection,
+    symptomCriteria
+} from "./symptoms.js";
 
 import {
     createProject
 } from "./model.js";
+import { t } from "./t.js";
 
 // Dateiname erstellen
 
@@ -14,7 +27,7 @@ function createFilename(project) {
 
     const destination =
         project.destination.trim() ||
-        "Unbenannte_Destination";
+        fileWord(t("export.unnamedDestination"));
 
     const safeName = destination
 
@@ -44,21 +57,33 @@ export function exportProject(project) {
         }
     );
 
-    download(blob, createFilename(project));
+    downloadBlob(blob, createFilename(project));
 }
 
-export function download(blob, filename) {
+// Welche Kriterien eine Projektdatei verlangt: die ihres eigenen Sets (alte Dateien ohne Angabe: Standard-Set).
+// Bei „Eigene Kategorien“ gilt weiter die eigene Liste.
+function fileCriteria(data) {
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
+    if (CATEGORY_MODE === "custom") return CRITERIA;
 
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    const { set, selection } = criteriaSetOf(data);
 
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    return set === SET_SYMPTOMS ? symptomCriteria(selection) : STANDARD_CRITERIA;
+}
+
+// Bewertungen des anderen Sets bleiben beim Öffnen erhalten (bereinigt, ungültige Einträge entfallen).
+function cleanOtherAssessment(entry) {
+
+    if (!entry || typeof entry !== "object") return null;
+
+    const value = entry.value;
+
+    return {
+        value: value === null || (Number.isInteger(value) && value >= SCALE.min && value <= SCALE.max) ? value ?? null : null,
+        situation: isText(entry.situation) ? entry.situation : "",
+        justification: isText(entry.justification) ? entry.justification : "",
+        sources: Array.isArray(entry.sources) ? entry.sources.filter(isText) : []
+    };
 }
 
 // Gültige Jahreszahl überprüfen
@@ -87,35 +112,35 @@ export function validateProject(data) {
     ) {
 
         throw new Error(
-            "Die Datei enthält kein gültiges Projekt."
+            t("export.noValidProject")
         );
     }
 
     if (data.version !== 1) {
 
         throw new Error(
-            "Diese Projektversion wird nicht unterstützt."
+            t("export.unsupportedVersion")
         );
     }
 
     if (data.mode !== "relative") {
 
         throw new Error(
-            "Dieser Modelltyp wird noch nicht unterstützt."
+            t("export.unsupportedModel")
         );
     }
 
     if (!isText(data.destination)) {
 
         throw new Error(
-            "Die Destination ist ungültig."
+            t("export.invalidDestination")
         );
     }
 
     if (!isValidYear(data.baselineYear)) {
 
         throw new Error(
-            "Das Ausgangsjahr ist ungültig."
+            t("export.invalidBaselineYear")
         );
     }
 
@@ -125,7 +150,7 @@ export function validateProject(data) {
     ) {
 
         throw new Error(
-            "Die Untersuchungszeitpunkte fehlen."
+            t("export.timepointsMissing")
         );
     }
 
@@ -135,7 +160,7 @@ export function validateProject(data) {
     ) {
 
         throw new Error(
-            "Die Ausgangssituation fehlt."
+            t("export.baselineMissing")
         );
     }
 
@@ -145,7 +170,9 @@ export function validateProject(data) {
 
     // Ausgangssituation überprüfen
 
-    CRITERIA.forEach(criterion => {
+    const required = fileCriteria(data);
+
+    required.forEach(criterion => {
 
         if (
             !isText(
@@ -154,8 +181,7 @@ export function validateProject(data) {
         ) {
 
             throw new Error(
-                "Ungültige Ausgangssituation: " +
-                criterion.id
+                t("export.invalidBaseline", { id: criterion.id })
             );
         }
     });
@@ -170,7 +196,7 @@ export function validateProject(data) {
         ) {
 
             throw new Error(
-                "Ungültiger Untersuchungszeitpunkt."
+                t("export.invalidTimepoint")
             );
         }
 
@@ -181,7 +207,7 @@ export function validateProject(data) {
         ) {
 
             throw new Error(
-                "Ungültige oder doppelte Zeitpunkt-ID."
+                t("export.invalidTimepointId")
             );
         }
 
@@ -190,7 +216,7 @@ export function validateProject(data) {
         if (!isValidYear(timepoint.year)) {
 
             throw new Error(
-                "Ein Untersuchungsjahr ist ungültig."
+                t("export.invalidStudyYear")
             );
         }
 
@@ -199,7 +225,7 @@ export function validateProject(data) {
             if (years.has(timepoint.year)) {
 
                 throw new Error(
-                    "Ein Untersuchungsjahr ist doppelt vorhanden."
+                    t("export.duplicateStudyYear")
                 );
             }
 
@@ -211,8 +237,7 @@ export function validateProject(data) {
             ) {
 
                 throw new Error(
-                    "Ein Untersuchungsjahr liegt nicht " +
-                    "nach dem Ausgangsjahr."
+                    t("export.yearNotAfterBaseline")
                 );
             }
         }
@@ -223,11 +248,11 @@ export function validateProject(data) {
         ) {
 
             throw new Error(
-                "Bewertungen fehlen."
+                t("export.ratingsAreMissing")
             );
         }
 
-        CRITERIA.forEach(criterion => {
+        required.forEach(criterion => {
 
             const assessment =
                 timepoint.assessments[criterion.id];
@@ -238,8 +263,7 @@ export function validateProject(data) {
             ) {
 
                 throw new Error(
-                    "Bewertung fehlt: " +
-                    criterion.id
+                    t("export.ratingMissing", { id: criterion.id })
                 );
             }
 
@@ -255,8 +279,7 @@ export function validateProject(data) {
             ) {
 
                 throw new Error(
-                    "Ungültiger Bewertungswert: " +
-                    criterion.id
+                    t("export.invalidRating", { id: criterion.id })
                 );
             }
 
@@ -266,8 +289,7 @@ export function validateProject(data) {
             ) {
 
                 throw new Error(
-                    "Ungültige Notizen: " +
-                    criterion.id
+                    t("export.invalidNotes", { id: criterion.id })
                 );
             }
 
@@ -277,8 +299,7 @@ export function validateProject(data) {
             ) {
 
                 throw new Error(
-                    "Ungültige Quellen: " +
-                    criterion.id
+                    t("export.invalidSources", { id: criterion.id })
                 );
             }
         });
@@ -287,7 +308,7 @@ export function validateProject(data) {
     if (!ids.has(data.activeTimepointId)) {
 
         throw new Error(
-            "Der aktive Untersuchungszeitpunkt fehlt."
+            t("export.activeTimepointMissing")
         );
     }
 
@@ -309,12 +330,26 @@ function normalizeProject(data) {
 
     project.baselineYear = data.baselineYear;
 
+    const required = fileCriteria(data);
+    const set = criteriaSetOf(data).set;
+
+    project.criteriaSet = set;
+    project.symptomSelection = normalizeSelection(data.symptomSelection);
+
+    // Alle weiteren bekannten Kennungen (Standard-Set und Symptome) mitnehmen, sofern vorhanden
+    const known = [...STANDARD_CRITERIA, ...SYMPTOMS].filter(item => !required.includes(item));
+
     project.baselineNotes = {};
 
-    CRITERIA.forEach(criterion => {
+    required.forEach(criterion => {
 
         project.baselineNotes[criterion.id] =
             data.baselineNotes[criterion.id];
+    });
+
+    known.forEach(criterion => {
+
+        if (isText(data.baselineNotes[criterion.id])) project.baselineNotes[criterion.id] = data.baselineNotes[criterion.id];
     });
 
     project.timepoints = data.timepoints.map(
@@ -322,7 +357,7 @@ function normalizeProject(data) {
 
             const assessments = {};
 
-            CRITERIA.forEach(criterion => {
+            required.forEach(criterion => {
 
                 const original =
                     timepoint.assessments[criterion.id];
@@ -338,6 +373,13 @@ function normalizeProject(data) {
 
                     sources: [...original.sources]
                 };
+            });
+
+            known.forEach(criterion => {
+
+                const other = cleanOtherAssessment(timepoint.assessments[criterion.id]);
+
+                if (other) assessments[criterion.id] = other;
             });
 
             return {
@@ -381,7 +423,7 @@ export async function importProject(file) {
     if (!file) {
 
         throw new Error(
-            "Es wurde keine Datei ausgewählt."
+            t("export.noFileSelected")
         );
     }
 
@@ -390,7 +432,7 @@ export async function importProject(file) {
     if (file.size > 10 * 1024 * 1024) {
 
         throw new Error(
-            "Die Projektdatei ist zu groß."
+            t("export.fileTooLarge")
         );
     }
 
@@ -405,7 +447,7 @@ export async function importProject(file) {
     } catch {
 
         throw new Error(
-            "Die Datei enthält kein gültiges JSON."
+            t("export.invalidJson")
         );
     }
 

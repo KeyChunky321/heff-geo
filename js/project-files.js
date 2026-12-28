@@ -8,15 +8,16 @@ import {
 
 import {
 
-    loadProject,
+    peekProject,
     saveProject
 
 } from "./storage.js";
+import { t } from "./t.js";
 
 // Bedienelemente erstellen
 
 const header =
-    document.getElementById("project-actions");
+    document.querySelector(".header");
 
 const resetButton =
     document.getElementById("reset-project");
@@ -32,12 +33,14 @@ const exportButton =
     document.createElement("button");
 
 exportButton.type = "button";
+exportButton.id = "project-save";
+exportButton.dataset.feature = "project-files";
 
 exportButton.textContent =
-    "Projekt speichern";
+    t("home.saveProject");
 
 exportButton.title =
-    "Vollständige Analyse als HEFF-Datei speichern";
+    t("projectFiles.saveAnalysis");
 
 // Projekt importieren
 
@@ -45,12 +48,14 @@ const importButton =
     document.createElement("button");
 
 importButton.type = "button";
+importButton.id = "project-open";
+importButton.dataset.feature = "project-files";
 
 importButton.textContent =
-    "Projekt öffnen";
+    t("projectFiles.openProject");
 
 importButton.title =
-    "Eine gespeicherte HEFF-Datei öffnen";
+    t("projectFiles.openSavedFile");
 
 // Dateiauswahl
 
@@ -91,7 +96,7 @@ header.insertBefore(
     resetButton
 );
 
-header.closest(".header").after(message);
+header.after(message);
 
 // Aussehen von #project-file-controls und #project-file-message: siehe style.css
 
@@ -119,44 +124,20 @@ function showMessage(text, error = false) {
     }, 6000);
 }
 
-// Speicherstatus überprüfen
-
-function storageHasError() {
-
-    return document
-
-        .getElementById("save-status")
-
-        .classList.contains("save-error");
-}
-
-// Export
+// Export: exportiert immer den aktuellen Stand aus dem Speicher der Seite.
+// Das gilt auch, wenn der Browser-Speicher voll oder gesperrt ist: dann ist die Datei
+// der einzige Weg, die Arbeit zu sichern.
 
 exportButton.addEventListener("click", () => {
 
-    if (storageHasError()) {
-
-        showMessage(
-
-            "Der aktuelle Projektstand konnte " +
-            "nicht gespeichert werden. " +
-            "Ein sicherer Export ist momentan " +
-            "nicht möglich.",
-
-            true
-        );
-
-        return;
-    }
-
     try {
 
-        const project = loadProject();
+        const project = peekProject();
 
         exportProject(project);
 
         showMessage(
-            "Der Projektexport wurde gestartet."
+            t("projectFiles.exportStarted")
         );
 
     } catch (error) {
@@ -198,24 +179,11 @@ fileInput.addEventListener(
 
             const destination =
                 imported.destination ||
-                "Unbenannte Destination";
+                t("chart.unnamedDestination");
 
             const confirmed = window.confirm(
 
-                "Projekt öffnen?\n\n" +
-
-                "Destination: " +
-                destination +
-
-                "\nUntersuchungszeitpunkte: " +
-                imported.timepoints.length +
-
-                "\n\nDas aktuelle Projekt wird " +
-                "durch die importierte Datei ersetzt.\n\n" +
-
-                "Speichere dein bisheriges Projekt " +
-                "vorher als Datei, wenn du es " +
-                "behalten möchtest."
+                t("projectFiles.confirmOpen", { destination, total: imported.timepoints.length })
             );
 
             if (!confirmed) return;
@@ -227,8 +195,7 @@ fileInput.addEventListener(
 
                 throw new Error(
 
-                    "Das importierte Projekt konnte " +
-                    "nicht gespeichert werden."
+                    t("projectFiles.importedNotSaved")
                 );
             }
 
@@ -241,8 +208,7 @@ fileInput.addEventListener(
 
             showMessage(
 
-                "Import fehlgeschlagen: " +
-                error.message,
+                t("projectFiles.importFailed", { message: error.message }),
 
                 true
             );

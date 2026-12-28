@@ -2,14 +2,8 @@
 // Wird von der Webseite UND vom PDF-Erzeuger benutzt, damit beide identisch aussehen.
 // Reine Funktionen ohne Browser-Zugriff (läuft auch in Node).
 
-function escapeHtml(text) {
-
-    return String(text)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-}
+import { t } from "./t.js";
+import { escapeHtml } from "./escape.js";
 
 // Platzhalter ersetzen, Text absichern, **fett** auszeichnen.
 
@@ -47,7 +41,7 @@ function renderBlock(block, vars) {
         }
 
         default:
-            throw new Error("Unbekannter Blocktyp: " + block.type);
+            throw new Error("Unbekannter Blocktyp: " + block.type); // i18n-ok: Programmierfehler, erscheint nicht in der Oberfläche
     }
 }
 
@@ -70,7 +64,7 @@ export function guideTocToHtml(guide, vars = {}) {
         `<li><a href="#${escapeHtml(section.id)}">${inline(section.heading, vars)}</a></li>`
     ).join("");
 
-    return `<nav class="guide-toc" aria-label="Inhalt dieser Seite"><p class="guide-toc-title">Auf dieser Seite</p><ul>${items}</ul></nav>`;
+    return `<nav class="guide-toc" aria-label="${t("guideRender.pageContents")}"><p class="guide-toc-title">${t("guideRender.onThisPage")}</p><ul>${items}</ul></nav>`;
 }
 
 // Kurzer Fingerabdruck des Inhalts. Das PDF merkt sich ihn, damit

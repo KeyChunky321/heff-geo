@@ -1,26 +1,7 @@
 
 import { CRITERIA } from "./criteria.js";
-
-export function animationSliderStep(firstYear, lastYear) {
-    // Auch bei langen Zeiträumen braucht jedes Jahr eine eigene Reglerstufe.
-    return 10 ** -Math.max(3, Math.ceil(Math.log10(lastYear - firstYear)));
-}
-
-export function findAnimationPoint(points, year, sliderStep = 0) {
-    const span = points.at(-1).year - points[0].year;
-    let distance = span * sliderStep / 2 + 1e-7;
-    let nearest;
-
-    for (const point of points) {
-        const difference = Math.abs(point.year - year);
-        if (difference < distance) {
-            distance = difference;
-            nearest = point;
-        }
-    }
-
-    return nearest;
-}
+import { createIcon } from "./icons.js";
+import { t } from "./t.js";
 
 export function createAnimation(container, project, actions) {
 
@@ -31,16 +12,14 @@ export function createAnimation(container, project, actions) {
     let points = [];
 
     container.innerHTML = `
-        <div style="margin-top:24px;
-                    padding-top:20px;
-                    border-top:1px solid var(--border)">
+        <div class="animation-panel">
 
-            <h3>Animierte Entwicklung</h3>
+            <h3>${t("animation.animatedDevelopment")}</h3>
 
             <h2 id="animation-year"></h2>
 
             <p id="animation-status"
-               style="color:var(--muted)"></p>
+               class="animation-status"></p>
 
             <input id="animation-slider"
                    type="range"
@@ -48,28 +27,25 @@ export function createAnimation(container, project, actions) {
                    max="1"
                    step="0.001"
                    value="0"
-                   aria-label="Zeitverlauf">
+                   aria-label="${t("animation.timeline")}">
 
-            <div style="display:flex;
-                        flex-wrap:wrap;
-                        gap:10px;
-                        margin-top:15px">
+            <div class="animation-controls">
 
-                <button id="animation-start">
-                    |◀
-                </button>
+                <button id="animation-start"
+                        type="button"
+                        aria-label="${t("animation.firstYear")}"
+                        title="${t("animation.firstYear")}"></button>
 
-                <button id="animation-play">
-                    ▶ Abspielen
-                </button>
+                <button id="animation-play"
+                        type="button"></button>
 
-                <button id="animation-end">
-                    ▶|
-                </button>
+                <button id="animation-end"
+                        type="button"
+                        aria-label="${t("animation.lastYear")}"
+                        title="${t("animation.lastYear")}"></button>
 
                 <select id="animation-speed"
-                        aria-label="Geschwindigkeit"
-                        style="width:auto">
+                        aria-label="${t("animation.speed")}">
 
                     <option value="0.5">0,5×</option>
                     <option value="1" selected>1×</option>
@@ -78,7 +54,7 @@ export function createAnimation(container, project, actions) {
                 </select>
 
                 <button id="animation-exit">
-                    Zurück zur Bearbeitung
+                    ${t("animation.backToEditing")}
                 </button>
 
             </div>
@@ -108,6 +84,28 @@ export function createAnimation(container, project, actions) {
 
     const exitButton =
         container.querySelector("#animation-exit");
+
+    // Symbol und Beschriftung der Knöpfe entstehen nur hier. Kein Zeichen im Text:
+    // Das Symbol kommt allein als Icon (js/icons.js), sonst erscheint es doppelt.
+    function setButton(button, iconName, label) {
+
+        button.replaceChildren(createIcon(iconName));
+
+        if (label) button.append(label);
+
+        button.dataset.heffIcon = iconName;
+        button.classList.add("heff-icon-button");
+    }
+
+    function showPlayState(isPlaying) {
+
+        if (isPlaying) setButton(playButton, "pause", t("animation.pause"));
+        else setButton(playButton, "play", t("animation.play"));
+    }
+
+    setButton(startButton, "first", "");
+    setButton(endButton, "last", "");
+    showPlayState(false);
 
     function collectPoints() {
 
@@ -151,7 +149,7 @@ export function createAnimation(container, project, actions) {
         frameId = null;
         previousTime = null;
 
-        playButton.textContent = "▶ Abspielen";
+        showPlayState(false);
     }
 
     function interpolate(first, second, fraction) {
@@ -161,10 +159,10 @@ export function createAnimation(container, project, actions) {
         CRITERIA.forEach(criterion => {
 
             const a =
-                first.assessments[criterion.id].value;
+                first.assessments?.[criterion.id]?.value ?? null;
 
             const b =
-                second.assessments[criterion.id].value;
+                second.assessments?.[criterion.id]?.value ?? null;
 
             let value = null;
 
@@ -197,7 +195,7 @@ export function createAnimation(container, project, actions) {
         };
     }
 
-    function display(sliderStep = 0) {
+    function display() {
 
         if (points.length < 2) return;
 
@@ -209,10 +207,9 @@ export function createAnimation(container, project, actions) {
         const year = firstYear +
             (lastYear - firstYear) * position;
 
-        const exact = findAnimationPoint(points, year, sliderStep);
-        if (exact && sliderStep) {
-            position = (exact.year - firstYear) / (lastYear - firstYear);
-        }
+        const exact = points.find(
+            item => Math.abs(item.year - year) < 0.00001
+        );
 
         let preview;
         let isExact = false;
@@ -243,22 +240,22 @@ export function createAnimation(container, project, actions) {
         }
 
         yearDisplay.textContent =
-            "Jahr " + (exact?.year ?? Math.floor(year + 1e-7));
+            t("animation.year", { year: Math.floor(year + 0.00001) });
 
         if (exact?.id === "baseline") {
 
             status.textContent =
-                "Ausgangssituation – Referenzzustand";
+                t("animation.referenceState");
 
         } else if (isExact) {
 
             status.textContent =
-                "Festgelegter Untersuchungszeitpunkt";
+                t("animation.fixedTimepoint");
 
         } else {
 
             status.textContent =
-                "Interpolierte Zwischenwerte – keine erhobenen Bewertungen";
+                t("animation.interpolatedValues");
         }
 
         slider.value = position;
@@ -320,14 +317,14 @@ export function createAnimation(container, project, actions) {
         playing = true;
         previousTime = null;
 
-        playButton.textContent = "Ⅱ Pause";
+        showPlayState(true);
 
         display();
 
         frameId = requestAnimationFrame(tick);
     }
 
-    function seek(value, sliderStep = 0) {
+    function seek(value) {
 
         pause();
 
@@ -338,7 +335,7 @@ export function createAnimation(container, project, actions) {
             Math.min(1, value)
         );
 
-        display(sliderStep);
+        display();
     }
 
     function refresh() {
@@ -366,8 +363,6 @@ export function createAnimation(container, project, actions) {
             const last =
                 points[points.length - 1].year;
 
-            slider.step = animationSliderStep(first, last);
-
             position = Number.isInteger(active?.year)
                 ? (active.year - first) / (last - first)
                 : 0;
@@ -380,10 +375,10 @@ export function createAnimation(container, project, actions) {
             slider.value = position;
 
             yearDisplay.textContent =
-                active?.year ?? "Zeitverlauf";
+                active?.year ?? t("animation.timeline");
 
             status.textContent =
-                "Starte die Animation oder bewege den Zeitregler.";
+                t("animation.startHint");
 
         } else {
 
@@ -391,10 +386,10 @@ export function createAnimation(container, project, actions) {
             slider.value = 0;
 
             yearDisplay.textContent =
-                "Noch keine Animation verfügbar";
+                t("animation.notAvailable");
 
             status.textContent =
-                "Lege mindestens zwei datierte Zeitpunkte einschließlich eines möglichen Ausgangsjahres fest.";
+                t("animation.needTwoTimepoints");
         }
     }
 
@@ -402,7 +397,7 @@ export function createAnimation(container, project, actions) {
 
     slider.addEventListener("input", () => {
 
-        seek(Number(slider.value), Number(slider.step));
+        seek(Number(slider.value));
     });
 
     startButton.addEventListener("click", () => {

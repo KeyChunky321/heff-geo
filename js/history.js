@@ -1,56 +1,64 @@
+// Rückgängig und Wiederholen. Eine Änderung ist { before, after, … }; was darin steht, entscheidet die Seite.
+// createHistory() liefert einen eigenen Verlauf (zum Beispiel für die eigenen Netzdiagramme); die einzelnen
+// Funktionen unten bedienen den gemeinsamen Verlauf des Standardmodells.
 
 const MAX_HISTORY = 100;
 
-const undoStack = [];
-const redoStack = [];
+export function createHistory(max = MAX_HISTORY) {
 
-export function recordChange(change) {
+    const undoStack = [];
+    const redoStack = [];
 
-    if (change.before === change.after) {
-        return;
-    }
+    return {
 
-    undoStack.push({ ...change });
+        recordChange(change) {
 
-    if (undoStack.length > MAX_HISTORY) {
-        undoStack.shift();
-    }
+            if (change.before === change.after) return;
 
-    redoStack.length = 0;
+            undoStack.push({ ...change });
+
+            if (undoStack.length > max) undoStack.shift();
+
+            redoStack.length = 0;
+        },
+
+        undo() {
+
+            if (!undoStack.length) return null;
+
+            const change = undoStack.pop();
+
+            redoStack.push(change);
+
+            return change;
+        },
+
+        redo() {
+
+            if (!redoStack.length) return null;
+
+            const change = redoStack.pop();
+
+            undoStack.push(change);
+
+            return change;
+        },
+
+        canUndo: () => undoStack.length > 0,
+        canRedo: () => redoStack.length > 0,
+
+        clear() {
+            undoStack.length = 0;
+            redoStack.length = 0;
+        }
+    };
 }
 
-export function undo() {
+const shared = createHistory();
 
-    if (!canUndo()) return null;
-
-    const change = undoStack.pop();
-
-    redoStack.push(change);
-
-    return change;
-}
-
-export function redo() {
-
-    if (!canRedo()) return null;
-
-    const change = redoStack.pop();
-
-    undoStack.push(change);
-
-    return change;
-}
-
-export function canUndo() {
-    return undoStack.length > 0;
-}
-
-export function canRedo() {
-    return redoStack.length > 0;
-}
-
-export function clearHistory() {
-
-    undoStack.length = 0;
-    redoStack.length = 0;
-}
+export const recordChange = change => shared.recordChange(change);
+export const undo = () => shared.undo();
+export const redo = () => shared.redo();
+export const canUndo = () => shared.canUndo();
+export const canRedo = () => shared.canRedo();
+export const clearHistory = () => shared.clear();

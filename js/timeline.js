@@ -1,5 +1,5 @@
-import { pine, teal, lavender } from "./palette.js";
 import { createTimepoint } from "./model.js";
+import { t } from "./t.js";
 
 export function getSortedTimepoints(project) {
     return [...project.timepoints].sort((a, b) => {
@@ -10,7 +10,7 @@ export function getSortedTimepoints(project) {
 export function addTimepoint(project, year, copyPrevious = false) {
 
     if (!Number.isInteger(year)) {
-        throw new Error("Bitte ein gültiges Jahr eingeben.");
+        throw new Error(t("timeline.invalidYear"));
     }
 
     if (
@@ -18,12 +18,12 @@ export function addTimepoint(project, year, copyPrevious = false) {
         year <= project.baselineYear
     ) {
         throw new Error(
-            "Das Untersuchungsjahr muss nach dem Ausgangsjahr liegen."
+            t("timeline.afterBaseline")
         );
     }
 
     if (project.timepoints.some(item => item.year === year)) {
-        throw new Error("Dieses Untersuchungsjahr existiert bereits.");
+        throw new Error(t("timeline.yearExists"));
     }
 
     const timepoint = createTimepoint(year);
@@ -99,12 +99,12 @@ export function renderTimeline(container, project, actions) {
 
     yearInput.type = "number";
     yearInput.step = "1";
-    yearInput.placeholder = "Neues Untersuchungsjahr";
+    yearInput.placeholder = t("timeline.newYear");
     yearInput.style.maxWidth = "240px";
 
     const addButton = document.createElement("button");
 
-    addButton.textContent = "+ Zeitpunkt hinzufügen";
+    addButton.textContent = t("timeline.add");
 
     const copyLabel = document.createElement("label");
 
@@ -115,16 +115,15 @@ export function renderTimeline(container, project, actions) {
     const copyCheckbox = document.createElement("input");
 
     copyCheckbox.type = "checkbox";
-    copyCheckbox.style.width = "auto";
 
     copyLabel.append(
         copyCheckbox,
-        "Vorherige Bewertungen übernehmen"
+        t("timeline.copyRatings")
     );
 
     const error = document.createElement("p");
 
-    error.style.color = teal;
+    error.style.color = "#c74444";
     error.setAttribute("role", "alert");
 
     addButton.addEventListener("click", () => {
@@ -132,7 +131,7 @@ export function renderTimeline(container, project, actions) {
         error.textContent = "";
 
         if (yearInput.value.trim() === "") {
-            error.textContent = "Bitte ein Jahr eingeben.";
+            error.textContent = t("timeline.missingYear");
             return;
         }
 
@@ -162,10 +161,10 @@ export function renderTimeline(container, project, actions) {
     const baseline = document.createElement("span");
 
     baseline.textContent =
-        (project.baselineYear ?? "Ausgangsjahr") + " · Referenz";
+        t("timeline.reference", { year: project.baselineYear ?? t("timeline.baselineYear") });
 
     baseline.style.padding = "12px";
-    baseline.style.color = pine;
+    baseline.style.color = "#6B6B6B";
 
     track.appendChild(baseline);
 
@@ -174,7 +173,11 @@ export function renderTimeline(container, project, actions) {
         const button = document.createElement("button");
 
         button.textContent =
-            timepoint.year ?? "Ohne Jahreszahl";
+            timepoint.year ?? t("timeline.noYear");
+
+        if (timepoint.year == null) {
+            button.title = t("timeline.noYearHint");
+        }
 
         const active =
             timepoint.id === project.activeTimepointId;
@@ -182,8 +185,8 @@ export function renderTimeline(container, project, actions) {
         button.setAttribute("aria-pressed", String(active));
 
         if (active) {
-            button.style.background = teal;
-            button.style.color = lavender;
+            button.style.background = "#20252b";
+            button.style.color = "#ffffff";
         }
 
         button.addEventListener("click", () => {
@@ -208,7 +211,7 @@ export function renderTimeline(container, project, actions) {
 
     const previous = document.createElement("button");
 
-    previous.textContent = "← Vorheriger Zeitpunkt";
+    previous.textContent = t("timeline.previous");
     previous.disabled = index <= 0;
 
     previous.addEventListener("click", () => {
@@ -217,7 +220,7 @@ export function renderTimeline(container, project, actions) {
 
     const next = document.createElement("button");
 
-    next.textContent = "Nächster Zeitpunkt →";
+    next.textContent = t("timeline.next");
     next.disabled = index >= sorted.length - 1;
 
     next.addEventListener("click", () => {
@@ -226,14 +229,13 @@ export function renderTimeline(container, project, actions) {
 
     const remove = document.createElement("button");
 
-    remove.textContent = "Zeitpunkt löschen";
-    remove.style.color = teal;
+    remove.textContent = t("timeline.delete");
     remove.disabled = sorted.length <= 1;
 
     remove.addEventListener("click", () => {
 
         if (window.confirm(
-            "Diesen Zeitpunkt einschließlich seiner Bewertungen und Notizen löschen?"
+            t("timeline.confirmDelete")
         )) {
             actions.remove(project.activeTimepointId);
         }

@@ -1,8 +1,11 @@
+import { createStyleSheet } from "./dom-style.js";
+
 import "../script.js";
 
 import { createChart } from "./chart.js";
 
-import { loadProject } from "./storage.js";
+import { peekProject } from "./storage.js";
+import { t } from "./t.js";
 
 // Elemente der Ansichtssteuerung
 
@@ -76,8 +79,9 @@ const chartButton =
 chartButton.type = "button";
 
 chartButton.id = "chart-mode-button";
+chartButton.dataset.feature = "tab-chart";
 
-chartButton.textContent = "Verlaufsanalyse";
+chartButton.textContent = t("classes.trendAnalysis");
 
 chartButton.setAttribute(
     "aria-pressed",
@@ -113,7 +117,7 @@ speedSelect.appendChild(fastOption);
 // Design der Ansichten
 
 const styles =
-    document.createElement("style");
+    createStyleSheet();
 
 styles.textContent = `
 
@@ -165,7 +169,7 @@ styles.textContent = `
         width: 100%;
         padding: 0;
         margin: 5px 0;
-        accent-color: var(--accent);
+        accent-color: #5383bb;
         cursor: pointer;
     }
 
@@ -174,8 +178,8 @@ styles.textContent = `
     }
 
     #animation-play {
-        background: var(--masthead);
-        color: var(--surface);
+        background: #20252b;
+        color: white;
         min-width: 125px;
     }
 
@@ -282,7 +286,7 @@ styles.textContent = `
         width: 19px;
         height: 19px;
         flex-shrink: 0;
-        accent-color: var(--accent);
+        accent-color: #5383bb;
     }
 
     .chart-color {
@@ -313,8 +317,8 @@ styles.textContent = `
     }
 
     #chart-years button[aria-pressed="true"] {
-        background: var(--masthead);
-        color: var(--surface);
+        background: #20252b;
+        color: white;
     }
 
     .chart-detail-row {
@@ -323,7 +327,7 @@ styles.textContent = `
         align-items: center;
         gap: 10px;
         padding: 14px 0;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid #dfe3e8;
     }
 
     .chart-detail-row strong {
@@ -333,11 +337,11 @@ styles.textContent = `
 
     .chart-detail-row small {
         grid-column: 2 / -1;
-        color: var(--muted);
+        color: #5B6675;
     }
 
     #chart-empty {
-        color: var(--muted);
+        color: #5B6675;
     }
 
     @media (max-width: 900px) {
@@ -395,11 +399,13 @@ styles.textContent = `
     }
 `;
 
-document.head.appendChild(styles);
 
 // Aktiven Reiter kennzeichnen
 
 function updateNavigation() {
+
+    // Für Stile, die nur in bestimmten Ansichten gelten (zum Beispiel der Kasten „Kriterien-Set“)
+    document.body.dataset.view = currentMode;
 
     editButton.setAttribute(
         "aria-pressed",
@@ -501,7 +507,7 @@ function showAnimationMode() {
 
     animationDestination.textContent =
         destinationInput.value.trim() ||
-        "Unbenannte Destination";
+        t("chart.unnamedDestination");
 
     intro.classList.add("intro-compact");
 
@@ -549,22 +555,6 @@ function showChartMode() {
 
     if (animationContainer.inert) return;
 
-    if (
-        document.getElementById("save-status")
-            .classList.contains("save-error")
-    ) {
-
-        window.alert(
-
-            "Der aktuelle Projektstand konnte " +
-            "nicht gespeichert werden. " +
-            "Die Verlaufsanalyse wird deshalb " +
-            "noch nicht geöffnet."
-        );
-
-        return;
-    }
-
     leaveAnimation();
 
     currentMode = "chart";
@@ -587,7 +577,7 @@ function showChartMode() {
 
     // Gespeicherte Daten übernehmen
 
-    chart.update(loadProject());
+    chart.update(peekProject());
 
     updateNavigation();
 

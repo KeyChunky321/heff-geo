@@ -11,6 +11,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const files = [
     "script.js",
     ...fs.readdirSync(path.join(ROOT, "js")).filter(name => name.endsWith(".js") && name !== "startup-check.js").map(name => "js/" + name),
+    ...fs.readdirSync(path.join(ROOT, "js", "individual")).filter(name => name.endsWith(".js")).map(name => "js/individual/" + name),
     "style.css"
 ].sort((a, b) => (a.startsWith("js/") ? 0 : 1) - (b.startsWith("js/") ? 0 : 1) || a.localeCompare(b));
 

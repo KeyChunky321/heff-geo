@@ -1,36 +1,57 @@
 
 import {
     CRITERIA,
-    DIMENSIONS
+    DIMENSIONS,
+    readableColor
 } from "./criteria.js";
+import { unitContext } from "./model.js";
 import { getStyle } from "./diagram-settings.js";
+import { t as tr } from "./t.js";
 
 const CENTER = 400;
 const BASE_RADIUS = 220;
 const STEP_SIZE = 30;
 const MAX_RADIUS = 370;
 
+// Ab dieser Zahl von Achsen (z. B. viele ausgewählte Symptome) stehen die Beschriftungen radial außen am Diagramm.
+// Ist das Diagramm schmal (Smartphone), bleibt nur die Kennung stehen, dafür größer. Der Name steht dann im Tooltip,
+// in der Bewertungsleiste und in der Kennungsliste unter dem Diagramm (renderRadarKey).
+export const DENSE_LABELS = 18;
+
+// Unter dieser Breite (in Pixeln) zeigt ein Diagramm mit vielen Achsen nur die Kennungen.
+const COMPACT_WIDTH = 640;
+
+// Gemessene Breite des Diagramms in Pixeln (0, wenn es nicht angezeigt wird, etwa beim Rendern fürs PDF).
+function renderedWidth(svg) {
+
+    try {
+        return svg.getBoundingClientRect().width || 0;
+    } catch {
+        return 0;
+    }
+}
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const SHORT_LABELS = {
 
-    E1: ["Beschäftigung"],
-    E2: ["Wertschöpfung"],
-    E3: ["Wirtschaftsstruktur"],
-    E4: ["Infrastruktur"],
-    E5: ["Preise &", "Einkommen"],
+    E1: [tr("criteria.E1.name")],
+    E2: [tr("labels.valueAdded")],
+    E3: [tr("radar.economicStructure")],
+    E4: [tr("labels.infrastructure")],
+    E5: [tr("labels.prices"), tr("labels.income")],
 
-    O1: ["Biodiversität"],
-    O2: ["Flächennutzung"],
-    O3: ["Ressourcen-", "verbrauch"],
-    O4: ["Umwelt-", "verschmutzung"],
-    O5: ["Klima &", "Emissionen"],
+    O1: [tr("labels.biodiversity")],
+    O2: [tr("labels.landUse")],
+    O3: [tr("labels.resource"), tr("labels.use")],
+    O4: [tr("labels.environmental"), tr("labels.pollution")],
+    O5: [tr("labels.climate"), tr("labels.emissions")],
 
-    S1: ["Lebensqualität"],
-    S2: ["Kultur & Identität"],
-    S3: ["Kultureller", "Austausch"],
-    S4: ["Soziale", "Gerechtigkeit"],
-    S5: ["Sozialer", "Zusammenhalt"]
+    S1: [tr("labels.qualityOfLife")],
+    S2: [tr("radar.cultureIdentity")],
+    S3: [tr("labels.cultural"), tr("labels.exchange")],
+    S4: [tr("labels.social"), tr("labels.justice")],
+    S5: [tr("labels.socialAdjective"), tr("labels.cohesion")]
 };
 
 function element(tag, attributes = {}) {
@@ -69,6 +90,71 @@ function getPoint(index, value = 0) {
     };
 }
 
+// Kennungsliste unter dem Diagramm: Kennung und vollständiger Name, ein Klick wählt das Symptom aus.
+// Erscheint nur bei vielen Achsen (dort stehen am Diagramm nur Kennungen oder Kurznamen) und merkt sich, ob sie geöffnet war.
+export function renderRadarKey(host, onSelect = () => {}, selectedId = null) {
+
+    if (!host) return;
+
+    // Beim ersten Zeichnen auf dem Smartphone aufgeklappt: Dort sind die Beschriftungen im Diagramm zu klein zum Lesen.
+    const hadList = !!host.querySelector("details");
+    const wasOpen = hadList
+        ? host.querySelector("details").open
+        : (window.matchMedia?.("(max-width: 700px)").matches ?? false);
+
+    host.replaceChildren();
+
+    host.hidden = CRITERIA.length <= DENSE_LABELS;
+
+    if (host.hidden) return;
+
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+
+    details.open = wasOpen;
+    summary.textContent = tr("radar.idsAndNames", { CRITERIA: CRITERIA.length });
+    details.appendChild(summary);
+
+    DIMENSIONS.forEach(dimension => {
+
+        const items = CRITERIA.filter(item => item.dimension === dimension.id);
+
+        if (!items.length) return;
+
+        const group = document.createElement("section");
+        const heading = document.createElement("h4");
+
+        heading.textContent = dimension.name;
+        heading.style.color = readableColor(dimension.color);
+        group.appendChild(heading);
+
+        const list = document.createElement("ul");
+
+        items.forEach(item => {
+
+            const entry = document.createElement("li");
+            const button = document.createElement("button");
+            const code = document.createElement("strong");
+
+            button.type = "button";
+            button.dataset.criterion = item.id;
+            button.setAttribute("aria-current", String(item.id === selectedId));
+
+            code.textContent = item.id;
+            button.append(code, " " + item.name);
+            button.addEventListener("click", () => onSelect(item.id));
+
+            entry.appendChild(button);
+            list.appendChild(entry);
+        });
+
+        group.appendChild(list);
+        details.appendChild(group);
+    });
+
+    host.appendChild(details);
+}
+
 export function renderRadar(
 
     svg,
@@ -83,14 +169,38 @@ export function renderRadar(
 
     svg.replaceChildren();
 
+    // Beschreibung für Screenreader: alle Kriterien mit ihrer Bewertung als Text
+
+    svg.setAttribute("role", "img");
+
+    svg.setAttribute(
+        "aria-label",
+        tr("chart.radarDescription", { total: CRITERIA.length, context: unitContext() }) + " " + CRITERIA.map(item => {
+            const value = timepoint.assessments[item.id]?.value;
+            return item.name + ": " + (Number.isInteger(value)
+                ? (value > 0 ? "+" : "") + value
+                : tr("slides.notRated"));
+        }).join("; ") + "."
+    );
+
     const s = getStyle();
+    document.documentElement.toggleAttribute("data-line-patterns", s.linePatterns);
 
     // Platz für die neuen Beschriftungen
 
+    // Bei vielen Achsen stehen die Namen radial außen am Diagramm und brauchen mehr Platz.
+    // Schmale Diagramme (Smartphone): nur Kennungen, dafür in lesbarer Größe (rund 10 Pixel auf dem Bildschirm).
+    const dense = CRITERIA.length > DENSE_LABELS;
+    const width = renderedWidth(svg);
+    const compact = dense && width > 0 && width < COMPACT_WIDTH;
+    const compactSize = compact ? Math.min(44, Math.round(10 / (width / 900))) : 0;
+
     svg.setAttribute(
         "viewBox",
-        "-135 -75 1070 950"
+        compact ? "-50 -50 900 900" : dense ? "-285 -185 1370 1170" : "-135 -75 1070 950"
     );
+
+    svg.dataset.labels = compact ? "codes" : dense ? "dense" : "full";
 
     // Nachhaltigkeitsdimensionen
 
@@ -190,6 +300,48 @@ export function renderRadar(
             "stroke-width": s.axisWidth
         }));
 
+        // Viele Achsen (zum Beispiel ausgewählte Symptome): Kennung und Kurzname radial, klein und lesbar.
+        // data-improved: js/labels.js lässt diese Beschriftung unverändert.
+        if (dense) {
+
+            const degrees = angle * 180 / Math.PI;
+            const left = Math.cos(angle) < 0;
+
+            const denseLabel = element("text", {
+                transform: `translate(${CENTER + 388 * Math.cos(angle)} ${CENTER + 388 * Math.sin(angle)}) rotate(${left ? degrees + 180 : degrees})`,
+                "text-anchor": left ? "end" : "start",
+                "dominant-baseline": "central",
+                "font-size": compact ? compactSize : 13,
+                "font-weight": 700,
+                fill: (s["dim_" + dimension.id] ?? dimension.color),
+                cursor: "pointer",
+                "data-improved": "true",
+                "data-criterion": criterion.id
+            });
+
+            const denseCode = element("tspan");
+            denseCode.textContent = criterion.id;
+
+            const denseTitle = element("title");
+            denseTitle.textContent = criterion.name;
+
+            denseLabel.append(denseCode);
+
+            if (!compact) {
+
+                const denseName = element("tspan", { "font-weight": 400, dx: 5 });
+                denseName.textContent = criterion.short || criterion.name;
+
+                denseLabel.append(denseName);
+            }
+
+            denseLabel.append(denseTitle);
+            denseLabel.addEventListener("click", () => onSelect(criterion.id));
+            svg.appendChild(denseLabel);
+
+            return;
+        }
+
         const labelX =
             CENTER + 395 * Math.cos(angle);
 
@@ -238,8 +390,7 @@ export function renderRadar(
 
         label.appendChild(code);
 
-        const lines =
-            SHORT_LABELS[criterion.id] ||
+        const lines = SHORT_LABELS[criterion.id] ||
             (criterion.short ? [criterion.short] : [criterion.name]);
 
         lines.forEach(line => {
@@ -271,6 +422,10 @@ export function renderRadar(
     });
 
     // Verbindungslinien
+
+    // Die Kurve besteht aus vielen kurzen Stücken. Damit das Strichmuster (Verschlechterung gestrichelt,
+    // keine Veränderung gepunktet) über die Stücke hinweg durchläuft, wird die zurückgelegte Länge mitgezählt.
+    let run = 0;
 
     CRITERIA.forEach((criterion, index) => {
 
@@ -334,7 +489,10 @@ export function renderRadar(
 
             const middle = (v + w) / 2;
 
-            svg.appendChild(element("line", {
+            // Nicht nur Farbe: Verschlechterung gestrichelt, keine Veränderung gepunktet, Verbesserung durchgezogen
+            const pattern = !s.linePatterns ? null : middle < 0 ? [11, 8] : middle === 0 ? [1.5, 8] : null;
+
+            const attributes = {
 
                 x1: p.x,
                 y1: p.y,
@@ -346,8 +504,18 @@ export function renderRadar(
 
                 "stroke-width": s.lineWidth,
 
-                "stroke-linecap": "round"
-            }));
+                "stroke-linecap": pattern && middle < 0 ? "butt" : "round"
+            };
+
+            if (pattern) {
+
+                attributes["stroke-dasharray"] = pattern.join(" ");
+                attributes["stroke-dashoffset"] = (run % (pattern[0] + pattern[1])).toFixed(2);
+            }
+
+            run += Math.hypot(q.x - p.x, q.y - p.y);
+
+            svg.appendChild(element("line", attributes));
         }
     });
 
@@ -418,7 +586,7 @@ export function renderRadar(
             criterion.name + ": " +
 
             (value === null
-                ? "Nicht bewertet"
+                ? tr("design.notRated")
                 : value);
 
         hit.appendChild(tooltip);

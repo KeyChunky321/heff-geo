@@ -1,12 +1,88 @@
 
 import { createIcon } from "./icons.js";
+import { t } from "./t.js";
+import { labelMap } from "./label-lookup.js";
 
 const individual =
     document.body.dataset.modelVariant === "B";
 
-document.querySelector(individual ? "#b-undo" : "#undo-button")?.append(createIcon("undo"));
-document.querySelector(individual ? "#b-redo" : "#redo-button")?.append(createIcon("redo"));
 
+const colors = [
+    "#FF5252", "#FF7777", "#FF9999",
+    "#FFBBBB", "#FFDDDD", "#DDDDDD",
+    "#D5F5DC", "#ADEDBD", "#85E39C",
+    "#5DDA7C", "#35D05B"
+];
+
+const iconFor = labelMap([
+    ["close", ["fullscreen.exitFullScreen", "pdf.concludingSummaryOptional", "pdf.finalSummary", "teacher.close"]],
+    ["fullscreen", ["fullscreen.fullScreen"]],
+    ["folder", ["example.loadExampleProject", "classes.featureProjectFiles", "destinations.open", "projectFiles.openSavedFile", "projectFiles.openProject"]],
+    ["reset", ["home.resetProject"]],
+    ["info", ["classes.ratingHelp", "design.openRatingHelp"]],
+    ["pin", ["classes.myDestinations", "destinations.compareSelectedDestinations"]],
+    ["save", ["graphics.saveAndReload", "graphics.saveVideo", "groupCompare.saveAsPdf", "home.saveProject", "netChart.saveCharts", "presentation.saveAsDeck", "projectFiles.saveAnalysis", "teacher.save", "teacher.saveFeedback", "teacher.saveMaterial", "teacher.saveQrSvg"]],
+    ["download", ["classes.featurePdfExport", "classes.featureGraphicExport", "graphicExport.exportAnalysis", "graphics.downloadZipFile", "graphics.exportAnimation", "graphics.exportGraphic", "infoPages.downloadGuide", "netChart.exportThisChart", "pdf.exportComparison"]],
+    ["plus", ["graphics.addCategory", "graphics.addGroup", "timeline.add"]],
+    ["trash", ["graphics.remove", "graphics.removeGroup", "netChart.deleteSelected", "sharing.deleteOnServer", "teacher.delete", "teacher.deleteClass", "teacher.deleteShare", "teacher.removeTemplate", "timeline.delete"]],
+    ["copy", ["teacher.copyLink", "timeline.copyRatings"]],
+    ["undo", ["common.undo"]],
+    ["redo", ["common.redo"]],
+    ["edit", ["animation.backToEditing", "home.editMode"]],
+    ["presentation", ["classes.presentation", "graphics.presentationRadarChart", "graphics.presentationTriangle", "presentation.setUpPresentation"]],
+    ["chart", ["animation.timeline", "classes.trendAnalysis", "graphics.trendChart"]],
+    ["play", ["animation.play", "graphics.animation", "graphics.animationVideo", "home.animationMode"]],
+    ["pause", ["animation.pause"]]
+]);
+
+// Löschende Aktionen werden hervorgehoben
+const isDanger = labelMap([[true, ["home.resetProject", "netChart.deleteSelected", "sharing.deleteOnServer",
+    "teacher.delete", "teacher.deleteClass", "teacher.deleteShare", "timeline.delete"]]]);
+
+function decorateButtons() {
+    document.querySelectorAll("button").forEach(button => {
+
+        if (
+            button.closest(".heff-score-scale") ||
+            button.closest(".heff-timeline-track") ||
+            button.closest(".radar-key")
+        ) return;
+
+        const label = button.textContent;
+
+        const iconName = iconFor(label);
+
+        button.classList.toggle(
+            "heff-danger",
+            !!isDanger(label)
+        );
+
+        if (!iconName) return;
+
+        if (
+            button.dataset.heffIcon === iconName &&
+            button.querySelector(".heff-icon")
+        ) return;
+
+        button.querySelector(".heff-icon")?.remove();
+
+        button.prepend(createIcon(iconName));
+
+        button.classList.add("heff-icon-button");
+
+        button.dataset.heffIcon = iconName;
+    });
+}
+
+function updateBrand() {
+    const brand = document.querySelector(".brand");
+
+    if (!brand) return;
+
+    if (brand.textContent.trim() !== t("common.appName")) {
+        brand.textContent = t("common.appName");
+    }
+}
 
 function updateInformationWindows() {
     document.querySelectorAll("dialog").forEach(dialog => {
@@ -38,12 +114,14 @@ function getGuideDialog() {
     header.className = "heff-guide-header";
 
     const title = document.createElement("h2");
-    title.textContent = "Bewertungshilfe";
+    title.textContent = t("classes.ratingHelp");
+    title.id = "heff-guide-dialog-title";
+    dialog.setAttribute("aria-labelledby", title.id);
 
     const close = document.createElement("button");
     close.type = "button";
-    close.setAttribute("aria-label", "Schließen");
-    close.textContent = "Schließen";
+    close.setAttribute("aria-label", t("teacher.close"));
+    close.appendChild(createIcon("close"));
 
     close.addEventListener("click", () => {
         dialog.close();
@@ -70,9 +148,7 @@ function updateGuide() {
     const details = [...assessment.querySelectorAll("details")]
         .find(item =>
             item.id === "b-guide" ||
-            /bewertungshilfe/i.test(
-                item.querySelector("summary")?.textContent || ""
-            )
+            item.id === "assessment-method-guide"
         );
 
     if (!details) return;
@@ -86,8 +162,14 @@ function updateGuide() {
     const button = document.createElement("button");
 
     button.type = "button";
-    button.className = "heff-guide-button";
-    button.textContent = "Bewertungshilfe öffnen";
+    button.className =
+        "heff-guide-button heff-icon-button";
+    button.dataset.feature = "guide";
+
+    button.append(
+        createIcon("info"),
+        document.createTextNode(t("design.openRatingHelp"))
+    );
 
     button.addEventListener("click", () => {
         const dialog = getGuideDialog();
@@ -136,7 +218,7 @@ function updateScoreScale() {
         current.className = "heff-score-current";
 
         const caption = document.createElement("span");
-        caption.textContent = "Aktuelle Bewertung";
+        caption.textContent = t("design.currentRating");
 
         const value = document.createElement("strong");
         value.className = "heff-score-value";
@@ -156,9 +238,12 @@ function updateScoreScale() {
             button.textContent =
                 score > 0 ? `+${score}` : String(score);
 
+            button.style.backgroundColor =
+                colors[score + 5];
+
             button.setAttribute(
                 "aria-label",
-                `Bewertung ${button.textContent}`
+                t("design.ratingValue", { value: button.textContent })
             );
 
             button.addEventListener("click", () => {
@@ -179,13 +264,13 @@ function updateScoreScale() {
 
         const negative = document.createElement("span");
         negative.textContent = individual
-            ? "Ungünstiger Zustand"
-            : "Negative Entwicklung";
+            ? t("design.unfavourableState")
+            : t("design.negativeDevelopment");
 
         const positive = document.createElement("span");
         positive.textContent = individual
-            ? "Günstiger Zustand"
-            : "Positive Entwicklung";
+            ? t("design.favourableState")
+            : t("design.positiveDevelopment");
 
         labels.append(negative, positive);
 
@@ -193,7 +278,7 @@ function updateScoreScale() {
 
         clear.type = "button";
         clear.className = "heff-score-clear";
-        clear.textContent = "Nicht bewertet";
+        clear.textContent = t("design.notRated");
 
         clear.addEventListener("click", () => {
             select.value = "";
@@ -218,7 +303,7 @@ function updateScoreScale() {
     const raw = select.value;
 
     const display = raw === ""
-        ? "Nicht bewertet"
+        ? t("design.notRated")
         : Number(raw) > 0
             ? `+${raw}`
             : raw;
@@ -244,6 +329,8 @@ function updateScoreScale() {
 }
 
 function refresh() {
+    updateBrand();
+    decorateButtons();
     updateInformationWindows();
     updateGuide();
     updateScoreScale();

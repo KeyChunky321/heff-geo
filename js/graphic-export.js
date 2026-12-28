@@ -1,14 +1,14 @@
 
 import { openCurrentPDF } from "./pdf-dialog.js";
+import { t } from "./t.js";
 
 const button = document.createElement("button");
 
 button.type = "button";
 
 button.id = "graphic-export-button";
-button.className = "button-primary";
 
-button.textContent = "Analyse exportieren";
+button.textContent = t("graphicExport.exportAnalysis");
 
 const resetButton = document.getElementById("reset-project");
 

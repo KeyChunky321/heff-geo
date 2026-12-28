@@ -1,3 +1,5 @@
+import { t as current } from "./t.js";
+
 // Inhalt der Bedienungsanleitung – EINZIGE QUELLE.
 //
 // Aus dieser Datei entstehen
@@ -13,29 +15,44 @@
 // Auszeichnung in Texten: **fett** für Namen von Schaltflächen und Reitern.
 // Platzhalter in geschweiften Klammern, z. B. {criteriaCount}, werden beim Ausgeben ersetzt.
 
-export const GUIDE = {
+export const buildGuide = t => ({
 
-    title: "Bedienungsanleitung",
+    title: t("guide.title"),
 
-    subtitle: "HEFF-Modell – Interaktive Tourismusfolgenanalyse",
+    subtitle: t("guide.subtitle"),
 
     sections: [
 
         {
             id: "analyse-erstellen",
-            heading: "Eine Analyse erstellen",
+            heading: t("guide.analyseErstellen.heading"),
             blocks: [
                 {
                     type: "ol",
                     items: [
-                        "Trage den Namen der Destination ein.",
-                        "Lege ein geeignetes Ausgangsjahr fest.",
-                        "Bestimme das Untersuchungsjahr.",
-                        "Wähle eines der {criteriaCount} Bewertungskriterien aus.",
-                        "Untersuche die Ausgangssituation und die Situation im Untersuchungsjahr.",
-                        "Lege einen Bewertungswert zwischen −5 und +5 fest.",
-                        "Begründe deine Bewertung und dokumentiere deine Quellen.",
-                        "Wiederhole diesen Vorgang für die übrigen Kriterien."
+                        t("guide.analyseErstellen.blocks.1.items.1"),
+                        t("guide.analyseErstellen.blocks.1.items.2"),
+                        t("guide.analyseErstellen.blocks.1.items.3"),
+                        t("guide.analyseErstellen.blocks.1.items.4"),
+                        t("guide.analyseErstellen.blocks.1.items.5"),
+                        t("guide.analyseErstellen.blocks.1.items.6"),
+                        t("guide.analyseErstellen.blocks.1.items.7"),
+                        t("guide.analyseErstellen.blocks.1.items.8")
+                    ]
+                },
+                {
+                    type: "p",
+                    text: t("guide.analyseErstellen.blocks.2.text")
+                },
+                {
+                    type: "ul",
+                    items: [
+                        t("guide.analyseErstellen.blocks.3.items.1"),
+                        t("guide.analyseErstellen.blocks.3.items.2"),
+                        t("guide.analyseErstellen.blocks.3.items.3"),
+                        t("guide.analyseErstellen.blocks.3.items.4"),
+                        t("guide.analyseErstellen.blocks.3.items.5"),
+                        t("guide.analyseErstellen.blocks.3.items.6")
                     ]
                 }
             ]
@@ -43,66 +60,71 @@ export const GUIDE = {
 
         {
             id: "zeitliche-entwicklung",
-            heading: "Zeitliche Entwicklung",
+            heading: t("guide.zeitlicheEntwicklung.heading"),
             blocks: [
                 {
                     type: "p",
-                    text: "Über die Zeitachsenfunktion können weitere Untersuchungsjahre ergänzt werden. Im Animationsmodus und in der Verlaufsanalyse lassen sich die Entwicklungen visualisieren."
+                    text: t("guide.zeitlicheEntwicklung.blocks.1.text")
                 }
             ]
         },
 
         {
             id: "praesentationsmodus",
-            heading: "Präsentationsmodus",
+            heading: t("guide.praesentationsmodus.heading"),
             blocks: [
                 {
                     type: "p",
-                    text: "Im Präsentationsmodus kannst du deine Anmerkungen direkt mit dem HEFF-Diagramm verbinden. Vorhandene Notizen werden automatisch angezeigt und können individuell ausgeblendet werden."
+                    text: t("guide.praesentationsmodus.blocks.1.text")
                 }
             ]
         },
 
         {
             id: "projekte-speichern",
-            heading: "Projekte speichern",
+            heading: t("guide.projekteSpeichern.heading"),
             blocks: [
                 {
                     type: "p",
-                    text: "Dein Projekt wird lokal im Browser gespeichert. Über **Projekt speichern** kannst du zusätzlich eine JSON-Datei sichern und später wieder öffnen."
+                    text: t("guide.projekteSpeichern.blocks.1.text")
                 }
             ]
         },
 
         {
             id: "darstellungen-exportieren",
-            heading: "Darstellungen exportieren",
+            heading: t("guide.darstellungenExportieren.heading"),
             blocks: [
                 {
                     type: "p",
-                    text: "Über **Grafik exportieren** speicherst du eine einzelne Grafik als PNG oder SVG. Im selben Fenster lädst du mit **Alle Grafiken als ZIP** sämtliche Netzdiagramme, Dreiecke und das Verlaufsdiagramm mit einem Klick herunter: jede Grafik bleibt eine eigene Datei, gesammelt in einer ZIP-Datei. Über **Analyse exportieren** erzeugst du den Bericht als fertige PDF-Datei, die direkt heruntergeladen wird. Ein Druckfenster ist dafür nicht nötig."
+                    text: t("guide.darstellungenExportieren.blocks.1.text")
                 }
             ]
         },
 
         {
             id: "eigene-netzdiagramme",
-            heading: "Eigene Netzdiagramme",
+            heading: t("guide.eigeneNetzdiagramme.heading"),
             blocks: [
                 {
                     type: "p",
-                    text: "Auf der Seite **Eigene Netzdiagramme** gestaltest du frei benannte Netzdiagramme, zum Beispiel für verschiedene Zeitpunkte oder Szenarien. Alle Diagramme bleiben in deinem Browser gespeichert."
+                    text: t("guide.eigeneNetzdiagramme.blocks.1.text")
                 },
                 {
                     type: "ul",
                     items: [
-                        "**Mehrere Diagramme**: Mit **Neues Diagramm** legst du ein weiteres Diagramm an (gleiche Darstellung, Werte in der Mitte), mit **Duplizieren** kopierst du ein Diagramm samt Werten. Jedes Diagramm hat eine eigene Bezeichnung, eigene Werte und eigene Einstellungen.",
-                        "**Ansicht wählen**: Unter *Diagramme und Ansicht* im Menü rechts stellst du ein, ob alle Diagramme **untereinander** erscheinen oder immer nur **eines** mit Auswahl per Dropdown.",
-                        "**Einstellungen**: Das Menü rechts gilt immer für das Diagramm mit dunklem Rahmen. Ein Klick auf ein Diagramm oder auf **Einstellungen** wählt es aus. **Darstellung auf alle Diagramme übertragen** gleicht Farben, Linien und Schrift an; Werte und Namen bleiben unverändert.",
-                        "**Ausgangslage**: Der Kreis der Ausgangslage wird standardmäßig mit dickerer Linie hervorgehoben. Unter *Ausgangslage* kannst du die Hervorhebung ausschalten oder die Linienstärke ändern.",
-                        "**Sektoren**: Unter *Sektoren* teilst du den Kreis in farbige Bereiche. Du legst Anzahl, Namen, Farben und die Zahl der Kategorien je Sektor fest.",
-                        "**Verbindungslinien**: Die Linien folgen dem Kreis. Sind alle Werte maximal, liegt die Linie genau auf dem äußeren Kreis. Alternativ gibt es gerade und abgerundete Verbindungen.",
-                        "**Speichern**: **Als PNG** und **Als SVG** speichern das gewählte Diagramm, **Alle Grafiken (ZIP)** alle Diagramme als einzelne Dateien, **PDF erstellen** ein Dokument mit einer Seite je Diagramm."
+                        t("guide.eigeneNetzdiagramme.blocks.2.items.1"),
+                        t("guide.eigeneNetzdiagramme.blocks.2.items.2"),
+                        t("guide.eigeneNetzdiagramme.blocks.2.items.3"),
+                        t("guide.eigeneNetzdiagramme.blocks.2.items.4"),
+                        t("guide.eigeneNetzdiagramme.blocks.2.items.5"),
+                        t("guide.eigeneNetzdiagramme.blocks.2.items.6"),
+                        t("guide.eigeneNetzdiagramme.blocks.2.items.7"),
+                        t("guide.eigeneNetzdiagramme.blocks.2.items.8"),
+                        t("guide.eigeneNetzdiagramme.blocks.2.items.9"),
+                        t("guide.eigeneNetzdiagramme.blocks.2.items.10"),
+                        t("guide.eigeneNetzdiagramme.blocks.2.items.11"),
+                        t("guide.eigeneNetzdiagramme.blocks.2.items.12")
                     ]
                 }
             ]
@@ -110,72 +132,123 @@ export const GUIDE = {
 
         {
             id: "bewertungshilfe",
-            heading: "Bewertungshilfe",
+            heading: t("guide.bewertungshilfe.heading"),
             blocks: [
                 {
                     type: "p",
-                    text: "Über **Bewertungshilfe öffnen** findest du zum gewählten Kriterium passende Indikatoren, Bewertungsbeispiele von +5 bis −5 und Vorschläge für Datenquellen."
+                    text: t("guide.bewertungshilfe.blocks.1.text")
                 }
             ]
         },
 
         {
+            id: "kriterien-set",
+            heading: t("guide.kriterienSet.heading"),
+            blocks: [
+                { type: "p", text: t("guide.kriterienSet.blocks.1.text") },
+                { type: "ul", items: [
+                    t("guide.kriterienSet.blocks.2.items.1"),
+                    t("guide.kriterienSet.blocks.2.items.2"),
+                    t("guide.kriterienSet.blocks.2.items.3"),
+                    t("guide.kriterienSet.blocks.2.items.4"),
+                    t("guide.kriterienSet.blocks.2.items.5"),
+                    t("guide.kriterienSet.blocks.2.items.6")
+                ] }
+            ]
+        },
+
+        {
+            id: "gemeinsam-arbeiten",
+            heading: t("guide.gemeinsamArbeiten.heading"),
+            blocks: [
+                { type: "p", text: t("guide.gemeinsamArbeiten.blocks.1.text") },
+                { type: "ul", items: [
+                    t("guide.gemeinsamArbeiten.blocks.2.items.1"),
+                    t("guide.gemeinsamArbeiten.blocks.2.items.2"),
+                    t("guide.gemeinsamArbeiten.blocks.2.items.3")
+                ] }
+            ]
+        },
+
+        {
+            id: "lehrkraefte",
+            heading: t("guide.lehrkraefte.heading"),
+            blocks: [
+                { type: "p", text: t("guide.lehrkraefte.blocks.1.text") },
+                { type: "ul", items: [
+                    t("guide.lehrkraefte.blocks.2.items.1"),
+                    t("guide.lehrkraefte.blocks.2.items.2"),
+                    t("guide.lehrkraefte.blocks.2.items.3"),
+                    t("guide.lehrkraefte.blocks.2.items.4"),
+                    t("guide.lehrkraefte.blocks.2.items.5"),
+                    t("guide.lehrkraefte.blocks.2.items.6"),
+                    t("guide.lehrkraefte.blocks.2.items.7"),
+                    t("guide.lehrkraefte.blocks.2.items.8"),
+                    t("guide.lehrkraefte.blocks.2.items.9")
+                ] }
+            ]
+        },
+
+        {
             id: "funktionsuebersicht",
-            heading: "Wo finde ich welche Funktion?",
+            heading: t("guide.funktionsuebersicht.heading"),
             blocks: [
                 {
                     type: "h3",
-                    text: "Hauptnavigation (oben auf jeder Seite)"
+                    text: t("guide.funktionsuebersicht.blocks.1.text")
                 },
                 {
                     type: "ul",
                     items: [
-                        "**Standardmodell** und **Eigene Netzdiagramme**: die beiden Werkzeuge. Die aktuell geöffnete Seite ist hervorgehoben.",
-                        "**Anleitung**: diese Seite.",
-                        "**Hintergrund**: Über das HEFF-Modell, Methodik, Bewertungskriterien und Grenzen des Modells.",
-                        "Auf Smartphone und Tablet erreichst du dieselben Punkte über die Schaltfläche **Menü**. Ein Klick auf **HEFF-Modell** führt jederzeit zur Startseite."
+                        t("guide.funktionsuebersicht.blocks.2.items.1"),
+                        t("guide.funktionsuebersicht.blocks.2.items.2"),
+                        t("guide.funktionsuebersicht.blocks.2.items.3"),
+                        t("guide.funktionsuebersicht.blocks.2.items.4")
                     ]
                 },
                 {
                     type: "h3",
-                    text: "Projekt (Werkzeugleiste unter dem Seitentitel)"
+                    text: t("guide.funktionsuebersicht.blocks.3.text")
                 },
                 {
                     type: "ul",
                     items: [
-                        "**Projekt öffnen** / **Projekt speichern**: Analyse als Datei sichern und wieder laden.",
-                        "**Analyse exportieren**: wissenschaftlicher Bericht als PDF.",
-                        "**Meine Destinationen**: gespeicherte Destinationen verwalten und vergleichen.",
-                        "**Projekt zurücksetzen**: löscht alle Eingaben (vorher speichern)."
+                        t("guide.funktionsuebersicht.blocks.4.items.1"),
+                        t("guide.funktionsuebersicht.blocks.4.items.2"),
+                        t("guide.funktionsuebersicht.blocks.4.items.3"),
+                        t("guide.funktionsuebersicht.blocks.4.items.4")
                     ]
                 },
                 {
                     type: "h3",
-                    text: "Ansichten (Reiter)"
+                    text: t("guide.funktionsuebersicht.blocks.5.text")
                 },
                 {
                     type: "ul",
                     items: [
-                        "**Bearbeitungsmodus**: Bewertungen eingeben, Punkte verschieben, Zeitpunkte anlegen.",
-                        "**Animationsmodus**: die Entwicklung zwischen den Untersuchungsjahren abspielen.",
-                        "**Verlaufsanalyse**: ausgewählte Kriterien über die Jahre vergleichen.",
-                        "**Präsentation**: Diagramm und Anmerkungen gemeinsam darstellen."
+                        t("guide.funktionsuebersicht.blocks.6.items.1"),
+                        t("guide.funktionsuebersicht.blocks.6.items.2"),
+                        t("guide.funktionsuebersicht.blocks.6.items.3"),
+                        t("guide.funktionsuebersicht.blocks.6.items.4")
                     ]
                 },
                 {
                     type: "h3",
-                    text: "Diagramm (über dem Netzdiagramm)"
+                    text: t("guide.funktionsuebersicht.blocks.7.text")
                 },
                 {
                     type: "ul",
                     items: [
-                        "**Kategorien**: eigene Kriterien statt der Tourismusfolgen verwenden.",
-                        "**Darstellung anpassen**: Farben und Linienstärken ändern.",
-                        "**Grafik exportieren**: Netzdiagramm, Dreieck, Verlauf und Präsentation als PNG oder SVG, Daten als CSV, Animation als Video. Mit **Alle Grafiken als ZIP** laden sich alle Grafiken des Projekts als einzelne Dateien in einer ZIP-Datei.",
-                        "**Pfeile**: Änderungen rückgängig machen oder wiederholen."
+                        t("guide.funktionsuebersicht.blocks.8.items.1"),
+                        t("guide.funktionsuebersicht.blocks.8.items.2"),
+                        t("guide.funktionsuebersicht.blocks.8.items.3"),
+                        t("guide.funktionsuebersicht.blocks.8.items.4")
                     ]
                 }
             ]
         }
     ]
-};
+});
+
+// In der gewählten Sprache der Seite
+export const GUIDE = buildGuide(current);

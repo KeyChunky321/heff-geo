@@ -1,10 +1,12 @@
-import { pine, teal, lavender } from "./palette.js";
+import { createStyleSheet } from "./dom-style.js";
+
 import {
     CRITERIA,
     DIMENSIONS
 } from "./criteria.js";
 
 import {
+    DENSE_LABELS,
     renderRadar
 } from "./radar.js";
 
@@ -13,8 +15,19 @@ import {
 } from "./triangle.js";
 
 import {
-    loadProject
+    peekProject
 } from "./storage.js";
+
+import {
+    calculateAllDimensions,
+    coverageNote,
+    setLabelOf,
+    symptomsActive,
+    unitContext
+} from "./model.js";
+
+import { downloadSlidesPdf } from "./presentation-pdf.js";
+import { t } from "./t.js";
 
 const SVG_NS =
     "http://www.w3.org/2000/svg";
@@ -38,9 +51,10 @@ const presentationButton =
     document.createElement("button");
 
 presentationButton.type = "button";
+presentationButton.dataset.feature = "tab-presentation";
 
 presentationButton.textContent =
-    "Präsentation";
+    t("classes.presentation");
 
 presentationButton.setAttribute(
     "aria-pressed",
@@ -62,14 +76,14 @@ view.innerHTML = `
 
     <section class="panel">
 
-        <h2>Präsentation konfigurieren</h2>
+        <h2>${t("presentation.setUpPresentation")}</h2>
 
         <div class="presentation-settings">
 
             <div class="field">
 
                 <label for="presentation-year">
-                    Untersuchungsjahr
+                    ${t("timeline.studyYear")}
                 </label>
 
                 <select id="presentation-year">
@@ -80,30 +94,32 @@ view.innerHTML = `
             <div class="field">
 
                 <label for="presentation-selection">
-                    Auswahl der Anmerkungen
+                    ${t("presentation.selectionOfNotes")}
                 </label>
 
                 <select id="presentation-selection">
 
                     <option value="auto">
-                        Alle vorhandenen Anmerkungen
+                        ${t("presentation.allExistingNotes")}
                     </option>
 
                     <option value="manual">
-                        Kriterien individuell auswählen
+                        ${t("presentation.chooseIndividually", { context: unitContext() })}
                     </option>
 
                     <option value="none">
-                        Nur Diagramm
+                        ${t("presentation.chartOnly")}
                     </option>
 
                 </select>
+
+                <p id="presentation-many-hint" class="presentation-hint" hidden></p>
 
             </div>
 
         </div>
 
-        <h3>Anzuzeigende Informationen</h3>
+        <h3>${t("presentation.informationToShow")}</h3>
 
         <div class="presentation-information">
 
@@ -113,7 +129,7 @@ view.innerHTML = `
                        type="checkbox"
                        checked>
 
-                Ausgangssituation
+                ${t("pdf.initialSituation")}
 
             </label>
 
@@ -123,7 +139,7 @@ view.innerHTML = `
                        type="checkbox"
                        checked>
 
-                Situation im Untersuchungsjahr
+                ${t("pdf.situationInYear")}
 
             </label>
 
@@ -133,7 +149,7 @@ view.innerHTML = `
                        type="checkbox"
                        checked>
 
-                Begründung der Bewertung
+                ${t("pdf.justificationHeading")}
 
             </label>
 
@@ -142,17 +158,17 @@ view.innerHTML = `
         <details id="presentation-manual" hidden>
 
             <summary>
-                Kriterien individuell auswählen
+                ${t("presentation.chooseIndividually", { context: unitContext() })}
             </summary>
 
             <div class="presentation-actions">
 
                 <button id="presentation-all">
-                    Alle auswählen
+                    ${t("presentation.selectAll")}
                 </button>
 
                 <button id="presentation-none">
-                    Auswahl aufheben
+                    ${t("presentation.clearSelection")}
                 </button>
 
             </div>
@@ -163,13 +179,21 @@ view.innerHTML = `
 
         <hr class="presentation-divider">
 
+        <div class="presentation-export">
+            <button id="presentation-pdf" type="button">
+                ${t("presentation.saveAsDeck")}
+            </button>
+            <span id="presentation-pdf-status"
+                  role="status"></span>
+        </div>
+
         <label class="presentation-checkbox">
 
             <input id="presentation-show-triangle"
                    type="checkbox"
                    checked>
 
-            Nachhaltigkeitsdreieck anzeigen
+            ${t("presentation.showSustainabilityTriangle")}
 
         </label>
 
@@ -184,7 +208,7 @@ view.innerHTML = `
 
         <svg id="presentation-radar"
              role="img"
-             aria-label="HEFF-Präsentationsdiagramm">
+             aria-label="${t("presentation.heffPresentationChart")}">
 
         </svg>
 
@@ -196,21 +220,25 @@ view.innerHTML = `
         <div id="presentation-triangle-panel">
 
             <h3>
-                Nachhaltigkeitsdreieck
+                ${t("rating.triangle")}
             </h3>
 
             <svg id="presentation-triangle"
+                 role="img"
+                 aria-label="${t("rating.triangle")}"
                  viewBox="0 0 400 400">
             </svg>
+
+            <p id="presentation-coverage-note"
+               class="coverage-note"
+               role="note"
+               hidden></p>
 
         </div>
 
         <p class="hint">
 
-            Die graue Referenzlinie entspricht
-            dem Ausgangszustand. Positive Werte
-            kennzeichnen Verbesserungen,
-            negative Werte Verschlechterungen.
+            ${t("presentation.greyReferenceLine")}
 
         </p>
 
@@ -308,7 +336,7 @@ function formatScore(value) {
 
     if (!Number.isFinite(value)) {
 
-        return "Nicht bewertet";
+        return t("design.notRated");
     }
 
     return (value > 0 ? "+" : "") + value;
@@ -338,13 +366,13 @@ function getNotes(criterionId) {
         notes.push({
 
             label:
-                "Ausgangssituation" +
+                t("pdf.initialSituation") +
 
                 (project.baselineYear !== null
                     ? " · " + project.baselineYear
                     : ""),
 
-            shortLabel: "Ausgang",
+            shortLabel: t("presentation.start"),
 
             text: baseline.trim()
         });
@@ -358,13 +386,13 @@ function getNotes(criterionId) {
         notes.push({
 
             label:
-                "Situation" +
+                t("pdf.situation") +
 
                 (timepoint.year !== null
                     ? " · " + timepoint.year
                     : ""),
 
-            shortLabel: "Situation",
+            shortLabel: t("pdf.situation"),
 
             text: assessment.situation.trim()
         });
@@ -377,9 +405,9 @@ function getNotes(criterionId) {
 
         notes.push({
 
-            label: "Begründung",
+            label: t("pdf.justification"),
 
-            shortLabel: "Begründung",
+            shortLabel: t("pdf.justification"),
 
             text: assessment.justification.trim()
         });
@@ -482,6 +510,16 @@ function renderOptions() {
 
     options.replaceChildren();
 
+    // Viele Achsen (z. B. 37 Symptome): Alle Anmerkungen machen die Seite sehr lang und auf dem Smartphone klein.
+    const manyHint = view.querySelector("#presentation-many-hint");
+
+    if (manyHint) {
+
+        manyHint.hidden = !(CRITERIA.length > DENSE_LABELS && selectionSelect.value === "auto");
+
+        manyHint.textContent = t("presentation.longHint", { total: CRITERIA.length, context: unitContext() });
+    }
+
     manualPanel.hidden =
         selectionSelect.value !== "manual";
 
@@ -531,7 +569,7 @@ function renderOptions() {
                 criterion.name +
 
                 (count === 0
-                    ? " · Keine Notiz"
+                    ? ` · ${t("presentation.noNote")}`
                     : "");
 
             checkbox.disabled = count === 0;
@@ -860,7 +898,7 @@ function renderAnnotations(entries) {
 
                     rx: 10,
 
-                    fill: lavender,
+                    fill: "#ffffff",
 
                     stroke: entry.color,
 
@@ -908,13 +946,13 @@ function renderAnnotations(entries) {
 
                     fill: entry.value > 0
 
-                        ? pine
+                        ? "#29864f"
 
                         : entry.value < 0
 
-                            ? teal
+                            ? "#c74444"
 
-                            : teal
+                            : "#555555"
 
                 }, formatScore(entry.value))
             );
@@ -935,7 +973,7 @@ function renderAnnotations(entries) {
 
                         "font-weight": 700,
 
-                        fill: teal
+                        fill: "#555555"
 
                     }, section.label)
                 );
@@ -956,7 +994,7 @@ function renderAnnotations(entries) {
 
                             "font-size": 15,
 
-                            fill: teal
+                            fill: "#333333"
 
                         }, line)
                     );
@@ -988,17 +1026,13 @@ function renderPresentation() {
 
         project.destination ||
 
-        "Unbenannte Destination";
+        t("chart.unnamedDestination");
 
     subtitle.textContent =
 
-        "Ausgangsjahr: " +
+        t("presentation.baselineAndStudyYear", { festgelegt: project.baselineYear ?? t("pdf.notSet"), festgelegt2: timepoint.year ?? t("pdf.notSet") }) +
 
-        (project.baselineYear ?? "Nicht festgelegt") +
-
-        " · Untersuchungsjahr: " +
-
-        (timepoint.year ?? "Nicht festgelegt");
+        " · " + t("presentation.criteriaSet") + " " + setLabelOf(project);
 
     renderRadar(
 
@@ -1021,6 +1055,14 @@ function renderPresentation() {
 
         timepoint
     );
+
+    {
+        const note = view.querySelector("#presentation-coverage-note");
+
+        note.textContent = coverageNote(calculateAllDimensions(timepoint));
+
+        note.hidden = !note.textContent;
+    }
 
     trianglePanel.hidden =
         !triangleCheckbox.checked;
@@ -1095,22 +1137,16 @@ function renderPresentation() {
 
     summary.textContent = entries.length > 0
 
-        ? entries.length +
+        ? t("presentation.notesShown", { count: entries.length, context: unitContext() })
 
-          " Kriterien mit eingeblendeten " +
-
-          "Anmerkungen. Die vollständigen Texte " +
-
-          "stehen unter dem Diagramm."
-
-        : "Keine Anmerkungen eingeblendet.";
+        : t("presentation.noNotesShown");
 }
 
 // Projekt laden
 
 function updateProject() {
 
-    project = loadProject();
+    project = peekProject();
 
     if (previousProjectId !== project.id) {
 
@@ -1161,7 +1197,7 @@ function updateProject() {
         option.value = point.id;
 
         option.textContent =
-            point.year ?? "Ohne Jahreszahl";
+            point.year ?? t("timeline.noYear");
 
         yearSelect.appendChild(option);
     });
@@ -1179,25 +1215,9 @@ function showPresentation() {
 
     if (animationContainer.inert) return;
 
-    if (
-
-        document.getElementById("save-status")
-
-            .classList.contains("save-error")
-
-    ) {
-
-        window.alert(
-
-            "Das Projekt konnte nicht " +
-
-            "gespeichert werden."
-        );
-
-        return;
-    }
-
     editButton.click();
+
+    document.body.dataset.view = "presentation";
 
     document.querySelector(".intro")
         .classList.add("intro-compact");
@@ -1323,6 +1343,49 @@ yearSelect.addEventListener("change", () => {
     });
 });
 
+// Foliensatz als PDF: gleiche Auswahl wie die Vorschau (Jahr, Anmerkungen, Dreieck)
+
+view.querySelector("#presentation-pdf").addEventListener("click", async event => {
+
+    const exportButton = event.currentTarget;
+    const status = view.querySelector("#presentation-pdf-status");
+    const timepoint = getTimepoint();
+
+    if (!timepoint) return;
+
+    exportButton.disabled = true;
+    status.textContent = t("presentation.creatingSlideDeck");
+
+    try {
+
+        const entries = selectionSelect.value === "none" ? [] : CRITERIA
+            .filter(criterion => selectionSelect.value === "auto" || selectedCriteria.has(criterion.id))
+            .map(criterion => ({
+                criterion,
+                value: timepoint.assessments[criterion.id].value,
+                notes: getNotes(criterion.id)
+            }))
+            .filter(entry => entry.notes.length > 0);
+
+        await downloadSlidesPdf({
+            project,
+            timepoint,
+            entries,
+            showTriangle: triangleCheckbox.checked
+        });
+
+        status.textContent = "";
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.textContent = t("presentation.creationFailed");
+    }
+
+    exportButton.disabled = false;
+});
+
 triangleCheckbox.addEventListener(
 
     "change",
@@ -1389,7 +1452,7 @@ observer.observe(animationContainer, {
 // Design
 
 const styles =
-    document.createElement("style");
+    createStyleSheet();
 
 styles.textContent = `
 
@@ -1417,14 +1480,14 @@ styles.textContent = `
 
         border: none;
 
-        border-top: 1px solid var(--border);
+        border-top: 1px solid #dfe3e8;
 
         margin: 20px 0 10px;
     }
 
     #presentation-view details {
 
-        border-top: 1px solid var(--border);
+        border-top: 1px solid #dfe3e8;
 
         padding-top: 15px;
 
@@ -1483,7 +1546,7 @@ styles.textContent = `
 
         flex-shrink: 0;
 
-        accent-color: var(--accent);
+        accent-color: #5383bb;
     }
 
     #presentation-output {
@@ -1500,7 +1563,7 @@ styles.textContent = `
 
     #presentation-subtitle {
 
-        color: var(--muted);
+        color: #5B6675;
     }
 
     #presentation-radar {
@@ -1531,7 +1594,7 @@ styles.textContent = `
 
         padding: 18px;
 
-        background: var(--background);
+        background: #f7f8fa;
 
         border-left: 4px solid;
 
@@ -1554,7 +1617,7 @@ styles.textContent = `
 
     .presentation-note-section {
 
-        border-top: 1px solid var(--border);
+        border-top: 1px solid #dfe3e8;
 
         margin-top: 14px;
 
@@ -1565,7 +1628,7 @@ styles.textContent = `
 
         font-size: 12px;
 
-        color: var(--muted);
+        color: #5B6675;
     }
 
     .presentation-note p {
@@ -1624,5 +1687,4 @@ styles.textContent = `
         }
     }
 `;
-
-document.head.appendChild(styles);
+

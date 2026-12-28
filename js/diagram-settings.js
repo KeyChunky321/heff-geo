@@ -1,28 +1,29 @@
-import { sky, mint, pine, teal, lavender, grid, border } from "./palette.js";
+import { t } from "./t.js";
 // Zentrale Darstellungseinstellungen für Netzdiagramm und Dreieck.
 // Werte werden im Browser gespeichert (Local Storage) und live angewendet.
 
 const KEY = "heff-diagram-style-v2";
 
 export const DEFAULTS = {
-    positive: "#29864f",
-    neutral: pine,
-    negative: "#c74444",
+    positive: "#35D05B",
+    neutral: "#999999",
+    negative: "#FF5252",
+    linePatterns: false,
     lineWidth: 3,
-    pointColor: teal,
-    emptyPointFill: lavender,
+    pointColor: "#111111",
+    emptyPointFill: "#FFFFFF",
     pointSize: 8,
-    selectColor: teal,
-    gridColor: grid,
+    selectColor: "#3869A5",
+    gridColor: "#DDDDDD",
     gridWidth: 0.8,
-    zeroColor: pine,
+    zeroColor: "#999999",
     zeroWidth: 3,
-    axisColor: border,
+    axisColor: "#BFC5CC",
     axisWidth: 1,
-    dim_economy: sky,
-    dim_ecology: mint,
-    dim_society: pine,
-    triangleColor: teal,
+    dim_economy: "#2563A6",
+    dim_ecology: "#25834E",
+    dim_society: "#D58A26",
+    triangleColor: "#3869A5",
     triangleWidth: 2.5
 };
 
@@ -33,7 +34,9 @@ function sanitize(raw) {
     if (!raw || typeof raw !== "object") return result;
     for (const [key, fallback] of Object.entries(DEFAULTS)) {
         const value = raw[key];
-        if (typeof fallback === "string") {
+        if (typeof fallback === "boolean") {
+            result[key] = value === true;
+        } else if (typeof fallback === "string") {
             if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) result[key] = value;
         } else if (Number.isFinite(value)) {
             result[key] = Math.min(20, Math.max(0.1, value));
@@ -44,12 +47,7 @@ function sanitize(raw) {
 
 let current;
 try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    if (String(saved?.positive).toLowerCase() === mint && String(saved?.negative).toLowerCase() === teal) {
-        saved.positive = DEFAULTS.positive;
-        saved.negative = DEFAULTS.negative;
-    }
-    current = sanitize(saved);
+    current = sanitize(JSON.parse(localStorage.getItem(KEY)));
 } catch {
     current = { ...DEFAULTS };
 }
@@ -58,7 +56,7 @@ function persist() {
     try {
         localStorage.setItem(KEY, JSON.stringify(current));
     } catch (error) {
-        console.error("Darstellung konnte nicht gespeichert werden:", error);
+        console.error(t("graphics.displaySaveFailed"), error);
     }
 }
 

@@ -1,4 +1,5 @@
 import { FEATURES } from "./features.js";
+import { t } from "./t.js";
 
 // Zentrale Seitenstruktur der Website.
 // Einzige Quelle für Hauptnavigation, Fußbereich und „Weiterlesen“-Links.
@@ -6,35 +7,35 @@ import { FEATURES } from "./features.js";
 
 // Werkzeuge: die Arbeitsseiten (Hauptnavigation, immer sichtbar).
 // Das Individualmodell erscheint nur, wenn es in js/features.js eingeschaltet ist.
-const INDIVIDUAL_TOOL = { file: "individual.html", name: "Individualmodell", description: "Individuelle Ausgangssituation" };
+const INDIVIDUAL_TOOL = { file: "individual.html", get name() { return t("pages.individual.name"); }, get description() { return t("pages.individual.description"); } };
 
 export const TOOLS = [
-    { file: "index.html", name: "Standardmodell", description: "Relative Entwicklungsbewertung" },
+    { file: "index.html", get name() { return t("pages.standard.name"); }, get description() { return t("pages.standard.description"); } },
     ...(FEATURES.individualModel ? [INDIVIDUAL_TOOL] : []),
-    { file: "diagramm.html", name: "Eigene Netzdiagramme", description: "Mehrere frei gestaltbare Netzdiagramme mit eigenen Kategorien" }
+    { file: "diagramm.html", get name() { return t("pages.netChart.name"); }, get description() { return t("pages.netChart.description"); } }
 ];
 
 // Anleitung: eigener Hauptmenüpunkt, weil sie am häufigsten gebraucht wird.
 export const GUIDE_PAGE = {
     file: "anleitung.html",
-    name: "Anleitung",
-    title: "Bedienungsanleitung",
-    description: "So arbeitest du mit dem HEFF-Modell"
+    get name() { return t("pages.guide.name"); },
+    get title() { return t("pages.guide.title"); },
+    get description() { return t("pages.guide.description"); }
 };
 
 // Hintergrund: Aufklappmenü mit den inhaltlich zusammengehörenden Erklärseiten.
 export const BACKGROUND = [
-    { file: "ueber-das-modell.html", name: "Über das HEFF-Modell", description: "Ziele und Aufbau des Modells" },
-    { file: "methodik.html", name: "Methodik", description: "Bewertungsskala und Berechnung" },
-    { file: "kriterien.html", name: "Bewertungskriterien", description: "Definitionen, Indikatoren und Beispiele" },
-    { file: "grenzen.html", name: "Grenzen des Modells", description: "Was das Modell nicht leisten kann" }
+    { file: "ueber-das-modell.html", get name() { return t("pages.about.name"); }, get description() { return t("pages.about.description"); } },
+    { file: "methodik.html", get name() { return t("pages.method.name"); }, get description() { return t("pages.method.description"); } },
+    { file: "kriterien.html", get name() { return t("pages.criteria.name"); }, get description() { return t("pages.criteria.description"); } },
+    { file: "grenzen.html", get name() { return t("pages.limits.name"); }, get description() { return t("pages.limits.description"); } }
 ];
 
 // Fußbereich: Unterstützung und rechtliche Angaben.
 export const FOOTER_LINKS = [
-    { file: "support.html", name: "Feedback & Support" },
-    { file: "impressum.html", name: "Impressum" },
-    { file: "datenschutz.html", name: "Datenschutz" }
+    { file: "support.html", get name() { return t("pages.support.name"); } },
+    { file: "impressum.html", get name() { return t("pages.imprint.name"); } },
+    { file: "datenschutz.html", get name() { return t("pages.privacy.name"); } }
 ];
 
 // Alle Seiten mit Namen, zum Nachschlagen (z. B. für „Weiterlesen“).

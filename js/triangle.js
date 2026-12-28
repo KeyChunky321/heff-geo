@@ -1,7 +1,9 @@
-import { pine, teal, lavender, grid, border } from "./palette.js";
-import { calculateAllDimensions } from "./model.js";
+import { decimal } from "./locale.js";
+
+import { calculateAllDimensions, hasLowCoverage, lowCoverageHint } from "./model.js";
 import { DIMENSIONS } from "./criteria.js";
 import { getStyle } from "./diagram-settings.js";
+import { t } from "./t.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -36,19 +38,19 @@ function getPoint(index, value) {
 
 function getColor(value) {
 
-    if (value === null) return pine;
-    if (value > 0) return pine;
-    if (value < 0) return teal;
+    if (value === null) return "#aaaaaa";
+    if (value > 0) return "#29864f";
+    if (value < 0) return "#c74444";
 
-    return pine;
+    return "#888888";
 }
 
 function formatValue(value) {
 
-    if (value === null) return "Nicht bewertet";
+    if (value === null) return t("design.notRated");
 
     return (value > 0 ? "+" : "")
-        + value.toFixed(1).replace(".", ",");
+        + decimal(value.toFixed(1));
 }
 
 export function renderTriangle(svg, timepoint) {
@@ -58,6 +60,18 @@ export function renderTriangle(svg, timepoint) {
     const s = getStyle();
 
     const results = calculateAllDimensions(timepoint);
+
+    // Beschreibung für Screenreader: Mittelwerte der Dimensionen als Text
+
+    svg.setAttribute("role", "img");
+
+    svg.setAttribute(
+        "aria-label",
+        t("rating.triangle") + ". " + results.map(result =>
+            `${result.name}: ${formatValue(result.average)}`
+            + (result.average === null ? "" : ` (${t("triangle.assessedCount", { assessed: result.assessed, total: result.total })}${hasLowCoverage(result) ? ", " + t("labels.lowDataCoverage") : ""})`)
+        ).join("; ")
+    );
 
     // Hintergrund und Bewertungsskala
 
@@ -74,7 +88,7 @@ export function renderTriangle(svg, timepoint) {
         svg.appendChild(element("polygon", {
             points: points,
             fill: "none",
-            stroke: value === 0 ? pine : grid,
+            stroke: value === 0 ? "#888888" : "#dddddd",
             "stroke-width": value === 0 ? 2 : 0.8,
             "stroke-dasharray": value === 0
                 ? "5 4"
@@ -93,7 +107,7 @@ export function renderTriangle(svg, timepoint) {
             y1: CENTER_Y,
             x2: outer.x,
             y2: outer.y,
-            stroke: border,
+            stroke: "#cccccc",
             "stroke-width": 1
         }));
     });
@@ -132,7 +146,7 @@ export function renderTriangle(svg, timepoint) {
             cy: point.y,
             r: 6,
             fill: getColor(result.average),
-            stroke: lavender,
+            stroke: "#ffffff",
             "stroke-width": 1.5
         }));
     });
@@ -197,11 +211,24 @@ export function renderTriangle(svg, timepoint) {
             y: position.y + 36,
             "text-anchor": "middle",
             "font-size": 10,
-            fill: pine
+            fill: "#777777"
         });
 
+        // Weniger als drei bewertete Kriterien: auffällig markieren (Warnzeichen, fett, dunkles Gelb)
+
+        const low = hasLowCoverage(result);
+
         coverage.textContent =
-            `${result.assessed}/${result.total} bewertet`;
+            `${low ? "⚠ " : ""}${t("labels.ratedCount", { rated: result.assessed, total: result.total })}`;
+
+        if (low) {
+            coverage.setAttribute("fill", "#92400E");
+            coverage.setAttribute("font-weight", "700");
+
+            const hint = element("title", {});
+            hint.textContent = lowCoverageHint();
+            coverage.appendChild(hint);
+        }
 
         svg.appendChild(coverage);
     });
@@ -213,11 +240,11 @@ export function renderTriangle(svg, timepoint) {
         y: 382,
         "text-anchor": "middle",
         "font-size": 11,
-        fill: pine
+        fill: "#64748B"
     });
 
     scaleLabel.textContent =
-        "Bewertungsskala: −5 bis +5";
+        t("triangle.ratingScale");
 
     svg.appendChild(scaleLabel);
 }

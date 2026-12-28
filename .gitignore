@@ -1,4 +1,3 @@
 node_modules/
-.impeccable/
-.agents/
-.vscode/
+dist/
+data/

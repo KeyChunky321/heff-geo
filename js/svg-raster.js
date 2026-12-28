@@ -1,4 +1,4 @@
-import { lavender } from "./palette.js";
+import { t } from "./t.js";
 // Gemeinsame Hilfen: SVG-Text in Bilddateien umwandeln (PNG) und Dateien herunterladen.
 // Wird vom Standardmodell (Sammel-Export, PDF) und von den eigenen Netzdiagrammen benutzt.
 
@@ -23,7 +23,7 @@ export function svgDimensions(svg) {
 // SVG-Element in einen eigenständigen Text mit fester Größe verwandeln.
 // Die Größe ist wichtig: Ohne width/height rastert der Browser SVG-Bilder in Standardgröße.
 
-export function serializeSvg(svg, { width, background = lavender } = {}) {
+export function serializeSvg(svg, { width, background = "#ffffff" } = {}) {
 
     const clone = svg.cloneNode(true);
     const size = svgDimensions(svg);
@@ -74,7 +74,7 @@ export async function markupToCanvas(markup, width, height, maxSide = 4096) {
 
             img.onload = () => resolve(img);
 
-            img.onerror = () => reject(new Error("Eine Grafik konnte nicht in ein Bild umgewandelt werden."));
+            img.onerror = () => reject(new Error(t("svgRaster.conversionFailed")));
 
             img.src = url;
         });
@@ -97,23 +97,6 @@ export async function markupToCanvas(markup, width, height, maxSide = 4096) {
     }
 }
 
-// SVG-Element → PNG (Blob) mit gewünschter Breite in Pixeln.
-
-export async function svgToPngBlob(svg, { width = 2400, background = lavender } = {}) {
-
-    const { markup, width: w, height: h } = serializeSvg(svg, { width, background });
-
-    const canvas = await markupToCanvas(markup, w, h);
-
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-
-    canvas.width = canvas.height = 0;
-
-    if (!blob) throw new Error("Das PNG konnte nicht erzeugt werden.");
-
-    return blob;
-}
-
 // SVG-Text (fertiges Markup mit Größe) → PNG (Blob).
 
 export async function markupToPngBlob(markup, width, height) {
@@ -124,7 +107,7 @@ export async function markupToPngBlob(markup, width, height) {
 
     canvas.width = canvas.height = 0;
 
-    if (!blob) throw new Error("Das PNG konnte nicht erzeugt werden.");
+    if (!blob) throw new Error(t("svgRaster.pngFailed"));
 
     return blob;
 }
@@ -154,7 +137,7 @@ export function downloadBlob(blob, name) {
 
 // Sinnvoller Dateiname: ohne Sonderzeichen, mit Bindestrichen.
 
-export function safeName(text, fallback = "Grafik") {
+export function safeName(text, fallback = t("graphics.graphic")) {
 
     const cleaned = String(text ?? "")
         .normalize("NFC")

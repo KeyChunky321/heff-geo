@@ -14,6 +14,9 @@ import {
     FOOTER_LINKS,
     currentFile
 } from "./site-map.js";
+import { t } from "./t.js";
+
+import { PAGE_FEATURES } from "./class-features.js";
 
 const current = currentFile();
 
@@ -55,6 +58,10 @@ function linkList(pages, options) {
     pages.forEach(page => {
 
         const item = create("li");
+        item.dataset.page = page.file;
+
+        // Klassen-Einstellungen: Lehrkräfte können einzelne Seiten ausblenden (js/class-config.js)
+        if (PAGE_FEATURES[page.file]) item.dataset.feature = PAGE_FEATURES[page.file];
 
         item.append(pageLink(page, options));
         list.append(item);
@@ -81,10 +88,10 @@ function buildHeader() {
     const header = create("header", "site-header");
     const inner = create("div", "site-header-inner");
 
-    const brand = create("a", "site-brand", "HEFF-Modell");
+    const brand = create("a", "site-brand", t("common.appName"));
 
     brand.href = "./index.html";
-    brand.title = "Zur Startseite";
+    brand.title = t("nav.home");
 
     // Menü-Schaltfläche (nur auf kleinen Bildschirmen sichtbar)
 
@@ -100,7 +107,7 @@ function buildHeader() {
              stroke-linecap="round" aria-hidden="true">
             <path d="M4 6 H20"/><path d="M4 12 H20"/><path d="M4 18 H20"/>
         </svg>
-        <span>Menü</span>
+        <span>${t("nav.menu")}</span>
     `;
 
     // Navigation
@@ -108,17 +115,21 @@ function buildHeader() {
     const nav = create("nav", "site-nav");
 
     nav.id = "site-nav-panel";
-    nav.setAttribute("aria-label", "Hauptnavigation");
+    nav.setAttribute("aria-label", t("nav.main"));
 
-    const tools = section("site-nav-tools", "Werkzeuge");
+    const tools = section("site-nav-tools", t("nav.tools"));
 
     tools.append(linkList(TOOLS, { withDescription: true }));
 
-    const help = section("site-nav-help", "Hilfe");
+    const help = section("site-nav-help", t("nav.help"));
+
+    // Ist die Anleitung für die Klasse ausgeblendet, verschwindet auch die Überschrift „Hilfe“ (sonst bliebe sie leer).
+    if (PAGE_FEATURES[GUIDE_PAGE.file]) help.dataset.feature = PAGE_FEATURES[GUIDE_PAGE.file];
 
     help.append(linkList([GUIDE_PAGE]));
 
-    const background = section("site-nav-dropdown", "Hintergrund");
+    const background = section("site-nav-dropdown", t("nav.background"));
+    background.dataset.feature = "background";
 
     const dropdownToggle = create("button", "site-nav-dropdown-toggle");
 
@@ -126,11 +137,9 @@ function buildHeader() {
     dropdownToggle.id = "site-nav-background-toggle";
     dropdownToggle.setAttribute("aria-expanded", "false");
     dropdownToggle.setAttribute("aria-controls", "site-nav-background");
-    const chevron = create("span", "site-nav-chevron");
-    chevron.setAttribute("aria-hidden", "true");
     dropdownToggle.append(
-        create("span", "", "Hintergrund"),
-        chevron
+        create("span", "", t("nav.background")),
+        create("span", "site-nav-chevron", "▾")
     );
 
     const backgroundList = linkList(BACKGROUND, { withDescription: true });
@@ -227,12 +236,12 @@ function buildFooter() {
     inner.append(create(
         "p",
         "site-footer-title",
-        "HEFF-Modell – Interaktive Tourismusfolgenanalyse"
+        t("nav.appSubtitle")
     ));
 
     const nav = create("nav");
 
-    nav.setAttribute("aria-label", "Weitere Informationen");
+    nav.setAttribute("aria-label", t("nav.more"));
 
     nav.append(linkList([GUIDE_PAGE, ...FOOTER_LINKS]));
 
@@ -259,7 +268,7 @@ function mount() {
         main.tabIndex = -1;
     }
 
-    const skip = create("a", "skip-link", "Zum Inhalt springen");
+    const skip = create("a", "skip-link", t("nav.skip"));
 
     skip.href = "#" + (main?.id || "main-content");
 
@@ -277,3 +286,7 @@ function mount() {
 }
 
 mount();
+
+// Klassen-Einstellungen der Lehrkraft (blendet Funktionen aus, falls eine Klasse gewählt ist)
+import "./class-config.js";
+import "./page-language.js";

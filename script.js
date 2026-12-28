@@ -1,19 +1,23 @@
 
-import { CRITERIA, DIMENSIONS } from "./js/criteria.js";
-import { createCriterionGuide, METHODOLOGY } from "./js/methodology.js";
+import { CRITERIA, DIMENSIONS, syncCriteria } from "./js/criteria.js";
+import { escapeHtml } from "./js/escape.js";
 
 import {
     createProject,
+    ensureCriteria,
     getActiveTimepoint,
-    setAssessmentValue
+    setAssessmentValue,
+    calculateAllDimensions,
+    coverageNote,
+    unitContext
 } from "./js/model.js";
 
-import { renderRadar } from "./js/radar.js";
+import { renderRadar, renderRadarKey } from "./js/radar.js";
 import { renderTriangle } from "./js/triangle.js";
 import { onStyleChange } from "./js/diagram-settings.js";
 
 import {
-    saveProject,
+    scheduleSave,
     loadProject,
     clearSavedProject
 } from "./js/storage.js";
@@ -37,6 +41,9 @@ import {
 import {
     createAnimation
 } from "./js/animation.js";
+
+import { forcedSet } from "./js/class-set.js";
+import { t } from "./js/t.js";
 
 const project = loadProject();
 
@@ -72,32 +79,33 @@ const resetButton = document.createElement("button");
 
 resetButton.id = "reset-project";
 resetButton.type = "button";
-resetButton.textContent = "Projekt zurücksetzen";
-resetButton.className = "heff-danger";
+resetButton.textContent = t("home.resetProject");
 
-document.getElementById("project-actions")
+document.querySelector(".header")
     .appendChild(resetButton);
 
-// Automatische Speicherung
+// Automatische Speicherung (gebündelt, siehe js/storage.js)
 
-function persistProject() {
-
-    const success = saveProject(project);
+function showSaveResult(success) {
 
     const status =
         document.getElementById("save-status");
 
-    if (status) {
+    if (!status) return;
 
-        status.textContent = success
-            ? "Automatisch gespeichert"
-            : "Speichern fehlgeschlagen";
+    status.textContent = success
+        ? t("home.savedAutomatically")
+        : t("home.browserSaveFailed");
 
-        status.classList.toggle(
-            "save-error",
-            !success
-        );
-    }
+    status.classList.toggle(
+        "save-error",
+        !success
+    );
+}
+
+function persistProject() {
+
+    scheduleSave(project, showSaveResult);
 }
 
 // Diagramme aktualisieren
@@ -116,10 +124,31 @@ function updateRadar() {
         endDrag
     );
 
+    renderRadarKey(
+        document.getElementById("radar-key"),
+        selectCriterion,
+        selectedCriterionId
+    );
+
     renderTriangle(
         triangle,
         getActiveTimepoint(project)
     );
+
+    updateCoverageNote(getActiveTimepoint(project));
+}
+
+// Hinweis bei geringer Datenabdeckung unter dem Nachhaltigkeitsdreieck
+
+function updateCoverageNote(timepoint) {
+
+    const note = document.getElementById("coverage-note");
+
+    if (!note) return;
+
+    note.textContent = coverageNote(calculateAllDimensions(timepoint));
+
+    note.hidden = !note.textContent;
 }
 
 // Bewertungen verändern
@@ -184,14 +213,7 @@ function selectCriterion(criterionId) {
 // Bewertungsbereich
 
 // Eigene Kategorien stammen aus dem Browser-Speicher oder aus Projektdateien:
-// Text darf nie als HTML interpretiert werden.
-function escapeHtml(text) {
-
-    return String(text ?? "").replace(
-        /[&<>"']/g,
-        character => "&#" + character.charCodeAt(0) + ";"
-    );
-}
+// Text darf nie als HTML interpretiert werden (escapeHtml aus js/escape.js).
 
 function updateAssessment() {
 
@@ -214,24 +236,32 @@ function updateAssessment() {
                 </option>`).join("")}
         </optgroup>`).join("");
 
+    // Das gewählte Kriterium steht am Bewertungsbereich: darauf stützt sich die Bewertungshilfe (js/navigation.js).
+    assessment.dataset.criterionId = criterion.id;
+
     assessment.innerHTML = `
 
-        <label for="criterion-select">Kriterium auswählen</label>
+<label for="criterion-select">${t("rating.selectCriterion", { context: unitContext() })}</label>
 
         <select id="criterion-select">${criterionOptions}</select>
 
-        <p>
-            ${criterion.id} ·
-            ${timepoint.year ?? "Ohne Jahreszahl"}
+        <p class="assessment-context">
+            ${escapeHtml(criterion.id)} ·
+            ${escapeHtml(timepoint.year == null ? t("timeline.noYear") : t("rating.studyYear", { year: timepoint.year }))}
+            ${project.baselineYear != null && project.baselineYear !== "" && timepoint.year != null ? escapeHtml(t("rating.comparedWithBaseline", { year: project.baselineYear })) : ""}
         </p>
 
         <h3>${escapeHtml(criterion.name)}</h3>
 
-        <label for="score">Bewertung</label>
+        ${criterion.hint ? `<p class="criterion-hint${criterion.ambiguous ? " ambiguous" : ""}" id="criterion-hint">${escapeHtml(criterion.hint)}</p>` : ""}
+
+        ${criterion.set === "symptoms" && criterion.description ? `<p class="criterion-description">${escapeHtml(criterion.description)}</p>` : ""}
+
+        <label for="score">${t("rating.rating")}</label>
 
         <select id="score">
 
-            <option value="">Nicht bewertet</option>
+            <option value="">${t("design.notRated")}</option>
 
             ${Array.from({ length: 11 }, (_, i) => {
 
@@ -248,26 +278,56 @@ function updateAssessment() {
         </select>
 
         <label for="baseline-note">
-            Ausgangssituation
+            ${t("pdf.initialSituation")}
         </label>
 
         <textarea id="baseline-note"></textarea>
 
         <label for="situation">
-            Situation im Untersuchungsjahr
+            ${t("pdf.situationInYear")}
         </label>
 
         <textarea id="situation"></textarea>
 
         <label for="justification">
-            Begründung der Bewertung
+            ${criterion.ambiguous ? t("rating.justificationAmbiguous") : t("rating.justification")}
         </label>
 
         <textarea id="justification"></textarea>
 
-        <label for="sources">Quellen</label>
+        <details class="phrase-help">
+            <summary>${t("home.sentenceStarters")}</summary>
+            <p class="phrase-help-intro">${t("home.starterHint")}</p>
+            <div class="phrase-list">
+                <button type="button" data-phrase="${escapeHtml(t("phrases.compared"))}">${t("home.phraseCompared")}</button>
+                <button type="button" data-phrase="${escapeHtml(t("phrases.seen"))}">${t("home.phraseSeen")}</button>
+                <button type="button" data-phrase="${escapeHtml(t("phrases.evidence"))}">${t("home.phraseEvidence")}</button>
+                <button type="button" data-phrase="${escapeHtml(t("phrases.affected"))}">${t("home.phraseAffected")}</button>
+                <button type="button" data-phrase="${escapeHtml(t("phrases.positive"))}">${t("home.phrasePositive")}</button>
+                <button type="button" data-phrase="${escapeHtml(t("phrases.negative"))}">${t("home.phraseNegative")}</button>
+                <button type="button" data-phrase="${escapeHtml(t("phrases.therefore"))}">${t("home.phraseTherefore")}</button>
+            </div>
+        </details>
 
-        <textarea id="sources"></textarea>
+        <label for="sources">${t("home.sources")}</label>
+
+        <textarea id="sources" placeholder="${t("home.sourcesPlaceholder")}"></textarea>
+
+        <details class="source-helper">
+            <summary>${t("home.sourceHelp")}</summary>
+            <p class="phrase-help-intro">${t("home.sourceFieldsHint")}</p>
+            <label for="source-author">${t("home.authorOrPublisher")}</label>
+            <input id="source-author" type="text" autocomplete="off">
+            <label for="source-title">${t("home.sourceTitle")}</label>
+            <input id="source-title" type="text" autocomplete="off">
+            <label for="source-year">${t("home.year")}</label>
+            <input id="source-year" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${t("home.yearExample")}">
+            <label for="source-url">${t("home.linkWebAddress")}</label>
+            <input id="source-url" type="url" autocomplete="off" placeholder="${t("home.websiteAddress")}">
+            <label class="source-date-option"><input id="source-date" type="checkbox" checked> ${t("home.sourceAccessDate")}</label>
+            <button type="button" id="source-add">${t("home.addSource")}</button>
+            <p id="source-message" class="source-message" role="status" hidden></p>
+        </details>
     `;
 
     document.getElementById("criterion-select")
@@ -293,16 +353,6 @@ function updateAssessment() {
 
     const baseline =
         document.getElementById("baseline-note");
-
-    if (METHODOLOGY[criterion.id]) {
-        const guide = document.createElement("details");
-        guide.id = "assessment-method-guide";
-
-        const summary = document.createElement("summary");
-        summary.textContent = "Bewertungshilfe";
-        guide.append(summary, createCriterionGuide(criterion.id));
-        document.querySelector('label[for="baseline-note"]').before(guide);
-    }
 
     baseline.value =
         project.baselineNotes[criterion.id];
@@ -589,23 +639,18 @@ function showPreview(timepoint, showNumbers) {
         assessment.dataset.mode = "preview";
 
         assessment.innerHTML = `
-            <h3>Animationsmodus</h3>
+            <h3>${t("home.animationMode")}</h3>
 
             <p>
-                Beide Diagramme zeigen momentan
-                die zeitliche Entwicklung.
+                ${t("home.trendsBothShown")}
             </p>
 
             <p>
-                Die ursprünglichen Bewertungen
-                bleiben unverändert gespeichert.
+                ${t("home.originalRatingsKept")}
             </p>
 
             <p>
-                Wähle einen Untersuchungszeitpunkt
-                oder klicke auf
-                „Zurück zur Bearbeitung“,
-                um deine Analyse weiterzubearbeiten.
+                ${t("home.selectTimepointHint")}
             </p>
         `;
     }
@@ -615,7 +660,49 @@ function showPreview(timepoint, showNumbers) {
 
 // Arbeitsbereich aktualisieren
 
+// Änderungen anderer Personen (gemeinsame Bearbeitung, js/collab.js): Anzeige aktualisieren,
+// ohne dass eine gerade laufende Eingabe oder ein Ziehen unterbrochen wird.
+
+let pointerIsDown = false;
+
+document.addEventListener("pointerdown", () => { pointerIsDown = true; }, true);
+document.addEventListener("pointerup", () => { pointerIsDown = false; refreshAfterRemote(); }, true);
+document.addEventListener("pointercancel", () => { pointerIsDown = false; refreshAfterRemote(); }, true);
+
+let remoteRefreshWaiting = false;
+
+function refreshAfterRemote() {
+
+    if (!remoteRefreshWaiting || pointerIsDown) return;
+
+    const active = document.activeElement;
+
+    // Wird gerade getippt, erst nach dem Verlassen des Feldes aktualisieren
+    if (active?.matches?.("textarea, input:not([type=checkbox]):not([type=radio]):not([type=range])") && active.closest("#assessment, .project-settings, #timeline-panel")) {
+        active.addEventListener("blur", refreshAfterRemote, { once: true });
+        return;
+    }
+
+    remoteRefreshWaiting = false;
+
+    // Der verlaufsbasierte Rückgängig-Speicher würde sonst Änderungen anderer zurücknehmen
+    clearHistory();
+
+    refreshWorkspace();
+}
+
+window.addEventListener("heff:remote-change", () => {
+    remoteRefreshWaiting = true;
+    refreshAfterRemote();
+});
+
 function refreshWorkspace() {
+
+    // Set oder Auswahl können sich geändert haben (zum Beispiel durch andere beim gemeinsamen Arbeiten)
+    syncCriteria(project);
+    ensureCriteria(project);
+
+    if (!CRITERIA.some(item => item.id === selectedCriterionId)) selectedCriterionId = CRITERIA[0].id;
 
     previewMode = false;
 
@@ -642,6 +729,27 @@ function refreshWorkspace() {
     updateTimeline();
     updateHistoryButtons();
 
+    animation?.refresh();
+}
+
+// Jahresänderung: Bewertungsbereich nicht neu aufbauen (sonst geht der erste Klick danach verloren),
+// sondern nur die Kontextzeile, das Diagramm und die Zeitachse aktualisieren.
+function refreshAfterYearChange() {
+
+    const tp = getActiveTimepoint(project);
+    const ctx = assessment.querySelector(".assessment-context");
+    const crit = CRITERIA.find(item => item.id === selectedCriterionId);
+
+    if (ctx && crit) {
+        ctx.textContent = crit.id + " · " +
+            (tp.year == null ? t("timeline.noYear") : t("rating.studyYear", { year: tp.year })) + " " +
+            (project.baselineYear != null && project.baselineYear !== "" && tp.year != null
+                ? t("rating.comparedWithBaseline", { year: project.baselineYear }) : "");
+    }
+
+    updateRadar();
+    updateTimeline();
+    updateHistoryButtons();
     animation?.refresh();
 }
 
@@ -677,7 +785,7 @@ baselineInput.addEventListener("change", () => {
     ) {
 
         baselineInput.setCustomValidity(
-            "Das Ausgangsjahr muss vor allen Untersuchungsjahren liegen."
+            t("home.baselineYearOrder")
         );
 
         baselineInput.reportValidity();
@@ -692,7 +800,7 @@ baselineInput.addEventListener("change", () => {
 
     project.baselineYear = year;
 
-    refreshWorkspace();
+    refreshAfterYearChange();
     persistProject();
 });
 
@@ -727,7 +835,7 @@ comparisonInput.addEventListener("change", () => {
         ) {
 
             comparisonInput.setCustomValidity(
-                "Bitte ein eindeutiges Jahr nach dem Ausgangsjahr eingeben."
+                t("home.yearUniqueAfterBaseline")
             );
 
             comparisonInput.reportValidity();
@@ -743,7 +851,7 @@ comparisonInput.addEventListener("change", () => {
 
     timepoint.year = year;
 
-    refreshWorkspace();
+    refreshAfterYearChange();
     persistProject();
 });
 
@@ -755,15 +863,7 @@ resetButton.addEventListener("click", () => {
 
     const confirmed = window.confirm(
 
-        "Gesamtes Projekt zurücksetzen?\n\n" +
-
-        "Alle Bewertungen, Untersuchungsjahre, " +
-
-        "Notizen und Quellen werden gelöscht.\n\n" +
-
-        "Dieser Vorgang kann nicht rückgängig " +
-
-        "gemacht werden."
+        t("home.confirmReset")
     );
 
     if (!confirmed) return;
@@ -773,13 +873,16 @@ resetButton.addEventListener("click", () => {
     if (!clearSavedProject()) {
 
         window.alert(
-            "Der gespeicherte Projektstand konnte nicht gelöscht werden."
+            t("home.savedProjectUnreadable")
         );
 
         return;
     }
 
-    const emptyProject = createProject();
+    // Ein neues Projekt beginnt mit dem Standard-Set; eine Klasse mit festem Set behält ihres (siehe js/criteria-set-panel.js)
+    const fixed = forcedSet();
+
+    const emptyProject = createProject(fixed);
 
     Object.keys(project).forEach(key => {
 
@@ -787,6 +890,9 @@ resetButton.addEventListener("click", () => {
     });
 
     Object.assign(project, emptyProject);
+
+    syncCriteria(project);
+    ensureCriteria(project);
 
     clearHistory();
 

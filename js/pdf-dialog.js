@@ -1,47 +1,87 @@
+import { locale } from "./locale.js";
+import { createStyleSheet } from "./dom-style.js";
 
-import { loadProject } from "./storage.js";
+import { peekProject } from "./storage.js";
+import { createChecklist } from "./export-checklist.js";
 
-import { CATEGORY_MODE } from "./criteria.js";
+import { CATEGORY_MODE, CRITERIA } from "./criteria.js";
+
+import { comparisonPlan, withSet } from "./set-compare.js";
+
+import { unitContext } from "./model.js";
 
 import {
     loadIndividualProject
-} from "./individual-storage.js";
+} from "./individual/individual-storage.js";
 
 import { downloadPDFReport } from "./pdf-report.js";
+import { t } from "./t.js";
 
 const individual =
     document.body.dataset.modelVariant === "B";
 
+const variant = (individual ? "B" : "A") +
+    (CATEGORY_MODE === "custom" ? "-custom" : "");
+
 const ANALYSIS = CATEGORY_MODE === "custom"
-    ? "Analyse"
-    : "Tourismusfolgenanalyse";
+    ? t("graphics.analysis")
+    : t("pdf.tourismImpactAnalysis");
+
+let comparisonProjects = [];
 
 export function openPDFDialog(projects, entries = []) {
 
+    // Bei mehreren Projekten nur mit demselben Kriterien-Set: sonst eine Meldung und kein Dialog (es wird nichts verändert).
+    const plan = projects.length > 1 ? comparisonPlan(projects, { individual }) : null;
+
+    if (plan && !plan.ok) {
+
+        alert(plan.reason);
+
+        return;
+    }
+
     const dialog = document.createElement("dialog");
 
+    // Hinweis, wenn noch nichts bewertet ist: der Bericht bestünde nur aus leeren Feldern.
+
+    // Gezählt werden nur Bewertungen der Kriterien, die der Bericht verwendet (bei mehreren Projekten die des Vergleichs).
+    const countedIds = new Set((plan?.criteria ?? CRITERIA).map(item => item.id));
+
+    const ratedCount = projects.reduce((sum, project) =>
+        sum + (project.timepoints ?? []).reduce((inner, timepoint) =>
+            inner + Object.entries(timepoint.assessments ?? {})
+
+                .filter(([id, assessment]) => countedIds.has(id) && Number.isInteger(assessment?.value)).length, 0), 0);
+
     dialog.id = "heff-pdf-dialog";
+
+    dialog.setAttribute("aria-labelledby", "heff-pdf-title");
 
     dialog.innerHTML = `
         <div class="heff-pdf-heading">
 
-            <h2>Analyse exportieren</h2>
+            <h2 id="heff-pdf-title">${t("graphicExport.exportAnalysis")}</h2>
 
             <button type="button"
                     data-action="close"
-                    aria-label="Schließen">×</button>
+                    aria-label="${t("teacher.close")}">×</button>
 
         </div>
 
+        ${ratedCount === 0
+            ? `<p class="heff-pdf-note" role="note">${t("pdf.noRatings", { context: plan ? (plan.set === "symptoms" ? "symptoms" : undefined) : unitContext() })}</p>`
+            : ""}
+
         <p class="heff-pdf-description">
-            Vollständiger wissenschaftlicher
-            Untersuchungsbericht als PDF
+            ${t("pdf.fullReport")}
         </p>
 
+        <div data-checklist></div>
         <div class="field">
 
             <label for="heff-report-title">
-                Titel der Untersuchung
+                ${t("pdf.investigationTitle")}
             </label>
 
             <input id="heff-report-title"
@@ -52,42 +92,42 @@ export function openPDFDialog(projects, entries = []) {
         <div class="field">
 
             <label for="heff-report-author">
-                Verfasser (optional)
+                ${t("pdf.authorOptional")}
             </label>
 
             <input id="heff-report-author"
                    type="text"
-                   placeholder="Vor- und Nachname">
+                   placeholder="${t("imprint.fullName")}">
 
         </div>
 
         <div class="field">
 
             <label for="heff-report-institution">
-                Schule / Institution (optional)
+                ${t("pdf.schoolInstitutionOptional")}
             </label>
 
             <input id="heff-report-institution"
                    type="text"
-                   placeholder="Name der Institution">
+                   placeholder="${t("pdf.institutionName")}">
 
         </div>
 
         <div class="field">
 
             <label for="heff-report-summary">
-                Abschließende Zusammenfassung (optional)
+                ${t("pdf.concludingSummaryOptional")}
             </label>
 
             <textarea id="heff-report-summary"
                       rows="5"
-                      placeholder="Fazit der Untersuchung …"></textarea>
+                      placeholder="${t("pdf.conclusionPlaceholder")}"></textarea>
 
         </div>
 
         <div class="heff-pdf-date">
 
-            <span>Erstellungsdatum</span>
+            <span>${t("pdf.dateCreated")}</span>
 
             <strong data-report-date></strong>
 
@@ -95,23 +135,22 @@ export function openPDFDialog(projects, entries = []) {
 
         <div class="heff-pdf-included">
 
-            <p>✓ Sämtliche Untersuchungsjahre</p>
+            <p>${t("pdf.allYearsStudied")}</p>
 
-            <p>✓ Kreisdiagramme und Nachhaltigkeitsdreiecke</p>
+            <p>${t("pdf.includesCharts")}</p>
 
-            <p>✓ Zeitliche Entwicklung</p>
+            <p>${t("pdf.developmentOverTime")}</p>
 
-            <p>✓ Bewertungen und Begründungen</p>
+            <p>${t("pdf.ratingsAndJustifications")}</p>
 
-            <p>✓ Nummeriertes Quellenverzeichnis</p>
+            <p>${t("pdf.includesSources")}</p>
 
-            <p>✓ Methodische Grundlagen</p>
+            <p>${t("pdf.includesMethod")}</p>
 
         </div>
 
         <p class="heff-pdf-description">
-            Das PDF wird lokal auf deinem Gerät erstellt und direkt als Datei
-            heruntergeladen. Bei vielen Untersuchungsjahren kann das einen Moment dauern.
+            ${t("pdf.createdLocally")}
         </p>
 
         <p data-report-error role="alert"></p>
@@ -120,7 +159,7 @@ export function openPDFDialog(projects, entries = []) {
                 data-action="export"
                 class="heff-pdf-confirm">
 
-            PDF erstellen
+            ${t("pdf.createPdf")}
 
         </button>
     `;
@@ -143,14 +182,14 @@ export function openPDFDialog(projects, entries = []) {
 
     title.value = projects.length > 1
 
-        ? ANALYSIS + " – Vergleich"
+        ? ANALYSIS + " – " + t("pdf.comparison")
 
         : ANALYSIS + " – " +
-            (projects[0].destination || "Destination");
+            (projects[0].destination || t("home.destination"));
 
     dialog.querySelector("[data-report-date]").textContent =
 
-        new Date().toLocaleDateString("de-DE");
+        new Date().toLocaleDateString(locale());
 
     dialog.querySelector("[data-action='close']").onclick = () => {
 
@@ -165,38 +204,53 @@ export function openPDFDialog(projects, entries = []) {
 
         confirm.disabled = true;
 
-        confirm.textContent = "PDF wird erstellt …";
+        confirm.textContent = t("pdf.creatingPdf");
 
         try {
 
-            await downloadPDFReport(
+            await withSet(plan, () => downloadPDFReport(
 
                 projects,
 
                 {
+
                     title: title.value.trim(),
+
                     author: author.value.trim(),
+
                     institution: institution.value.trim(),
+
                     summary: summary.value.trim()
+
                 },
 
                 entries
-            );
+
+            ));
 
             dialog.close();
 
         } catch (exception) {
 
             error.textContent =
-                exception.message || "PDF-Erstellung fehlgeschlagen.";
+                exception.message || t("pdf.creationFailed");
 
         } finally {
 
             confirm.disabled = false;
 
-            confirm.textContent = "PDF erstellen";
+            confirm.textContent = t("pdf.createPdf");
         }
     };
+
+    // Prüfliste (nur für den Standardmodell-Bericht)
+    const slot = dialog.querySelector("[data-checklist]");
+
+    if (slot && projects.every(project => project.mode !== "individual")) {
+slot.replaceWith(withSet(plan, () => createChecklist(projects)));
+    } else {
+        slot?.remove();
+    }
 
     dialog.showModal();
 }
@@ -205,19 +259,9 @@ export function openCurrentPDF() {
 
     try {
 
-        if (
-            document.getElementById("save-status")
-                ?.classList.contains("save-error")
-        ) {
-
-            throw new Error(
-                "Das aktuelle Projekt konnte nicht gespeichert werden."
-            );
-        }
-
         const project = individual
             ? loadIndividualProject()
-            : loadProject();
+            : peekProject();
 
         openPDFDialog([project]);
 
@@ -227,7 +271,259 @@ export function openCurrentPDF() {
     }
 }
 
-const style = document.createElement("style");
+function getLibrary() {
+
+    const raw = localStorage.getItem(
+        "heff-destination-library-" + variant + "-v1"
+    );
+
+    const projects = raw ? JSON.parse(raw) : [];
+
+    if (!Array.isArray(projects)) {
+
+        throw new Error(t("pdf.libraryInvalid"));
+    }
+
+    return projects;
+}
+
+// Auswahl aus der Projektbibliothek übernehmen.
+
+function rememberComparison(dialog) {
+
+    const library = getLibrary();
+
+    const rows = Array.from(
+        dialog.querySelectorAll(".heff-library-row")
+    );
+
+    if (rows.length !== library.length) {
+
+        comparisonProjects = [];
+
+        return;
+    }
+
+    comparisonProjects = rows
+
+        .map((row, index) => ({
+
+            checked: row.querySelector(
+                "input[type='checkbox']"
+            )?.checked,
+
+            project: library[index]
+        }))
+
+        .filter(entry => entry.checked)
+
+        .map(entry => entry.project);
+}
+
+// Vollständigen Vergleichsbericht öffnen.
+
+function openComparisonPDF(dialog) {
+
+    try {
+
+        if (comparisonProjects.length < 2) {
+
+            throw new Error(
+                t("pdf.reopenComparison")
+            );
+        }
+
+        const controls = dialog.querySelectorAll(
+            ".heff-library-controls"
+        );
+
+        const selects = Array.from(
+            controls[1]?.querySelectorAll("select") || []
+        );
+
+        if (selects.length !== comparisonProjects.length) {
+
+            throw new Error(
+                t("pdf.yearsUnclear")
+            );
+        }
+
+        const entries = comparisonProjects.map((project, index) => {
+
+            const point = project.timepoints.find(
+                p => p.id === selects[index].value
+            );
+
+            if (!point) {
+
+                throw new Error(
+                    t("pdf.timepointMissing")
+                );
+            }
+
+            return { project, point };
+        });
+
+        openPDFDialog(comparisonProjects, entries);
+
+    } catch (error) {
+
+        alert(error.message);
+    }
+}
+
+// Vorhandene Exportaktionen abfangen.
+// Die ursprünglichen Projektfunktionen bleiben unverändert.
+
+document.addEventListener("click", event => {
+
+    const button = event.target.closest?.("button");
+
+    if (!button) return;
+
+    const label = button.textContent
+        .replace(/\s+/g, " ")
+        .trim();
+    const { action } = button.dataset;
+
+    const libraryDialog = button.closest(
+        ".heff-library-dialog"
+    );
+
+    if (
+        libraryDialog &&
+        action === "compare-selected"
+    ) {
+
+        try {
+
+            rememberComparison(libraryDialog);
+
+        } catch (error) {
+
+            comparisonProjects = [];
+
+            console.error(error);
+        }
+
+        return;
+    }
+
+    if (
+        libraryDialog &&
+        action === "comparison-export"
+    ) {
+
+        event.preventDefault();
+
+        event.stopImmediatePropagation();
+
+        openComparisonPDF(libraryDialog);
+
+        return;
+    }
+
+    if (
+        libraryDialog &&
+        ["PNG", "SVG"].includes(label)
+    ) {
+
+        event.preventDefault();
+
+        event.stopImmediatePropagation();
+
+        return;
+    }
+
+    if (
+        individual &&
+        button.closest(".header") &&
+        (
+            label === "Darstellung exportieren" || // i18n-ok: Individualmodell
+            label === "Analyse exportieren" // i18n-ok: Individualmodell
+        )
+    ) {
+
+        event.preventDefault();
+
+        event.stopImmediatePropagation();
+
+        openCurrentPDF();
+    }
+
+}, true);
+
+// Nicht mehr benötigte Exportoptionen entfernen.
+
+function updateComparisonDialog(dialog) {
+
+    if (!dialog.matches(".heff-library-dialog")) return;
+
+    const heading = dialog.querySelector("h2");
+
+    if (heading?.textContent.trim() !== t("destinations.comparisonOfDestinations")) {
+
+        return;
+    }
+
+    dialog.querySelectorAll("button").forEach(button => {
+
+        if (["PNG", "SVG"].includes(button.textContent.trim())) {
+
+            button.remove();
+
+        } else if (button.dataset.action === "comparison-export") {
+
+            button.textContent = t("pdf.exportComparison");
+        }
+    });
+}
+
+function updateHeader() {
+
+    if (!individual) return;
+
+    document.querySelectorAll(".header button")
+        .forEach(button => {
+
+            if (
+                button.textContent.trim() ===
+                "Darstellung exportieren" // i18n-ok: Individualmodell
+            ) {
+
+                button.textContent = t("graphicExport.exportAnalysis");
+                button.dataset.feature = "export-pdf";
+            }
+        });
+}
+
+updateHeader();
+
+// Beobachtet nur neu hinzugefügte Dialoge,
+// nicht die Diagramme oder Animationen.
+
+const observer = new MutationObserver(records => {
+
+    records.forEach(record => {
+
+        record.addedNodes.forEach(node => {
+
+            if (
+                node instanceof HTMLDialogElement &&
+                node.classList.contains("heff-library-dialog")
+            ) {
+
+                updateComparisonDialog(node);
+            }
+        });
+    });
+});
+
+observer.observe(document.body, {
+    childList: true
+});
+
+const style = createStyleSheet();
 
 style.textContent = `
 
@@ -241,18 +537,20 @@ style.textContent = `
 
         padding: 26px;
 
-        border: 1px solid var(--field-border);
+        border: 0;
 
+        border-radius: 16px;
 
-        background: var(--surface);
+        background: #FFFFFF;
 
-        color: var(--text);
+        color: #243247;
 
+        box-shadow: 0 12px 50px rgba(0,0,0,.18);
     }
 
     #heff-pdf-dialog::backdrop {
 
-        background: var(--backdrop);
+        background: rgba(20,25,35,.45);
     }
 
     .heff-pdf-heading {
@@ -298,15 +596,25 @@ style.textContent = `
 
         padding: 12px;
 
-        background: var(--background);
+        background: #F1F3F6;
 
-        border: 1px solid var(--field-border);
+        border: 1px solid #DCE1E7;
 
+        border-radius: 10px;
+    }
+
+    .heff-pdf-note {
+        margin: 0 0 12px;
+        padding: 8px 12px;
+        border-left: 3px solid var(--accent);
+        background: var(--accent-light);
+        color: var(--text);
+        font-size: 14px;
     }
 
     .heff-pdf-description {
 
-        color: var(--muted);
+        color: #64748B;
 
         font-size: 14px;
 
@@ -325,9 +633,9 @@ style.textContent = `
 
         font-size: 14px;
 
-        border-top: 1px solid var(--border);
+        border-top: 1px solid #DCE1E7;
 
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid #DCE1E7;
     }
 
     .heff-pdf-included {
@@ -336,7 +644,7 @@ style.textContent = `
 
         font-size: 14px;
 
-        color: var(--text);
+        color: #475569;
     }
 
     .heff-pdf-included p {
@@ -350,22 +658,23 @@ style.textContent = `
 
         padding: 14px;
 
+        border-radius: 999px;
 
-        background: var(--accent);
+        background: #3869A5 !important;
 
-        color: var(--surface) !important;
+        color: #FFFFFF !important;
 
         font-weight: 600;
     }
 
     #heff-pdf-dialog .heff-pdf-confirm * {
 
-        color: var(--surface) !important;
+        color: #FFFFFF !important;
     }
 
     #heff-pdf-dialog [data-report-error] {
 
-        color: var(--danger);
+        color: #B82E2E;
 
         font-size: 14px;
     }
@@ -375,5 +684,4 @@ style.textContent = `
         opacity: .6;
     }
 `;
-
-document.head.appendChild(style);
+

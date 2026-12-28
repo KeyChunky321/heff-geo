@@ -10,6 +10,9 @@ import {
     readableColor
 } from "./criteria.js";
 
+import { SYMPTOMS, SYMPTOMS_NAME, SYMPTOMS_NOTE } from "./symptoms.js";
+import { activeSetLabel, symptomsActive } from "./model.js";
+
 import {
     SCORE_LABELS,
     createCriterionGuide,
@@ -25,8 +28,19 @@ import {
 } from "./guide-render.js";
 
 import { pageName } from "./site-map.js";
+import { hiddenPageFiles } from "./class-config.js";
+import { t, language } from "./t.js";
 
-const PDF_FILE = "downloads/HEFF-Bedienungsanleitung.pdf";
+// Anleitung in der gewählten Sprache (Sprachwahl aus js/t.js)
+const PDF_NAME = {
+    en: "HEFF-User-Guide.pdf",
+    es: "HEFF-Manual-de-uso.pdf"
+}[language()] ?? "HEFF-Bedienungsanleitung.pdf"; // i18n-ok: Dateiname der fertigen PDF
+const METHOD_NAME = {
+    en: "HEFF-Methodology-Example-Phuket.pdf",
+    es: "HEFF-Ejemplo-Phuket.pdf"
+}[language()] ?? "HEFF-Methodik-Beispiel-Phuket.pdf"; // i18n-ok: Dateiname der fertigen PDF
+const PDF_FILE = "downloads/" + PDF_NAME;
 
 const content = document.getElementById("info-content");
 
@@ -58,25 +72,35 @@ function addRelated(files) {
     const nav = document.createElement("nav");
 
     nav.className = "related-pages";
-    nav.setAttribute("aria-label", "Weiterlesen");
+    nav.setAttribute("aria-label", t("info.readMore"));
 
-    nav.appendChild(createElement("h2", "Weiterlesen"));
+    // Seiten, die die Lehrkraft für die Klasse ausgeblendet hat, werden nicht verlinkt (sonst führt der Link ins Leere).
+    // Bei einer Änderung der Klassen-Einstellungen wird die Liste neu aufgebaut.
+    const fill = () => {
 
-    const list = document.createElement("ul");
+        const hidden = hiddenPageFiles();
+        const list = document.createElement("ul");
 
-    files.forEach(file => {
+        files.filter(file => !hidden.includes(file)).forEach(file => {
 
-        const item = document.createElement("li");
-        const link = document.createElement("a");
+            const item = document.createElement("li");
+            const link = document.createElement("a");
 
-        link.href = "./" + file;
-        link.textContent = pageName(file);
+            link.href = "./" + file;
+            link.textContent = pageName(file);
 
-        item.appendChild(link);
-        list.appendChild(item);
-    });
+            item.appendChild(link);
+            list.appendChild(item);
+        });
 
-    nav.appendChild(list);
+        nav.replaceChildren(createElement("h2", t("info.readMore")), list);
+        nav.hidden = !list.children.length;
+    };
+
+    fill();
+
+    window.addEventListener("heff:class-config", fill);
+
     content.appendChild(nav);
 }
 
@@ -99,13 +123,31 @@ function showGuide() {
 
     download.className = "button button-primary guide-download";
     download.href = "./" + PDF_FILE;
-    download.setAttribute("download", "HEFF-Bedienungsanleitung.pdf");
-    download.textContent = "Anleitung als PDF herunterladen";
+    download.setAttribute("download", PDF_NAME);
+    download.innerHTML = `
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
+             stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4 V15"/><path d="M7 11 L12 16 L17 11"/><path d="M5 20 H19"/>
+        </svg>
+        <span>${t("infoPages.downloadGuide")}</span>
+    `;
 
     const actions = document.createElement("div");
 
     actions.className = "guide-actions";
     actions.appendChild(download);
+
+    const method = download.cloneNode(true);
+    method.href = "./downloads/" + METHOD_NAME;
+    method.setAttribute("download", METHOD_NAME);
+    method.querySelector("span").textContent = t("info.methodExamplePdf");
+    actions.appendChild(method);
+    actions.appendChild(createElement(
+        "span",
+        t("info.offlineReading"),
+        "guide-actions-note"
+    ));
 
     content.appendChild(actions);
 
@@ -133,26 +175,28 @@ function showGuide() {
 
 function showAbout() {
 
-    addHeading("Über das HEFF-Modell", 1);
+    addHeading(t("pages.about.name"), 1);
 
     addParagraph(
-        "Das HEFF-Modell ist ein mehrdimensionales, indikatorengestütztes Bewertungs- und Visualisierungsmodell zur Untersuchung von Tourismusfolgen."
+        t("info.aboutModel")
     );
 
-    addHeading("Zielsetzung");
+    addHeading(t("info.objective"));
 
     addParagraph(
-        "Das Modell ermöglicht die systematische Untersuchung ökonomischer, ökologischer und soziokultureller Veränderungen einer Destination."
+        t("info.aboutSystematic")
     );
 
     addList([
-        "Positive und negative Entwicklungen identifizieren",
-        "Unterschiedliche Untersuchungsjahre vergleichen",
-        "Zielkonflikte zwischen Nachhaltigkeitsdimensionen erkennen",
-        "Bewertungen anhand nachvollziehbarer Informationen begründen"
+        t("info.goalIdentifyChanges"),
+        t("info.goalCompareYears"),
+        t("info.goalTradeOffs"),
+        t("info.goalTraceable")
     ]);
 
-    addHeading("Aufbau");
+    addHeading(t("info.structure"));
+
+    if (CATEGORY_MODE !== "custom") addParagraph(t("info.currentSetShown", { activeSetLabel: activeSetLabel() }));
 
     DIMENSIONS.forEach(dimension => {
 
@@ -169,10 +213,10 @@ function showAbout() {
         );
     });
 
-    addHeading("Entwicklungsstand");
+    addHeading(t("info.developmentStatus"));
 
     addParagraph(
-        "Das HEFF-Modell befindet sich in Entwicklung. Die Methodik ist bislang nicht unabhängig wissenschaftlich validiert."
+        t("info.underDevelopment")
     );
 
     addRelated(["methodik.html", "kriterien.html", "grenzen.html", "anleitung.html"]);
@@ -180,25 +224,25 @@ function showAbout() {
 
 function showMethodology() {
 
-    addHeading("Methodik", 1);
+    addHeading(t("pages.method.name"), 1);
 
-    addHeading("1. Untersuchungsrahmen");
-
-    addParagraph(
-        "Vor der Bewertung müssen die räumliche Abgrenzung der Destination, das Ausgangsjahr und der Untersuchungszeitraum festgelegt werden."
-    );
-
-    addHeading("2. Relative Bewertung");
+    addHeading(t("info.frameworkHeading"));
 
     addParagraph(
-        "Die aktuelle Modellvariante untersucht Veränderungen gegenüber einer gemeinsamen Ausgangssituation. Der Referenzwert 0 bezeichnet keine wesentliche Veränderung."
+        t("info.frameworkText")
+    );
+
+    addHeading(t("info.relativeHeading"));
+
+    addParagraph(
+        t("info.relativeText")
     );
 
     addParagraph(
-        "Eine positive Entwicklung ist nicht automatisch mit einem absolut nachhaltigen Zustand gleichzusetzen."
+        t("info.positiveNotSustainable")
     );
 
-    addHeading("3. Bewertungsskala");
+    addHeading(t("info.scaleHeading"));
 
     const table = document.createElement("table");
 
@@ -224,45 +268,49 @@ function showMethodology() {
     content.appendChild(table);
 
     addParagraph(
-        "Nicht bewertete Kriterien werden gesondert gekennzeichnet und dürfen nicht mit dem Wert 0 gleichgesetzt werden."
+        t("info.unratedSeparate")
     );
 
-    addHeading("4. Datengrundlage");
+    addHeading(t("info.dataHeading"));
 
     addParagraph(
-        "Die Bewertung kann auf quantitativen Daten und qualitativen Informationen beruhen. Quellen, räumliche Bezugsgrößen und Erhebungsmethoden sollten möglichst vergleichbar sein."
+        t("info.dataText")
     );
 
-    addHeading("5. Zuordnung zum Tourismus");
+    addHeading(t("info.attributionHeading"));
 
     addParagraph(
-        "Zeitliche Veränderungen allein beweisen keinen ursächlichen Zusammenhang mit dem Tourismus. Andere Einflussfaktoren müssen bei der Begründung berücksichtigt werden."
+        t("info.attributionText")
     );
 
-    addHeading("6. Dimensionswerte");
+    addHeading(t("info.dimensionHeading"));
 
     addParagraph(
-        "Die Dimensionswerte des Nachhaltigkeitsentwicklungsdreiecks werden als arithmetisches Mittel der tatsächlich bewerteten Kriterien berechnet."
+        t("info.dimensionText")
     );
 
     content.appendChild(createElement(
         "div",
-        "Dimensionswert = Summe der Bewertungswerte ÷ Anzahl bewerteter Kriterien",
+        t("info.dimensionFormula"),
         "method-formula"
     ));
 
     addParagraph(
-        "Alle Kriterien einer Dimension werden gleich gewichtet. Nicht bewertete Kriterien werden nicht in die Berechnung einbezogen."
+        t("info.weightingExplained")
     );
 
     addParagraph(
-        "Die Berechnung setzt vereinfachend voraus, dass die Abstände zwischen den Bewertungsstufen vergleichbar sind."
+        t("info.lowCoverageText")
     );
 
-    addHeading("7. Interpretation");
+    addParagraph(
+        t("info.simplifyingAssumption")
+    );
+
+    addHeading(t("info.interpretationHeading"));
 
     addParagraph(
-        "Das Nachhaltigkeitsentwicklungsdreieck ist eine zusammenfassende Darstellung. Es sollte immer gemeinsam mit den einzelnen Kriterien und ihren Begründungen interpretiert werden."
+        t("info.triangleSummary")
     );
 
     addRelated(["kriterien.html", "grenzen.html", "anleitung.html"]);
@@ -270,13 +318,19 @@ function showMethodology() {
 
 function showCriteria() {
 
-    addHeading("Bewertungskriterien", 1);
+    addHeading(t("pages.criteria.name"), 1);
 
     addParagraph(
         CATEGORY_MODE === "custom"
-            ? `Die ${CRITERIA.length} Kategorien sind ${DIMENSIONS.length} Gruppen zugeordnet. Öffne eine Kategorie, um ihre Beschreibung einzusehen.`
-            : "Die 15 Kriterien sind den drei Nachhaltigkeitsdimensionen zugeordnet. Öffne ein Kriterium, um seine Definition, mögliche Indikatoren und Bewertungsbeispiele einzusehen."
+            ? t("info.categoryOverview", { CRITERIA: CRITERIA.length, DIMENSIONS: DIMENSIONS.length })
+            : symptomsActive()
+                ? t("info.activeSet", { SYMPTOMS_NAME: SYMPTOMS_NAME, CRITERIA: CRITERIA.length })
+                : t("info.standardCriteriaAre")
     );
+
+    if (CATEGORY_MODE !== "custom") {
+        addParagraph(t("info.currentSet", { activeSetLabel: activeSetLabel() }));
+    }
 
     DIMENSIONS.forEach(dimension => {
 
@@ -296,48 +350,89 @@ function showCriteria() {
 
                 details.append(
                     createElement("summary", criterion.name),
-                    createCriterionGuide(criterion.id)
+                    createCriterionGuide(criterion.id, 3)
                 );
 
                 content.appendChild(details);
             });
     });
 
+    // Zweites Set: Symptome des globalen Wandels (nur Symptome, ohne Zuordnung zu Syndromen)
+    if (CATEGORY_MODE !== "custom") {
+
+        const chosen = new Set(CRITERIA.map(item => item.id));
+        const rest = symptomsActive() ? SYMPTOMS.filter(item => !chosen.has(item.id)) : SYMPTOMS;
+
+        if (rest.length) {
+
+            addHeading(symptomsActive() ? t("info.furtherSymptoms") : `Zweites Set: ${SYMPTOMS_NAME}`);
+
+            addParagraph(
+                symptomsActive()
+                    ? t("info.hiddenSymptoms")
+                    : t("info.alternativeSet", { SYMPTOMS: SYMPTOMS.length })
+            );
+
+            addParagraph(SYMPTOMS_NOTE);
+
+            DIMENSIONS.forEach(dimension => {
+
+                const items = rest.filter(item => item.dimension === dimension.id);
+
+                if (!items.length) return;
+
+                const heading = createElement("h3", dimension.name);
+
+                heading.style.color = readableColor(dimension.color);
+                content.appendChild(heading);
+
+                items.forEach(symptom => {
+
+                    const details = document.createElement("details");
+
+                    details.className = "method-criterion-details";
+                    details.append(createElement("summary", symptom.name), createCriterionGuide(symptom.id, 4));
+                    content.appendChild(details);
+                });
+            });
+        }
+    }
+
     addRelated(["methodik.html", "grenzen.html", "anleitung.html"]);
 }
 
 function showLimitations() {
 
-    addHeading("Grenzen des Modells", 1);
+    addHeading(t("pages.limits.name"), 1);
 
     const limitations = [
 
-        ["Subjektivität",
-            "Bewertungen können trotz einheitlicher Bewertungsanker unterschiedlich ausfallen."],
+        [t("info.subjectivity"),
+            t("info.limitSubjective")],
 
-        ["Datenverfügbarkeit",
-            "Fehlende oder nicht vergleichbare Daten begrenzen die Aussagekraft der Ergebnisse."],
+        [t("info.dataAvailability"),
+            t("info.limitMissingData")],
 
-        ["Kausalität",
-            "Nicht jede Veränderung einer Destination ist auf den Tourismus zurückzuführen."],
+        [t("info.causality"),
+            t("info.limitNotAllTourism")],
 
-        ["Relative Entwicklung",
-            "Eine Verbesserung gegenüber dem Ausgangszustand bedeutet nicht zwangsläufig Nachhaltigkeit."],
+        [t("info.relativeDevelopment"),
+            t("info.limitImprovement")],
 
-        ["Gleichgewichtung",
-            "Die gleichmäßige Gewichtung aller Kriterien ist eine methodische Vereinfachung."],
+        [t("info.equalWeighting"),
+            t("info.limitWeighting")],
 
-        ["Rechnerischer Ausgleich",
-            "Positive und negative Einzelbewertungen können sich im Dimensionsmittel gegenseitig ausgleichen."],
+        [t("info.arithmeticOffsetting"),
+            t("info.limitOffsetting")],
 
-        ["Überschneidungen",
-            "Einzelne Kriterien können miteinander zusammenhängen und teilweise dieselben Entwicklungen erfassen."],
+        [t("info.overlaps"),
+            t("info.limitInterdependence")],
 
-        ["Interpolation",
-            "Animierte Zwischenwerte sind mathematische Annäherungen und keine tatsächlich erhobenen Bewertungen."],
+        [t("info.interpolation"),
+            t("info.limitInterpolation")],
 
-        ["Wissenschaftliche Validierung",
-            "Die Methodik und ihre Bewertungsanker müssen noch systematisch überprüft werden."]
+        [t("info.scientificValidation"),
+            t("info.limitValidation")]
     ];
 
     limitations.forEach(([title, text]) => {
@@ -354,23 +449,23 @@ function showLimitations() {
 
 function showSupport() {
 
-    addHeading("Feedback & Support", 1);
+    addHeading(t("pages.support.name"), 1);
 
     addParagraph(
-        "Dieser Bereich ist für Fragen zur Bedienung, Fehlermeldungen und Verbesserungsvorschläge vorgesehen."
+        t("info.supportScope")
     );
 
     addParagraph(
-        "Eine Kontaktmöglichkeit wird vor der öffentlichen Veröffentlichung ergänzt."
+        t("info.contactPending")
     );
 
-    addHeading("Bei technischen Problemen");
+    addHeading(t("info.technicalProblems"));
 
     addList([
-        "Sichere dein Projekt als JSON-Datei.",
-        "Lade die Website erneut.",
-        "Überprüfe, ob dein Browser aktuell ist.",
-        "Dokumentiere gegebenenfalls die Fehlermeldung."
+        t("info.tipBackup"),
+        t("info.reloadTheWebsite"),
+        t("info.tipBrowser"),
+        t("info.tipErrorMessage")
     ]);
 
     addRelated(["anleitung.html", "impressum.html", "datenschutz.html"]);
@@ -392,6 +487,6 @@ const render = PAGES[document.body.dataset.infoPage];
 if (content && render) {
     render();
 } else if (content) {
-    addHeading("Seite nicht gefunden", 1);
-    addParagraph("Diese Informationsseite gibt es nicht.");
+    addHeading(t("info.pageNotFound"), 1);
+    addParagraph(t("info.pageMissing"));
 }

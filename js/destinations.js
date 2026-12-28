@@ -1,30 +1,35 @@
-import { sky, mint, pine, teal, lavender, grid, border } from "./palette.js";
+import { decimal, fileWord } from "./locale.js";
+import { savePdf } from "./simple-pdf.js";
+import { createStyleSheet } from "./dom-style.js";
+
 import {
     createProject,
     getActiveTimepoint,
-    calculateDimension
+    newId
 } from "./model.js";
 
 import {
     loadProject,
-    saveProject,
-    completeProjectAssessments
+    saveProject
 } from "./storage.js";
 
 import {
     createIndividualProject,
-    getIndividualActiveTimepoint,
-    calculateDevelopment,
-    calculateIndividualDimension
-} from "./individual-model.js";
+    getIndividualActiveTimepoint
+} from "./individual/individual-model.js";
 
 import {
     loadIndividualProject,
-    saveIndividualProject,
-    completeIndividualAssessments
-} from "./individual-storage.js";
+    saveIndividualProject
+} from "./individual/individual-storage.js";
 
-import { CRITERIA, DIMENSIONS, CATEGORY_MODE } from "./criteria.js";
+import { CRITERIA, DIMENSIONS, CATEGORY_MODE, criteriaSetOf } from "./criteria.js";
+
+import { SET_SYMPTOMS, STANDARD_NAME } from "./symptoms.js";
+
+import { comparisonPlan, withSet } from "./set-compare.js";
+
+import { forcedSet } from "./class-set.js";
 
 import { renderRadar } from "./radar.js";
 
@@ -34,9 +39,12 @@ import {
     renderIndividualRadar,
     renderIndividualTriangle,
     svgNode
-} from "./individual-graphics.js";
+} from "./individual/individual-graphics.js";
 
-import { openPDFDialog } from "./pdf-dialog.js";
+import {
+    exportIndividualGraphic
+} from "./individual/individual-export.js";
+import { t as tr } from "./t.js";
 
 const individual =
     document.body.dataset.modelVariant === "B";
@@ -63,11 +71,16 @@ const activePoint = individual
     : getActiveTimepoint;
 
 const colors = [
-    sky,
-    pine,
-    mint,
-    teal
+    "#356ab0",
+    "#d58b32",
+    "#41936b",
+    "#9257a5"
 ];
+
+function clone(value) {
+
+    return JSON.parse(JSON.stringify(value));
+}
 
 function library() {
 
@@ -79,7 +92,7 @@ function library() {
 
     if (!Array.isArray(result)) {
 
-        throw new Error("Projektbibliothek ist ungültig.");
+        throw new Error(tr("destinations.libraryInvalid"));
     }
 
     return result;
@@ -98,7 +111,7 @@ function currentProject() {
     ) {
 
         throw new Error(
-            "Das aktuelle Projekt konnte nicht gespeichert werden."
+            tr("destinations.saveCurrentFailed")
         );
     }
 
@@ -117,16 +130,16 @@ function archiveCurrent() {
 
     if (index >= 0) {
 
-        items[index] = project;
+        items[index] = clone(project);
 
     } else {
 
-        items.push(project);
+        items.push(clone(project));
     }
 
     saveLibrary(items);
 
-    return { currentId: project.id, items };
+    return project;
 }
 
 function element(tag, text = "") {
@@ -136,6 +149,11 @@ function element(tag, text = "") {
     result.textContent = text;
 
     return result;
+}
+
+function withAction(name, control) {
+    control.dataset.action = name;
+    return control;
 }
 
 function button(text, action) {
@@ -161,42 +179,136 @@ function button(text, action) {
 
 function name(project) {
 
-    return project.destination || "Unbenannte Destination";
+    return project.destination || tr("chart.unnamedDestination");
+}
+
+async function renameProject(project, current) {
+
+    const destination = await askDestinationName(tr("destinations.renameDestination"), project.destination || "");
+
+    if (!destination) return;
+
+    if (project.id === current.id) {
+
+        // Aktives Projekt: im gespeicherten Stand ändern und neu laden.
+        const live = currentProject();
+
+        live.destination = destination;
+
+        if (!save(live)) throw new Error(tr("destinations.saveProjectFailed"));
+
+        location.reload();
+
+        return;
+    }
+
+    saveLibrary(library().map(p => p.id === project.id ? { ...p, destination } : p));
+
+    document.querySelector(".heff-library-dialog")?.close();
+
+    showLibrary();
+}
+
+function duplicateProject(project) {
+
+    const copy = clone(project);
+
+    copy.id = newId();
+    copy.destination = tr("common.copyName", { name: name(project) });
+
+    saveLibrary([...library(), copy]);
+
+    document.querySelector(".heff-library-dialog")?.close();
+
+    showLibrary();
 }
 
 function openProject(project) {
 
     archiveCurrent();
 
-    if (!save(project)) {
+    if (!save(clone(project))) {
 
-        throw new Error("Projekt konnte nicht geöffnet werden.");
+        throw new Error(tr("destinations.openProjectFailed"));
     }
 
     location.reload();
 }
 
-function newProject() {
+// Eigener Dialog statt prompt(): zeigt bei leerem Namen eine Meldung.
+function askDestinationName(title = tr("destinations.newDestination"), initial = "") {
 
-    const destination = prompt("Name der neuen Destination:");
+    return new Promise(resolve => {
+
+        const dialog = document.createElement("dialog");
+
+        dialog.className = "heff-name-dialog";
+        dialog.setAttribute("aria-labelledby", "heff-name-title");
+        dialog.innerHTML = `
+            <form method="dialog">
+                <h2 id="heff-name-title"></h2>
+                <label for="heff-name-input">${tr("destinations.newName")}</label>
+                <input id="heff-name-input" type="text" autocomplete="off" maxlength="120">
+                <p class="heff-name-error" role="alert" hidden>${tr("destinations.nameRequired")}</p>
+                <div class="heff-name-actions">
+                    <button type="submit" value="ok" class="primary">OK</button>
+                    <button type="button" value="cancel">${tr("criteriaSet.cancel")}</button>
+                </div>
+            </form>`;
+
+        document.body.appendChild(dialog);
+
+        dialog.querySelector("h2").textContent = title;
+        const input = dialog.querySelector("input");
+        input.value = initial;
+        const error = dialog.querySelector(".heff-name-error");
+        let done = false;
+
+        const finish = value => {
+            if (done) return;
+            done = true;
+            dialog.close();
+            dialog.remove();
+            resolve(value);
+        };
+
+        dialog.querySelector("form").addEventListener("submit", event => {
+            event.preventDefault();
+            if (!input.value.trim()) { error.hidden = false; input.focus(); return; }
+            finish(input.value.trim());
+        });
+        dialog.querySelector("[value=cancel]").addEventListener("click", () => finish(null));
+        dialog.addEventListener("cancel", event => { event.preventDefault(); finish(null); });
+
+        dialog.showModal();
+        input.focus();
+        input.select();
+    });
+}
+
+async function newProject() {
+
+    const destination = await askDestinationName();
 
     if (!destination?.trim()) return;
 
     archiveCurrent();
 
-    const project = create();
+    // Legt die Klasse ein Set fest, beginnt das neue Projekt gleich damit (das Individualmodell kennt keine Sets).
+    // Gespeichert wird danach mit Neuladen: criteria.js liest das Set beim Laden aus dem gespeicherten Projekt.
+    const project = individual ? create() : create(forcedSet());
 
     project.destination = destination.trim();
 
     if (!save(project)) {
 
-        throw new Error("Neues Projekt konnte nicht gespeichert werden.");
+        throw new Error(tr("destinations.saveNewFailed"));
     }
 
     location.reload();
 }
 
-const style = element("style");
+const style = createStyleSheet();
 
 style.textContent = `
 
@@ -210,17 +322,18 @@ style.textContent = `
 
         padding: 24px;
 
-        background: var(--surface);
+        background: white;
 
-        color: var(--text);
+        color: #222;
 
-        border: 1px solid var(--border);
+        border: 1px solid #ddd;
 
+        border-radius: 12px;
     }
 
     .heff-library-dialog::backdrop {
 
-        background: var(--backdrop);
+        background: rgba(0,0,0,.4);
     }
 
     .heff-library-row {
@@ -235,14 +348,27 @@ style.textContent = `
 
         padding: 15px 0;
 
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid #ddd;
     }
 
     .heff-library-name {
-
         flex: 1;
-
         min-width: 150px;
+    }
+    .heff-library-set {
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: #EEF2F7;
+        color: #1F2937;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+    .heff-library-reason {
+        margin: 12px 0;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: #FDF3E1;
+        color: #5B3A00;
     }
 
     .heff-library-row input[type="checkbox"] {
@@ -264,8 +390,9 @@ style.textContent = `
 
     .heff-comparison-card {
 
-        border: 1px solid var(--border);
+        border: 1px solid #ddd;
 
+        border-radius: 8px;
 
         padding: 12px;
 
@@ -320,7 +447,7 @@ style.textContent = `
 
         padding: 10px;
 
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid #ddd;
 
         text-align: left;
     }
@@ -329,9 +456,58 @@ style.textContent = `
 
         overflow-x: auto;
     }
+
+    @media print {
+
+        body.heff-comparison-print > :not(
+            .heff-library-dialog[open]
+        ) {
+
+            display: none !important;
+        }
+
+        body.heff-comparison-print .heff-library-dialog {
+
+            position: static;
+
+            width: 100%;
+
+            max-height: none;
+
+            overflow: visible;
+
+            border: 0;
+
+            padding: 0;
+        }
+
+        body.heff-comparison-print
+        .heff-library-controls {
+
+            display: none !important;
+        }
+
+        body.heff-comparison-print
+        .heff-comparison-card {
+
+            break-inside: avoid;
+        }
+    }
 `;
 
-document.head.appendChild(style);
+
+// Überschrift einsetzen und als Name des Dialogs festlegen (für Screenreader)
+
+function titleDialog(dialog, text) {
+
+    const heading = element("h2", text);
+
+    heading.id = "heff-library-dialog-title";
+
+    dialog.setAttribute("aria-labelledby", heading.id);
+
+    dialog.appendChild(heading);
+}
 
 function openDialog() {
 
@@ -353,21 +529,19 @@ function openDialog() {
 
 function showLibrary() {
 
-    const { currentId, items } = archiveCurrent();
+    const current = archiveCurrent();
+
+    const items = library();
 
     const dialog = openDialog();
 
-    dialog.appendChild(element("h2", "Meine Destinationen"));
+    titleDialog(dialog, tr("classes.myDestinations"));
 
     dialog.appendChild(element(
 
         "p",
 
-        "HEFF-" +
-
-        (individual ? "Individualmodell" : "Standardmodell") +
-
-        " · Lokal gespeicherte Projekte"
+        tr("destinations.libraryInfo", { model: individual ? tr("pages.individual.name") : tr("pages.standard.name") })
     ));
 
     const controls = element("div");
@@ -376,20 +550,16 @@ function showLibrary() {
 
     controls.append(
 
-        button("Neue Destination", newProject),
+        button(tr("destinations.newDestination"), newProject),
 
-        button("Schließen", () => dialog.close())
+        button(tr("teacher.close"), () => dialog.close())
     );
 
     dialog.appendChild(controls);
 
     const selected = new Set();
 
-    const complete = individual ? completeIndividualAssessments : completeProjectAssessments;
-
     items.forEach(project => {
-
-        complete(project);
 
         const row = element("div");
 
@@ -403,7 +573,7 @@ function showLibrary() {
 
             "aria-label",
 
-            name(project) + " zum Vergleich auswählen"
+            tr("destinations.selectForComparison", { name: name(project) })
         );
 
         checkbox.onchange = () => {
@@ -414,7 +584,7 @@ function showLibrary() {
 
                     checkbox.checked = false;
 
-                    alert("Maximal vier Destinationen auswählen.");
+                    alert(tr("destinations.maxFourSelected"));
 
                     return;
                 }
@@ -433,26 +603,42 @@ function showLibrary() {
 
         row.append(checkbox, title);
 
-        if (project.id === currentId) {
+        if (!individual) {
 
-            row.appendChild(element("span", "Aktiv"));
+            const { set, selection } = criteriaSetOf(project);
+            const badge = element(
+                "span",
+                set === SET_SYMPTOMS ? tr("destinations.symptomSelection", { selection: selection.length }) : STANDARD_NAME
+            );
+
+            badge.className = "heff-library-set";
+            row.appendChild(badge);
+        }
+
+        row.appendChild(button(tr("destinations.rename"), () => renameProject(project, current)));
+
+        if (project.id === current.id) {
+
+            row.appendChild(element("span", tr("destinations.active")));
+
+            row.appendChild(button(tr("destinations.duplicate"), () => duplicateProject(project)));
 
         } else {
 
             row.appendChild(button(
 
-                "Öffnen",
+                tr("destinations.open"),
 
                 () => openProject(project)
             ));
 
-            row.appendChild(button("Löschen", () => {
+            row.appendChild(button(tr("destinations.duplicate"), () => duplicateProject(project)));
+
+            row.appendChild(button(tr("teacher.delete"), () => {
 
                 if (!confirm(
 
-                    name(project) +
-
-                    " aus der Projektbibliothek löschen?"
+                    tr("destinations.confirmDelete", { name: name(project) })
 
                 )) return;
 
@@ -474,15 +660,15 @@ function showLibrary() {
 
     bottom.className = "heff-library-controls";
 
-    bottom.appendChild(button(
+    const compare = bottom.appendChild(button(
 
-        "Ausgewählte Destinationen vergleichen",
+        tr("destinations.compareSelectedDestinations"),
 
         () => {
 
             if (selected.size < 2) {
 
-                alert("Bitte mindestens zwei Destinationen auswählen.");
+                alert(tr("destinations.minTwoSelected"));
 
                 return;
             }
@@ -496,6 +682,7 @@ function showLibrary() {
             showComparison(projects);
         }
     ));
+    compare.dataset.action = "compare-selected";
 
     dialog.appendChild(bottom);
 }
@@ -543,10 +730,18 @@ function criterionValue(project, point, criterion) {
 
     if (!individual) {
 
-        return point.assessments[criterion.id].value;
+        return point.assessments?.[criterion.id]?.value ?? null;
     }
 
-    return calculateDevelopment(project, point, criterion.id);
+    const a = project.baselineAssessments?.[criterion.id]?.value;
+
+    const b = point.assessments?.[criterion.id]?.value;
+
+    return Number.isFinite(a) && Number.isFinite(b)
+
+        ? b - a
+
+        : null;
 }
 
 function format(value) {
@@ -555,7 +750,7 @@ function format(value) {
 
     return (value > 0 ? "+" : "") +
 
-        value.toFixed(1).replace(".", ",");
+        decimal(value.toFixed(1));
 }
 
 function renderOverlay(svg, entries) {
@@ -594,7 +789,7 @@ function renderOverlay(svg, entries) {
 
             fill: "none",
 
-            stroke: i === 0 ? pine : grid,
+            stroke: i === 0 ? "#999999" : "#dddddd",
 
             "stroke-width": i === 0 ? 2 : 1
         }));
@@ -616,7 +811,7 @@ function renderOverlay(svg, entries) {
 
             y2: outer.y,
 
-            stroke: border
+            stroke: "#cccccc"
         }));
 
         const a = (-90 + (index + 0.5) * 360 / CRITERIA.length) * Math.PI / 180;
@@ -671,9 +866,9 @@ function renderOverlay(svg, entries) {
 
             "font-size": 15,
 
-            fill: teal,
+            fill: "#444444",
 
-            stroke: lavender,
+            stroke: "#ffffff",
 
             "stroke-width": 6,
 
@@ -781,7 +976,7 @@ function renderOverlay(svg, entries) {
 
         }, name(entry.project) + " · " +
 
-            (entry.point.year ?? "Ohne Jahreszahl")));
+            (entry.point.year ?? tr("timeline.noYear"))));
     });
 
     [-max, 0, max].forEach(value => {
@@ -796,7 +991,7 @@ function renderOverlay(svg, entries) {
 
             "font-size": 12,
 
-            fill: pine
+            fill: "#777777"
 
         }, String(value)));
     });
@@ -804,14 +999,36 @@ function renderOverlay(svg, entries) {
 
 function showComparison(projects) {
 
+    // Zuerst klären, ob die Projekte überhaupt vergleichbar sind (gleiches Kriterien-Set); dabei wird nichts verändert.
+    const plan = comparisonPlan(projects, { individual, name });
+
     const dialog = openDialog();
 
-    dialog.appendChild(element(
+    titleDialog(dialog, tr("destinations.comparisonOfDestinations"));
 
-        "h2",
+    if (!plan.ok) {
 
-        "Destinationsvergleich"
-    ));
+        const reason = element("p", plan.reason);
+
+        reason.className = "heff-library-reason";
+        reason.setAttribute("role", "alert");
+
+        const refusal = element("div");
+
+        refusal.className = "heff-library-controls";
+
+        refusal.append(
+            button(tr("destinations.backToLibrary"), () => {
+                dialog.close();
+                showLibrary();
+            }),
+            button(tr("teacher.close"), () => dialog.close())
+        );
+
+        dialog.append(reason, refusal);
+
+        return;
+    }
 
     const controls = element("div");
 
@@ -821,9 +1038,9 @@ function showComparison(projects) {
 
     mode.append(
 
-        new Option("Nebeneinander", "side"),
+        new Option(tr("destinations.sideBySide"), "side"),
 
-        new Option("Überlagerung", "overlay")
+        new Option(tr("destinations.overlay"), "overlay")
     );
 
     controls.appendChild(mode);
@@ -855,7 +1072,7 @@ function showComparison(projects) {
 
                 select.appendChild(new Option(
 
-                    String(point.year ?? "Ohne Jahreszahl"),
+                    String(point.year ?? tr("timeline.noYear")),
 
                     point.id
                 ));
@@ -884,7 +1101,13 @@ function showComparison(projects) {
 
     overlay.classList.add("heff-overlay");
 
+    // Die Darstellung läuft mit dem Set des Vergleichs; danach gilt wieder das aktive Set.
     function render() {
+
+        withSet(plan, renderContent);
+    }
+
+    function renderContent() {
 
         output.replaceChildren();
 
@@ -892,14 +1115,12 @@ function showComparison(projects) {
 
             "p",
 
-            "Unterschiedliche Ausgangsjahre, Datenabdeckungen " +
-
-            "und Bewertungsmaßstäbe können die Vergleichbarkeit " +
-
-            "einschränken."
+            tr("destinations.comparabilityNote")
         );
 
         output.appendChild(notice);
+
+        if (plan.note) output.appendChild(element("p", plan.note));
 
         if (mode.value === "overlay") {
 
@@ -907,7 +1128,7 @@ function showComparison(projects) {
 
                 "h3",
 
-                "Vergleich der Entwicklungen"
+                tr("destinations.comparisonOfDevelopments")
             ));
 
             renderOverlay(overlay, entries);
@@ -961,7 +1182,7 @@ function showComparison(projects) {
 
                     radar,
 
-                    element("h3", "Nachhaltigkeitsdreieck"),
+                    element("h3", tr("rating.triangle")),
 
                     triangle
                 );
@@ -982,7 +1203,7 @@ function showComparison(projects) {
 
         const heading = element("tr");
 
-        heading.appendChild(element("th", "Dimension"));
+        heading.appendChild(element("th", tr("destinations.dimension")));
 
         entries.forEach(entry => {
 
@@ -1002,11 +1223,21 @@ function showComparison(projects) {
 
             row.appendChild(element("th", dimension.name));
 
+            const ofDimension = plan.criteria.filter(c => c.dimension === dimension.id);
+
             entries.forEach(entry => {
 
-                const { average, assessed, total } = individual
-                    ? calculateIndividualDimension(entry.project, entry.point, dimension.id)
-                    : calculateDimension(entry.point, dimension.id);
+                const values = ofDimension.map(c =>
+                    criterionValue(entry.project, entry.point, c)
+                ).filter(Number.isFinite);
+
+                const average = values.length
+
+                    ? values.reduce((a, b) => a + b, 0) /
+
+                        values.length
+
+                    : null;
 
                 row.appendChild(element(
 
@@ -1014,7 +1245,7 @@ function showComparison(projects) {
 
                     format(average) +
 
-                    ` (${assessed}/${total})`
+                    ` (${values.length}/${ofDimension.length})`
                 ));
             });
 
@@ -1027,7 +1258,7 @@ function showComparison(projects) {
 
             "h3",
 
-            "Mittlere Entwicklung je Dimension"
+            tr("destinations.meanPerDimension")
         ));
 
         output.appendChild(scroll);
@@ -1037,10 +1268,55 @@ function showComparison(projects) {
 
     controls.append(
 
-        button("Vergleich exportieren", () => openPDFDialog(projects, entries)),
+        button("PNG", () => exportOverlay("png")),
 
-        button("Schließen", () => dialog.close())
+        button("SVG", () => exportOverlay("svg")),
+
+        withAction("comparison-export", button(tr("destinations.pdfPrint"), () => {
+
+            document.body.classList.add(
+
+                "heff-comparison-print"
+            );
+
+            try {
+
+                const table = output.querySelector("table");
+                savePdf(tr("destinations.comparisonOfDestinations"), { title: tr("destinations.comparisonOfDestinations"), svg: overlay, table });
+
+            } finally {
+
+                document.body.classList.remove(
+
+                    "heff-comparison-print"
+                );
+            }
+        })),
+
+        button(tr("teacher.close"), () => dialog.close())
     );
+
+    async function exportOverlay(format) {
+
+        try {
+
+            await withSet(plan, async () => {
+
+                renderOverlay(overlay, entries);
+
+                await exportIndividualGraphic(
+                    overlay,
+                    { destination: tr("destinations.comparisonOfDestinations") + "-" + variant },
+                    format,
+                    tr("destinations.comparisonOfDevelopments")
+                );
+            });
+
+        } catch (error) {
+
+            alert(error.message);
+        }
+    }
 
     dialog.append(
 
@@ -1054,21 +1330,21 @@ function showComparison(projects) {
     render();
 }
 
-const header = document.getElementById("project-actions");
+const header = document.querySelector(".header");
 
 if (header) {
 
     const destinationsButton = button(
-
-        "Meine Destinationen",
-
+        tr("classes.myDestinations"),
         showLibrary
     );
 
+    destinationsButton.dataset.feature = "library";
+    destinationsButton.id = "library-button";
+
     // Vor „Projekt zurücksetzen“ einfügen, damit die Tab-Reihenfolge der
     // sichtbaren Reihenfolge entspricht (Zurücksetzen steht immer zuletzt).
-    const resetButton = [...header.querySelectorAll("button")]
-        .find(item => /zurücksetzen/i.test(item.textContent));
+    const resetButton = header.querySelector("#reset-project");
 
-    header.insertBefore(destinationsButton, resetButton ?? null);
+    if (resetButton) resetButton.before(destinationsButton); else header.appendChild(destinationsButton);
 }
