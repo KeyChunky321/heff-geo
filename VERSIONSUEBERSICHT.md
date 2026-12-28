@@ -46,11 +46,12 @@ Neue Hauptversion bei einem größeren Schritt (neuer Funktionsbereich, grundleg
 | [`v8.38`](versionen/v8.38) | HEFF-Modell_v8_35, Git-Commit 880c84f (letzter Stand) | – | Paket C: neue Funktionen für die eigenen Netzdiagramme (Datei speichern/öffnen, Rückgängig, Tabelle einfügen, CSV, Bild kopieren). |
 | [`v8.39`](versionen/v8.39) | – (direkt auf `main` veröffentlicht, Commit cf51083) | – | Review aus Sicht von Schülern und Lehrkräften: Sprachmenü mit Flaggen in der Kopfzeile, Blättern von Kriterium zu Kriterium, Nummern im Netzdiagramm auf dem Smartphone, Vortragsansicht für den Beamer, kürzerer Rundgang, Seite „Für Lehrkräfte“ mit Unterrichtsmaterial als PDF, Abgaben direkt ansehen, ein Knopf zum Speichern der Klasseneinstellungen. |
 | [`v8.40`](versionen/v8.40) | – (direkt auf `main` veröffentlicht, Commit d956f26) | – | Docker-Container für Testinstallationen, z. B. auf einem NAS (Dockerfile, docker-compose.yml, Anleitung in readme.md). Die Website selbst ist unverändert. |
+| [`v8.41`](versionen/v8.41) | – (Commit ffff2d9) | – | Drei Designs zur Auswahl, oben rechts neben der Sprache: „Wegweiser“ (Startdesign, Wanderkarte und gelbe Schilder), „Klassisch“ (bisheriges Aussehen) und „Tafel“ (dunkel, mit Kriterienliste). Exporte, PDF und Druck bleiben in allen Designs gleich; die Schriften liegen auf dem eigenen Server. |
 
 ## Hinweise
 
 - **Inhalt unverändert:** Die Dateien der Versionen wurden Byte für Byte übernommen. Geändert wurden nur Ordnernamen und Verschachtelung.
-- **HEFF-Modell_v9 war kein neuerer Stand**, sondern inhaltlich gleich v8.35. Der neueste Stand ist v8.40.
+- **HEFF-Modell_v9 war kein neuerer Stand**, sondern inhaltlich gleich v8.35. Der neueste Stand ist v8.41.
 - **Dubletten:** Neun Kopien im früheren Ordner `Duplikate_identischer_Inhalt` waren inhaltsgleich mit v3.00, v4.01, v5.01, v6.00, v6.02, v7.03, v7.06, v7.08 und v7.10 und sind deshalb nicht noch einmal enthalten.
 - **v4.00:** Das beiliegende Projekt-ZIP und das lose Anleitungs-PDF waren inhaltsgleich mit dem Versionsordner und fehlen hier. Die Screenshots liegen entpackt unter `dokumente/screenshots-v4.00/`.
 - **v8.09 und v8.10** enthalten je eine versehentliche Download-Kopie (`js/animation (1).js`, `js/header-menu (1).js`). Sie blieben als Teil des damaligen Stands erhalten.
