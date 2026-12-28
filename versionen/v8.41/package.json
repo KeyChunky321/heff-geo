@@ -1,0 +1,21 @@
+{
+  "name": "heff-modell",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HEFF-Modell: statische Website. Node wird nur zum Erzeugen des Anleitungs-PDFs gebraucht.",
+  "scripts": {
+    "test": "node tools/test-core.mjs",
+    "check:i18n": "node tools/check-i18n.mjs",
+    "test:browser": "python3 tools/browser-test.py",
+    "check": "node tools/check-i18n.mjs && node tools/check-site.mjs && node tools/check-guide-pdf.mjs && node tools/test-core.mjs",
+    "check:release": "node tools/check-i18n.mjs && node tools/check-site.mjs --strict && node tools/check-guide-pdf.mjs && node tools/test-core.mjs",
+    "build:guide": "node tools/build-guide-pdf.mjs",
+    "build:material": "node tools/build-material-pdf.mjs",
+    "build:site": "node tools/build-site.mjs",
+    "check:guide": "node tools/check-guide-pdf.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

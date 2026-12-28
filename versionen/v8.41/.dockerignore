@@ -1,0 +1,13 @@
+# Nur diese Dateien gelangen in den Bauordner von Docker
+*
+!package.json
+!_headers
+!script.js
+!*.html
+!*.css
+!js
+!icons
+!fonts
+!downloads
+!server
+!tools/hash-password.mjs

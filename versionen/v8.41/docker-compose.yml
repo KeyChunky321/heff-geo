@@ -1,0 +1,18 @@
+# HEFF-Modell im Heimnetz testen:  docker compose up -d --build
+# Danach im Browser:  http://<Adresse des NAS>:8090   (Lehrkräfte-Bereich: /admin.html)
+# Das Passwort steht in der Datei .env (Vorlage: .env.example).
+services:
+  heff:
+    build: .
+    image: heff-modell:test
+    container_name: heff-modell
+    restart: unless-stopped
+    ports:
+      - "${HEFF_WEB_PORT:-8090}:8080"
+    environment:
+      HEFF_ADMIN_PASSWORD: ${HEFF_ADMIN_PASSWORD:-}
+    volumes:
+      - heff-daten:/data
+
+volumes:
+  heff-daten:

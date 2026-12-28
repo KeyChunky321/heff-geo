@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mehrere frei gestaltbare Netzdiagramme mit eigenen Kategorien, Sektoren und hervorgehobener Ausgangslage erstellen, vergleichen und als PNG, SVG, ZIP oder PDF speichern." data-i18n-content="netChart.metaDescription">
+    <title data-i18n="netChart.pageTitle">Eigene Netzdiagramme – HEFF-Modell</title>
+    <script src="js/design-boot.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="diagramm.css">
+    <link rel="stylesheet" href="designs.css" media="screen">
+</head>
+
+<body>
+
+<main class="has-band">
+
+    <div class="page-band">
+
+    <section class="intro">
+
+        <p class="eyebrow" data-i18n="pages.netChart.name">Eigene Netzdiagramme</p>
+
+        <h1 data-i18n="netChart.heading">Netzdiagramme gestalten und vergleichen</h1>
+
+        <p data-i18n="netChart.intro">Erstelle beliebig viele frei gestaltbare Netzdiagramme, zum Beispiel für verschiedene Zeitpunkte oder Szenarien, und vergleiche sie.</p>
+
+        <p class="page-help">
+            <span data-feature="page-guide" data-i18n-html="common.newHereGuide">Neu hier? Lies die <a href="anleitung.html">Bedienungsanleitung</a>.</span>
+            <button type="button" class="tour-start" data-tour-start data-i18n="home.startTour">Rundgang starten</button>
+        </p>
+
+    </section>
+
+    <div class="header" role="group" aria-label="Diagramme speichern" data-i18n-aria-label="netChart.saveCharts">
+        <div id="gen-status" role="status"></div>
+        <button id="save-file" type="button" title="Alle Diagramme als Datei speichern, zum Sichern oder für ein anderes Gerät" data-i18n="netChart.saveFile" data-i18n-title="netChart.saveFileHint">Als Datei speichern</button>
+        <button id="open-file" type="button" title="Gespeicherte Diagramm-Datei öffnen" data-i18n="netChart.openFile" data-i18n-title="netChart.openFileHint">Datei öffnen</button>
+        <input id="open-input" type="file" accept=".json,application/json" hidden>
+        <button id="exportb" type="button" title="PNG, SVG, ZIP mit allen Grafiken oder PDF-Dokument" data-i18n="tourSteps.export" data-i18n-title="netChart.exportFormatsHint">Exportieren</button>
+        <button id="reset" type="button" class="heff-danger" title="Alle Diagramme löschen und Einstellungen auf die Standardwerte setzen" data-i18n="graphics.restoreDefaults" data-i18n-title="netChart.confirmDeleteAll">Standard wiederherstellen</button>
+    </div>
+
+    </div>
+
+    <div class="gen">
+        <div id="stage">
+            <div class="panel gen-bar">
+                <div id="pick-wrap">
+                    <label for="pick" id="pick-label" data-i18n="netChart.chart">Diagramm</label>
+                    <select id="pick"></select>
+                </div>
+                <div id="overlay-wrap" hidden>
+                    <label for="overlay-pick" data-i18n="netChart.overlay">Darüberlegen</label>
+                    <select id="overlay-pick"></select>
+                    <input id="overlay-color" type="color" aria-label="Farbe des darübergelegten Diagramms" value="#E67E22" data-i18n-aria-label="netChart.overlayColor">
+                    <p id="overlay-hint" class="hint" hidden data-i18n="netChart.addSecondHint">Lege ein zweites Diagramm mit gleicher Kategorienzahl an, um es darüberzulegen.</p>
+                </div>
+                <p id="count"></p>
+                <div class="gen-bar-actions">
+                    <button id="add" type="button" title="Neues Diagramm mit gleicher Darstellung und gleichen Kategorien, Werte in der Mitte" data-i18n="netChart.newChart" data-i18n-title="netChart.newWithSameStyle">Neues Diagramm</button>
+                    <button id="dup" type="button" title="Das gewählte Diagramm mit allen Werten kopieren" data-i18n="destinations.duplicate" data-i18n-title="netChart.duplicateSelected">Duplizieren</button>
+                    <button id="del" type="button" class="heff-danger" title="Das gewählte Diagramm löschen" data-i18n="teacher.delete" data-i18n-title="netChart.deleteSelected">Löschen</button>
+                    <button id="undo" type="button" disabled title="Letzte Änderung zurücknehmen (Strg+Z)" data-i18n="common.undo" data-i18n-title="netChart.undoHint">Rückgängig</button>
+                    <button id="redo" type="button" disabled title="Zurückgenommene Änderung wiederherstellen (Strg+Y)" data-i18n="common.redo" data-i18n-title="netChart.redoHint">Wiederholen</button>
+                </div>
+            </div>
+            <div id="charts" class="gen-charts"></div>
+            <p class="hint" data-i18n="netChart.dragHint">Ziehe die Punkte nach außen (erfüllt) oder nach innen (nicht erfüllt). Doppelklick auf einen Text im Diagramm bearbeitet ihn direkt. Das Menü rechts gehört immer zum Diagramm mit hervorgehobenem Rahmen. Über „Kreis und Raster“ dürfen Punkte auch außerhalb des Kreises liegen. Alle Diagramme bleiben in deinem Browser gespeichert; mit „Als Datei speichern“ sicherst du sie oder nimmst sie auf ein anderes Gerät mit.</p>
+        </div>
+        <aside id="side"></aside>
+    </div>
+
+</main>
+
+<div id="startup-error" role="alert" hidden></div>
+
+<script src="js/startup-check.js"></script>
+<script type="module" src="js/site-nav.js"></script>
+<script type="module" src="js/generator.js"></script>
+</body>
+</html>

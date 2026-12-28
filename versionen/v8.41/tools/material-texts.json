@@ -1,0 +1,155 @@
+{
+  "de": {
+    "file": "HEFF-Unterrichtsmaterial", "locale": "de-DE", "title": "HEFF-Modell – Unterrichtsmaterial", "page": "Seite", "of": "von",
+    "assignment": {
+      "kicker": "Seite 1 · Arbeitsauftrag für Gruppen", "title": "Wie verändert Tourismus einen Ort?",
+      "fields": ["Gruppe", "Destination", "Zeitraum", "Abgabe bis"],
+      "goalTitle": "Eure Aufgabe",
+      "goal": "Untersucht mit dem HEFF-Modell, wie der Tourismus eure Destination wirtschaftlich, ökologisch und sozial verändert hat. Am Ende stellt ihr euer Ergebnis der Klasse vor.",
+      "stepsTitle": "So geht ihr vor",
+      "steps": [
+        "**Destination und Zeitraum festlegen.** Tragt auf der Startseite Destination, Ausgangsjahr und Untersuchungsjahr ein.",
+        "**Ausgangslage klären.** Findet heraus, wie der Ort im Ausgangsjahr aussah, und haltet das bei den Kriterien fest.",
+        "**Arbeit aufteilen.** Teilt Ökonomie, Ökologie und Soziales in der Gruppe auf. Jede Dimension hat fünf Kriterien.",
+        "**Belege suchen.** Sucht zu jedem Kriterium mindestens eine verlässliche Quelle und notiert Herausgeber, Titel, Jahr und Link.",
+        "**Bewerten und begründen.** Vergebt Werte von −5 (starke Verschlechterung) bis +5 (starke Verbesserung). Findet ihr keine Belege, lasst das Kriterium offen und schreibt nicht 0.",
+        "**Gemeinsam prüfen.** Vergleicht eure Werte. Wo seid ihr uneinig, und woran liegt das?",
+        "**Ergebnis deuten.** Welche Dimension schneidet am besten ab, welche am schlechtesten? Welche Zielkonflikte seht ihr? Schlagt eine Maßnahme für das schwächste Kriterium vor."
+      ],
+      "resultsTitle": "Das gebt ihr ab",
+      "results": ["PDF-Bericht („Analyse exportieren“)", "Projektdatei („Projekt speichern“), auch am Ende jeder Stunde", "Vortrag von etwa 5 Minuten mit Diagramm und drei ausgewählten Kriterien"],
+      "note": "Schreibt keine echten Namen in das Projekt. Ein Gruppenname genügt."
+    },
+    "schedule": {
+      "kicker": "Seite 2 · Zeitplan für die Lehrkraft", "title": "Sechs Unterrichtsstunden zu je 45 Minuten",
+      "goalsTitle": "Lernziele",
+      "goals": ["Folgen des Tourismus den drei Dimensionen der Nachhaltigkeit zuordnen", "Bewertungen mit Belegen begründen und Quellen einschätzen", "Zielkonflikte erkennen und Grenzen eines Modells benennen"],
+      "head": ["Stunde", "Inhalt", "Ablauf", "Material"],
+      "rows": [
+        ["1", "Einstieg", "Bilder einer Destination früher und heute vergleichen. Beispielprojekt „Sonnenhorn“ gemeinsam ansehen. Skala von −5 bis +5 klären.", "Beamer, Beispielprojekt"],
+        ["2", "Planung und Ausgangslage", "Gruppen bilden, Destination und Zeitraum wählen. Ausgangslage recherchieren, Dimensionen aufteilen.", "Arbeitsauftrag, Geräte"],
+        ["3", "Recherche", "Belege zu den Kriterien sammeln. Kurz besprechen: Woran erkennt man eine verlässliche Quelle?", "Geräte, Quellenhilfe im Modell"],
+        ["4", "Bewertung", "Werte vergeben und begründen. Die Bewertungshilfe nutzen, offene Kriterien bewusst offen lassen.", "Geräte, Bewertungsraster"],
+        ["5", "Deutung und Vorbereitung", "Werte in der Gruppe prüfen, Zielkonflikte und eine Maßnahme formulieren. Vortrag vorbereiten, Bericht exportieren.", "Geräte, Präsentationsmodus"],
+        ["6", "Vorträge und Rückblick", "Kurzvorträge. Unterschiede zwischen den Gruppen besprechen. Was kann das Modell nicht zeigen?", "Beamer, Bewertungsraster"]
+      ],
+      "tipsTitle": "Hinweise zur Durchführung",
+      "tips": ["**Weniger Zeit?** Jede Gruppe bearbeitet nur eine Dimension. Die Ergebnisse werden in der letzten Stunde zusammengeführt.", "**Mehr Unterstützung:** Destination und zwei bis drei Quellen vorgeben, mit den Satzanfängen im Modell arbeiten.", "**Mehr Anspruch:** Ein zweites Untersuchungsjahr ergänzen und die Entwicklung in der Verlaufsanalyse deuten.", "**Sichern:** Am Ende jeder Stunde „Projekt speichern“ wählen. Schulrechner löschen oft den Browserspeicher."]
+    },
+    "grid": {
+      "kicker": "Seite 3 · Bewertungsraster", "title": "Bewertung der Gruppenarbeit",
+      "head": ["Kriterium", "4 Punkte", "3 Punkte", "2 Punkte", "0 bis 1 Punkt"],
+      "rows": [
+        ["Belege und Quellen", "Fast alle Bewertungen sind belegt, die Quellen sind verlässlich und vollständig angegeben.", "Die meisten Bewertungen sind belegt, die Angaben sind fast vollständig.", "Einige Belege fehlen oder die Quellen sind unvollständig.", "Kaum Belege, Quellen fehlen."],
+        ["Begründung der Werte", "Werte, Situation und Begründung passen genau zusammen. Gegenargumente werden bedacht.", "Die Begründungen sind nachvollziehbar und passen meist zum Wert.", "Die Begründungen sind knapp oder passen nur teilweise.", "Werte sind nicht oder kaum begründet."],
+        ["Deutung", "Zusammenhänge und Zielkonflikte sind klar herausgearbeitet, die Maßnahme ist gut begründet.", "Ein Zielkonflikt und eine passende Maßnahme werden erklärt.", "Das Ergebnis wird beschrieben, aber wenig gedeutet.", "Keine Deutung erkennbar."],
+        ["Umgang mit dem Modell", "Grenzen des Modells und Lücken in den Daten werden an eigenen Beispielen erklärt.", "Grenzen oder Lücken werden benannt.", "Grenzen werden nur allgemein erwähnt.", "Das Ergebnis wird ungeprüft übernommen."],
+        ["Vortrag", "Klar aufgebaut, frei gesprochen, das Diagramm wird sicher erklärt.", "Verständlich, das Diagramm wird erklärt.", "Teilweise unklar oder überwiegend abgelesen.", "Kaum verständlich oder nicht gehalten."]
+      ],
+      "sumTitle": "Punkte", "sum": "von 20", "feedbackTitle": "Rückmeldung", "fields": ["Gruppe", "Datum"],
+      "note": "Bewertet wird, wie gut die Gruppe ihre Werte begründet, nicht ob sie bestimmte Werte trifft. Eine Musterlösung gibt es nicht. Umrechnung in Noten nach den Vorgaben der Schule."
+    }
+  },
+  "en": {
+    "file": "HEFF-Teaching-Material", "locale": "en-GB", "title": "HEFF model – teaching material", "page": "Page", "of": "of",
+    "assignment": {
+      "kicker": "Page 1 · Group assignment", "title": "How does tourism change a place?",
+      "fields": ["Group", "Destination", "Period", "Hand in by"],
+      "goalTitle": "Your task",
+      "goal": "Use the HEFF model to find out how tourism has changed your destination economically, ecologically and socially. At the end you present your result to the class.",
+      "stepsTitle": "What to do",
+      "steps": [
+        "**Choose destination and period.** Enter the destination, the baseline year and the year studied on the start page.",
+        "**Describe the starting point.** Find out what the place was like in the baseline year and note it for the criteria.",
+        "**Share the work.** Split economy, ecology and society within your group. Each dimension has five criteria.",
+        "**Look for evidence.** Find at least one reliable source for each criterion and note publisher, title, year and link.",
+        "**Rate and give reasons.** Give values from −5 (strong deterioration) to +5 (strong improvement). If you find no evidence, leave the criterion open instead of entering 0.",
+        "**Check together.** Compare your values. Where do you disagree, and why?",
+        "**Interpret the result.** Which dimension does best, which does worst? Which conflicting goals do you see? Suggest one measure for the weakest criterion."
+      ],
+      "resultsTitle": "What you hand in",
+      "results": ["PDF report (“Export analysis”)", "Project file (“Save project”), also at the end of each lesson", "A talk of about 5 minutes with the chart and three selected criteria"],
+      "note": "Do not write real names in the project. A group name is enough."
+    },
+    "schedule": {
+      "kicker": "Page 2 · Schedule for the teacher", "title": "Six lessons of 45 minutes each",
+      "goalsTitle": "Learning goals",
+      "goals": ["Assign effects of tourism to the three dimensions of sustainability", "Support ratings with evidence and judge sources", "Recognise conflicting goals and name the limits of a model"],
+      "head": ["Lesson", "Content", "Procedure", "Material"],
+      "rows": [
+        ["1", "Introduction", "Compare pictures of a destination then and now. Look at the example project “Sonnenhorn” together. Explain the scale from −5 to +5.", "Projector, example project"],
+        ["2", "Planning and starting point", "Form groups, choose destination and period. Research the starting point and share out the dimensions.", "Assignment, devices"],
+        ["3", "Research", "Collect evidence for the criteria. Discuss briefly: how do you recognise a reliable source?", "Devices, source help in the model"],
+        ["4", "Rating", "Give values and reasons. Use the rating help and deliberately leave criteria open where evidence is missing.", "Devices, assessment grid"],
+        ["5", "Interpretation and preparation", "Check the values in the group, describe conflicting goals and one measure. Prepare the talk, export the report.", "Devices, presentation mode"],
+        ["6", "Talks and review", "Short talks. Discuss differences between the groups. What can the model not show?", "Projector, assessment grid"]
+      ],
+      "tipsTitle": "Practical notes",
+      "tips": ["**Less time?** Each group works on one dimension only. The results are brought together in the last lesson.", "**More support:** provide the destination and two or three sources, and use the sentence starters in the model.", "**More challenge:** add a second year studied and interpret the development in the trend analysis.", "**Saving:** choose “Save project” at the end of each lesson. School computers often clear the browser storage."]
+    },
+    "grid": {
+      "kicker": "Page 3 · Assessment grid", "title": "Assessing the group work",
+      "head": ["Criterion", "4 points", "3 points", "2 points", "0 to 1 point"],
+      "rows": [
+        ["Evidence and sources", "Almost all ratings are backed by evidence; sources are reliable and fully cited.", "Most ratings are backed by evidence; citations are almost complete.", "Some evidence is missing or sources are incomplete.", "Hardly any evidence, sources missing."],
+        ["Reasons for the values", "Values, situation and reasons fit together exactly. Counterarguments are considered.", "The reasons are clear and mostly fit the value.", "The reasons are brief or fit only in part.", "Values have few or no reasons."],
+        ["Interpretation", "Connections and conflicting goals are worked out clearly; the measure is well justified.", "One conflict of goals and a suitable measure are explained.", "The result is described but hardly interpreted.", "No interpretation."],
+        ["Handling the model", "Limits of the model and gaps in the data are explained with the group’s own examples.", "Limits or gaps are named.", "Limits are mentioned only in general terms.", "The result is accepted without question."],
+        ["Talk", "Clear structure, spoken freely, the chart is explained with confidence.", "Easy to follow, the chart is explained.", "Partly unclear or mostly read out.", "Hard to follow or not given."]
+      ],
+      "sumTitle": "Points", "sum": "out of 20", "feedbackTitle": "Feedback", "fields": ["Group", "Date"],
+      "note": "The grid assesses how well the group justifies its values, not whether it reaches particular values. There is no model solution. Convert points to grades according to your school’s rules."
+    }
+  },
+  "es": {
+    "file": "HEFF-Material-didactico", "locale": "es-ES", "title": "Modelo HEFF – material didáctico", "page": "Página", "of": "de",
+    "assignment": {
+      "kicker": "Página 1 · Tarea para grupos", "title": "¿Cómo cambia el turismo un lugar?",
+      "fields": ["Grupo", "Destino", "Periodo", "Entrega hasta"],
+      "goalTitle": "Vuestra tarea",
+      "goal": "Investigad con el modelo HEFF cómo el turismo ha cambiado vuestro destino en lo económico, lo ecológico y lo social. Al final presentáis el resultado a la clase.",
+      "stepsTitle": "Así lo hacéis",
+      "steps": [
+        "**Elegid destino y periodo.** Escribid en la página de inicio el destino, el año inicial y el año analizado.",
+        "**Aclarad la situación inicial.** Averiguad cómo era el lugar en el año inicial y anotadlo en los criterios.",
+        "**Repartid el trabajo.** Dividid economía, ecología y sociedad dentro del grupo. Cada dimensión tiene cinco criterios.",
+        "**Buscad pruebas.** Encontrad al menos una fuente fiable para cada criterio y anotad editor, título, año y enlace.",
+        "**Valorad y justificad.** Dad valores de −5 (gran empeoramiento) a +5 (gran mejora). Si no encontráis pruebas, dejad el criterio abierto y no pongáis 0.",
+        "**Revisad en grupo.** Comparad vuestros valores. ¿En qué no estáis de acuerdo y por qué?",
+        "**Interpretad el resultado.** ¿Qué dimensión sale mejor y cuál peor? ¿Qué objetivos chocan entre sí? Proponed una medida para el criterio más débil."
+      ],
+      "resultsTitle": "Lo que entregáis",
+      "results": ["Informe PDF («Exportar análisis»)", "Archivo del proyecto («Guardar proyecto»), también al final de cada clase", "Una exposición de unos 5 minutos con el gráfico y tres criterios elegidos"],
+      "note": "No escribáis nombres reales en el proyecto. Basta con un nombre de grupo."
+    },
+    "schedule": {
+      "kicker": "Página 2 · Programación para el profesorado", "title": "Seis clases de 45 minutos",
+      "goalsTitle": "Objetivos de aprendizaje",
+      "goals": ["Asignar los efectos del turismo a las tres dimensiones de la sostenibilidad", "Justificar valoraciones con pruebas y evaluar fuentes", "Reconocer objetivos en conflicto y nombrar los límites de un modelo"],
+      "head": ["Clase", "Contenido", "Desarrollo", "Material"],
+      "rows": [
+        ["1", "Introducción", "Comparar imágenes de un destino antes y ahora. Ver juntos el proyecto de ejemplo «Sonnenhorn». Explicar la escala de −5 a +5.", "Proyector, proyecto de ejemplo"],
+        ["2", "Planificación y situación inicial", "Formar grupos, elegir destino y periodo. Investigar la situación inicial y repartir las dimensiones.", "Tarea, dispositivos"],
+        ["3", "Investigación", "Reunir pruebas para los criterios. Comentar brevemente cómo se reconoce una fuente fiable.", "Dispositivos, ayuda para fuentes"],
+        ["4", "Valoración", "Dar valores y justificarlos. Usar la ayuda de valoración y dejar abiertos los criterios sin pruebas.", "Dispositivos, rúbrica"],
+        ["5", "Interpretación y preparación", "Revisar los valores en grupo, formular objetivos en conflicto y una medida. Preparar la exposición y exportar el informe.", "Dispositivos, modo de presentación"],
+        ["6", "Exposiciones y repaso", "Exposiciones breves. Comentar las diferencias entre los grupos. ¿Qué no puede mostrar el modelo?", "Proyector, rúbrica"]
+      ],
+      "tipsTitle": "Indicaciones prácticas",
+      "tips": ["**¿Menos tiempo?** Cada grupo trabaja solo una dimensión. Los resultados se reúnen en la última clase.", "**Más apoyo:** dar el destino y dos o tres fuentes, y usar los comienzos de frase del modelo.", "**Más exigencia:** añadir un segundo año analizado e interpretar la evolución.", "**Guardar:** elegir «Guardar proyecto» al final de cada clase. Los ordenadores del centro suelen vaciar el navegador."]
+    },
+    "grid": {
+      "kicker": "Página 3 · Rúbrica", "title": "Evaluación del trabajo en grupo",
+      "head": ["Criterio", "4 puntos", "3 puntos", "2 puntos", "0 a 1 punto"],
+      "rows": [
+        ["Pruebas y fuentes", "Casi todas las valoraciones tienen pruebas; las fuentes son fiables y están completas.", "La mayoría de las valoraciones tienen pruebas; las citas están casi completas.", "Faltan algunas pruebas o las fuentes están incompletas.", "Apenas hay pruebas, faltan fuentes."],
+        ["Justificación de los valores", "Valores, situación y justificación encajan con precisión. Se tienen en cuenta argumentos en contra.", "Las justificaciones se entienden y casi siempre encajan con el valor.", "Las justificaciones son breves o encajan solo en parte.", "Los valores apenas se justifican."],
+        ["Interpretación", "Las relaciones y los objetivos en conflicto quedan claros; la medida está bien justificada.", "Se explican un conflicto de objetivos y una medida adecuada.", "El resultado se describe, pero apenas se interpreta.", "No hay interpretación."],
+        ["Uso del modelo", "Se explican con ejemplos propios los límites del modelo y las lagunas en los datos.", "Se nombran límites o lagunas.", "Los límites se mencionan solo de forma general.", "El resultado se acepta sin cuestionarlo."],
+        ["Exposición", "Bien estructurada, sin leer, el gráfico se explica con seguridad.", "Se entiende bien y se explica el gráfico.", "En parte poco clara o casi toda leída.", "Apenas se entiende o no se realiza."]
+      ],
+      "sumTitle": "Puntos", "sum": "de 20", "feedbackTitle": "Comentarios", "fields": ["Grupo", "Fecha"],
+      "note": "Se evalúa lo bien que el grupo justifica sus valores, no si acierta unos valores concretos. No hay una solución modelo. La conversión a notas sigue las normas del centro."
+    }
+  }
+}
