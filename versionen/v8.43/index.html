@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interaktives HEFF-Modell: Analyse der ökonomischen, ökologischen und sozialen Auswirkungen des Tourismus auf eine Destination." data-i18n-content="pages.standard.metaDescription">
+    <title data-i18n="pages.standard.title">Standardmodell – HEFF-Modell</title>
+    <script src="js/design-boot.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="designs.css" media="screen">
+</head>
+
+<body>
+
+<main class="has-band">
+
+    <div class="page-band">
+
+    <section class="intro">
+
+        <p class="eyebrow" data-i18n="pages.standard.name">Standardmodell</p>
+
+        <h1 data-i18n="home.title">Tourismusfolgen analysieren</h1>
+
+        <p data-i18n="home.intro">
+            Untersuche die ökonomischen, ökologischen und
+            sozialen Auswirkungen des Tourismus auf eine Destination.
+        </p>
+
+        <p class="page-help">
+            <span data-feature="page-guide" data-i18n-html="common.newHereGuide">Neu hier? Lies die <a href="anleitung.html">Bedienungsanleitung</a>.</span>
+            <span data-feature="page-method" data-i18n-html="home.methodHint">Mehr zur <a href="methodik.html">Methodik mit der Bewertungsskala</a>.</span>
+            <button type="button" class="tour-start" data-tour-start data-i18n="home.startTour">Rundgang starten</button>
+        </p>
+
+    </section>
+
+    <div class="header" role="group" aria-label="Projekt" data-i18n-aria-label="home.project">
+
+        <div id="save-status" role="status" data-i18n="home.loading">
+            Speicher wird geladen …
+        </div>
+
+    </div>
+
+    </div>
+
+
+    <nav class="mode-navigation" aria-label="Ansichtsmodus" data-i18n-aria-label="home.viewMode">
+
+        <button id="edit-mode-button"
+                type="button"
+                aria-pressed="true" data-i18n="home.editMode">
+
+            Bearbeitungsmodus
+
+        </button>
+
+        <button id="animation-mode-button"
+                data-feature="tab-animation"
+                type="button"
+                aria-pressed="false" data-i18n="home.animationMode">
+
+            Animationsmodus
+
+        </button>
+
+    </nav>
+
+    <section class="panel project-settings">
+
+        <div class="field">
+
+            <label for="destination" data-i18n="home.destination">Destination</label>
+
+            <input id="destination"
+                   type="text"
+                   placeholder="Name der Destination" data-i18n-placeholder="home.destinationPlaceholder">
+
+        </div>
+
+        <div class="field">
+
+            <label for="baseline-year" data-i18n="timeline.baselineYear">Ausgangsjahr</label>
+
+            <input id="baseline-year"
+                   type="number"
+                   placeholder="z. B. 1980" data-i18n-placeholder="timeline.baselineExample">
+
+        </div>
+
+        <div class="field">
+
+            <label for="comparison-year" data-i18n="timeline.studyYear">Untersuchungsjahr</label>
+
+            <input id="comparison-year"
+                   type="number"
+                   placeholder="z. B. 2026" data-i18n-placeholder="timeline.studyExample">
+
+        </div>
+
+        <p class="storage-hint year-hint" data-i18n-html="home.yearHint"><strong>Jahre:</strong> Das <em>Untersuchungsjahr</em> ist das Jahr, dessen Lage du bewertest (nach dem Ausgangsjahr). Bestätige die Eingabe mit Enter oder klicke in ein anderes Feld. Solange kein Jahr eingetragen ist, heißt der Zeitpunkt „Ohne Jahreszahl“.</p>
+
+        <p class="storage-hint" data-i18n-html="home.savingHint"><strong>Speicherung:</strong> „Automatisch gespeichert“ gilt nur für diesen Browser auf diesem Gerät. An geteilten Schulrechnern bitte mit <em>Projekt speichern</em> eine Sicherungsdatei erzeugen.</p>
+
+    </section>
+
+    <div id="settings-anchor" hidden></div>
+
+    <section id="animation-view" hidden>
+
+        <div class="panel" id="animation-control-panel">
+
+            <div id="animation-destination"></div>
+
+            <div id="animation-controls-slot"></div>
+
+        </div>
+
+        <div id="animation-diagrams"></div>
+
+    </section>
+
+    <div class="workspace">
+
+        <section class="panel diagram-panel">
+
+            <div class="diagram-header">
+
+                <h2 data-i18n="common.appName">HEFF-Modell</h2>
+
+                <div class="history-controls">
+
+                    <button id="undo-button"
+                            type="button"
+                            title="Rückgängig"
+                            aria-label="Rückgängig"
+                            disabled data-i18n-aria-label="common.undo" data-i18n-title="common.undo">↶</button>
+
+                    <button id="redo-button"
+                            type="button"
+                            title="Wiederholen"
+                            aria-label="Wiederholen"
+                            disabled data-i18n-aria-label="common.redo" data-i18n-title="common.redo">↷</button>
+
+                </div>
+
+            </div>
+
+            <p class="hint" data-i18n="rating.moveHint">
+
+                Verschiebe die Bewertungspunkte entlang ihrer Achsen.
+
+            </p>
+
+            <div class="radar-frame">
+            <svg id="radar"
+                 viewBox="0 0 800 800"
+                 aria-label="Tourismusfolgenmodell"></svg>
+            </div>
+
+            <div class="legend">
+
+                <span class="negative" data-i18n="rating.worse">Verschlechterung</span>
+
+                <span class="neutral" data-i18n="rating.unchanged">Keine Veränderung</span>
+
+                <span class="positive" data-i18n="rating.better">Verbesserung</span>
+
+                <span data-i18n="rating.notRatedMark">○ Nicht bewertet</span>
+
+            </div>
+
+            <div id="radar-key" class="radar-key" hidden></div>
+
+        </section>
+
+        <section class="panel assessment-panel">
+
+            <h2 data-i18n="rating.rating">Bewertung</h2>
+
+            <div id="assessment" data-i18n="rating.selectPoint">
+
+                Wähle einen Bewertungspunkt aus.
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <section class="panel" id="triangle-panel" data-feature="triangle">
+
+        <h2 data-i18n="rating.triangle">Nachhaltigkeitsdreieck</h2>
+
+        <svg id="triangle" viewBox="0 0 400 400"></svg>
+        <p id="coverage-note" class="coverage-note" role="note" hidden></p>
+
+    </section>
+
+    <section class="panel" id="timeline-panel" data-feature="timeline">
+
+        <h2 data-i18n="rating.development">Zeitliche Entwicklung</h2>
+
+        <div id="timeline"></div>
+
+    </section>
+
+</main>
+
+<div id="startup-error" role="alert" hidden></div>
+
+<script src="js/startup-check.js"></script>
+
+<script type="module" src="js/page-index.js"></script>
+</body>
+</html>

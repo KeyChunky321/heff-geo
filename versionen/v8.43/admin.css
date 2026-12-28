@@ -1,0 +1,132 @@
+/* Lehrkräfte-Bereich */
+.admin-page { background: var(--bg, #F4F6F9); }
+.admin-header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; background: var(--surface); box-shadow: 0 1px 6px rgba(0, 0, 0, .08); }
+.admin-brand { font-size: 22px; font-weight: 700; color: var(--text); text-decoration: none; }
+.admin-title { color: var(--muted); flex: 1; }
+.admin-main { max-width: 980px; margin: 24px auto; padding: 0 16px 48px; display: grid; gap: 20px; }
+.admin-main .panel { padding: 20px 24px; }
+.admin-message { padding: 10px 14px; border-radius: min(8px, var(--radius-max)); background: var(--info-bg); border: 1px solid var(--info-line); }
+.admin-message.is-error { background: var(--danger-light); border-color: var(--danger); color: var(--bad-text); }
+.admin-main label { display: block; margin: 12px 0 4px; font-weight: 600; }
+.admin-main input[type="text"], .admin-main input[type="password"], .admin-main textarea { width: 100%; max-width: 520px; }
+.admin-main button { margin-top: 12px; }
+.admin-class { margin: 16px 0; }
+.admin-class-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.admin-class-head h3 { margin: 0; font-size: 20px; }
+.admin-link-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.admin-link-row input { flex: 1 1 320px; max-width: none; font-size: 14px; }
+.admin-link-row button { margin: 0; }
+.admin-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.admin-presets button { margin: 0; font-size: 14px; }
+.admin-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 28px; margin-top: 8px; }
+.admin-groups fieldset { border: 0; padding: 0; margin: 8px 0; }
+.admin-groups legend { font-weight: 700; margin-bottom: 4px; }
+.admin-groups label, .admin-check { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-weight: 400; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.admin-actions button { margin: 0; }
+.admin-template { margin: 14px 0 4px; padding: 12px 14px; background: var(--soft); border-radius: min(8px, var(--radius-max)); }
+.admin-template p { margin: 0 0 6px; }
+.admin-privacy ul { margin: 6px 0 0; padding-left: 20px; }
+@media (max-width: 640px) { .admin-header { flex-wrap: wrap; gap: 10px 16px; padding: 12px 16px; } .admin-header .header-menus { flex-wrap: wrap; margin-left: 0; } .admin-main .panel { padding: 16px; } }
+
+.admin-badge { padding: 2px 10px; border-radius: min(999px, var(--radius-max)); font-size: 13px; background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-line); }
+.admin-badge.is-off { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-line); }
+.admin-main input[type="date"] { max-width: 220px; }
+.admin-status { display: grid; grid-template-columns: minmax(200px, max-content) 1fr; gap: 6px 20px; margin: 0; }
+.admin-status dt { font-weight: 600; }
+.admin-status dd { margin: 0; }
+.admin-rooms { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.admin-room { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 10px 12px; background: var(--soft); border-radius: min(8px, var(--radius-max)); }
+.admin-room-name { font-weight: 600; }
+.admin-room .muted { flex: 1 1 260px; }
+.admin-room button { margin: 0; }
+@media (max-width: 640px) { .admin-status { grid-template-columns: 1fr; } }
+
+/* Einklappbare Einstellungen je Klasse */
+.admin-settings { margin-top: 10px; border-top: 1px solid var(--border, var(--line)); padding-top: 10px; }
+.admin-settings > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.admin-settings > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: min(4px, var(--radius-max)); }
+.admin-main .admin-check input[type="checkbox"], .admin-groups input[type="checkbox"] { flex: none; }
+.admin-link-row a { margin-left: 4px; }
+
+/* Kriterien-Set der Klasse */
+.admin-set { border: 0; padding: 0; margin: 16px 0 4px; }
+.admin-set > legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
+.admin-main .admin-set-option { display: flex; align-items: flex-start; gap: 10px; margin: 8px 0; font-weight: 400; }
+.admin-set-option input { flex: none; margin-top: 4px; }
+.admin-set-option strong { display: block; }
+.admin-preselect { margin: 10px 0 4px; padding: 12px 14px; background: var(--soft); border-radius: min(8px, var(--radius-max)); }
+.admin-preselect[hidden] { display: none; }
+.admin-preselect h4 { margin: 0 0 4px; font-size: 16px; }
+.admin-preselect > p { margin: 0 0 8px; }
+.admin-preselect-group { border: 0; padding: 0; margin: 12px 0 0; }
+.admin-preselect-group > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.admin-preselect-group legend { font-weight: 700; padding: 0; margin: 0 0 4px; }
+.admin-preselect-group button { margin: 0; font-size: 14px; padding: 2px 12px; }
+.admin-preselect-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2px 20px; margin-top: 6px; }
+.admin-main .admin-preselect-list label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 3px 0; font-weight: 400; }
+.admin-preselect-list input { flex: none; }
+.admin-code { font-family: ui-monospace, monospace; font-size: 13px; padding: 0 6px; border-radius: min(6px, var(--radius-max)); background: var(--chip); color: var(--text); }
+.admin-open-badge { font-size: 12px; padding: 0 8px; border-radius: min(999px, var(--radius-max)); background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-line); }
+.admin-preselect-count { margin: 10px 0 0; font-weight: 600; }
+
+/* QR-Code */
+.admin-qr { display: flex; justify-content: center; padding: 8px 0; }
+.admin-qr svg { width: min(100%, 300px); height: auto; border: 1px solid var(--border, var(--line)); border-radius: min(8px, var(--radius-max)); }
+.admin-qr-link { word-break: break-all; text-align: center; font-family: ui-monospace, monospace; font-size: 14px; }
+
+/* Aushang: beim Drucken erscheint nur dieser Bereich */
+.admin-print { display: none; }
+
+@media print {
+    body.admin-page > *:not(#admin-print) { display: none !important; }
+    .admin-print { display: block !important; text-align: center; padding: 24mm 16mm; color: #000; background: #fff; }
+    .admin-print h1 { font-size: 40pt; margin: 0 0 8mm; }
+    .admin-print-lead { font-size: 18pt; margin: 0 0 8mm; }
+    .admin-print-code svg { width: 110mm; height: 110mm; }
+    .admin-print-link { font-size: 18pt; word-break: break-all; margin: 8mm 0; font-family: ui-monospace, monospace; }
+    .admin-print-note { font-size: 14pt; margin-top: 10mm; }
+}
+
+/* Anlegen in drei Schritten, Gruppen der Einstellungen */
+.admin-step { margin: 18px 0 2px; font-size: 16px; }
+.admin-main .admin-new-set { margin: 4px 0 0; }
+.admin-main select { max-width: 360px; }
+.admin-section-title { margin: 20px 0 4px; font-size: 16px; }
+.admin-features { margin: 8px 0 4px; }
+.admin-features > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.admin-features > summary:focus-visible, .admin-preselect-group > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: min(4px, var(--radius-max)); }
+.admin-preselect-group > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.admin-main .admin-link-row a.admin-preview { display: inline-block; margin: 0; padding: 9px 16px; border-radius: min(999px, var(--radius-max)); background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
+.admin-main .admin-link-row a.admin-preview:hover { filter: brightness(1.08); }
+
+/* Meldungen immer sichtbar: fest am unteren Rand */
+#admin-message { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 1000; max-width: min(720px, calc(100vw - 24px)); box-shadow: 0 6px 24px rgba(0,0,0,.25); cursor: pointer; }
+#admin-message[hidden] { display: none; }
+
+.admin-submissions { margin-top: 12px; border-top: 1px solid var(--border, var(--line)); padding-top: 10px; }
+.admin-submissions > summary, .admin-technology > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.admin-submissions > .admin-actions { margin: 4px 0 8px; }
+.admin-submission-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.admin-main .admin-submission-row button { margin: 0; }
+.admin-submission-row textarea { min-height: 60px; }
+.admin-technology .admin-status { margin-top: 8px; }
+
+/* Speichern: bleibt am unteren Rand der Einstellungen sichtbar */
+.admin-save-bar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 16px; padding: 10px 0; background: var(--surface); border-top: 1px solid var(--border, var(--line)); }
+.admin-main .admin-save-bar button { margin: 0; }
+.admin-save-state { color: var(--muted); font-size: 14px; }
+.admin-save-bar.is-dirty .admin-save-state { color: var(--warn-text); font-weight: 600; }
+.admin-class-actions { margin-top: 8px; }
+
+/* Abgabe ansehen (js/submission-view.js) */
+.submission-dialog { width: min(1100px, 96vw); max-width: none; max-height: 92vh; }
+.submission-body { overflow-wrap: anywhere; }
+.submission-year { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
+.submission-year select { width: auto; }
+.submission-dialog .compare-chart { max-width: 560px; }
+.submission-dialog .compare-table { min-width: 820px; }
+.submission-dialog .compare-table td { vertical-align: top; white-space: pre-line; }
+.submission-dialog .compare-table th[scope="row"] { width: 20%; vertical-align: top; }
+.submission-score { font-weight: 700; font-variant-numeric: tabular-nums; }
+.admin-submission-row span { flex: 1 1 260px; }

@@ -1,0 +1,81 @@
+/* Eigene Netzdiagramme (früher als <style> in diagramm.html) */
+.gen { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .gen { grid-template-columns: 1fr; } }
+
+/* Menü rechts: bleibt beim Scrollen durch viele Diagramme erreichbar */
+@media (min-width: 901px) {
+    .gen aside { position: sticky; top: calc(var(--site-header-height) + 12px); max-height: calc(100vh - var(--site-header-height) - 28px); overflow-y: auto; padding-right: 4px; }
+}
+/* Das hidden-Attribut muss auch bei Elementen mit eigenem display (grid, flex) gelten. */
+.gen [hidden] { display: none !important; }
+.gen aside { display: flex; flex-direction: column; gap: 16px; }
+.gen aside .panel { margin: 0; padding: 16px 20px; }
+.gen summary { cursor: pointer; font-weight: 600; font-size: 17px; padding: 4px 0; }
+.gen label.r { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; margin: 14px 0; font-weight: 400; }
+.gen .r input[type=range], .gen .r input[type=text], .gen .r select { grid-column: 1 / -1; }
+.gen .r input[type=range] { padding: 0; }
+.gen .r output { color: var(--muted); font-variant-numeric: tabular-nums; }
+.gen label.c { display: flex; gap: 10px; align-items: center; margin: 14px 0; font-weight: 400; }
+.gen input[type=checkbox] { width: 18px; height: 18px; padding: 0; }
+.gen input[type=color] { width: 52px; height: 36px; padding: 2px; }
+.gen .cr { display: grid; grid-template-columns: 1fr 84px; gap: 8px; margin: 10px 0 16px; }
+.gen .cr .sb { grid-column: 1 / -1; font-size: 14px; }
+.gen .cr input { padding: 8px 10px; }
+.gen .sr { display: grid; grid-template-columns: 52px 1fr 72px; gap: 8px; margin: 10px 0; align-items: center; }
+.gen .sr input[type=text], .gen .sr input[type=number] { padding: 8px 10px; }
+.gen aside button { margin-top: 6px; }
+.gen-editing { margin: 10px 0 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.gen-editing strong { color: var(--text); }
+.gen-up { display: none; }
+@media (max-width: 900px) { .gen-up { display: inline; } }
+.ed { position: fixed; z-index: 50; width: auto; padding: 2px 6px; text-align: center; border: 2px solid var(--accent); box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+.hint { margin: 10px 8px 4px; }
+#gen-status:empty { display: none; }
+
+/* Leiste über den Diagrammen */
+.gen-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 16px; margin-bottom: 16px; }
+.gen-bar #pick-wrap { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; min-width: 0; }
+.gen-bar #pick-wrap label { font-weight: 600; white-space: nowrap; }
+.gen-bar #pick { flex: 1; min-width: 0; }
+.gen-bar #count { flex: 1 1 220px; color: var(--muted); font-size: 14px; margin: 0; }
+.gen-bar #pick-wrap[hidden], .gen-bar #overlay-wrap[hidden] { display: none; }
+.gen-bar #overlay-wrap { display: flex; align-items: center; gap: 8px; flex: 1 1 280px; min-width: 0; flex-wrap: wrap; }
+.gen-bar #overlay-wrap label { font-weight: 600; white-space: nowrap; }
+.gen-bar #overlay-wrap select { flex: 1; min-width: 0; }
+.gen-bar .gen-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.gen-bar button { font-size: 14px; padding: 8px 14px; }
+
+/* Diagrammkarten */
+.gen-charts { display: flex; flex-direction: column; gap: 20px; }
+.gen-card { margin: 0 auto; padding: 12px; width: 100%; scroll-margin-top: calc(var(--site-header-height) + 12px); border: 3px solid transparent; }
+.size-medium .gen-card { width: min(100%, 640px); }
+.size-small .gen-card { width: min(100%, 440px); }
+.view-single .gen-card { width: 100%; }
+.gen-card.is-active { border-color: var(--accent); }
+.gc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.gc-name { flex: 1; min-width: 0; font-size: 18px; font-weight: 600; padding: 6px 10px; border: 1px solid transparent; background: transparent; }
+.gc-name:hover, .gc-name:focus { border-color: var(--border); background: var(--surface); }
+.gc-badge { display: none; font-size: 12px; font-weight: 600; color: var(--on-accent); background: var(--accent); border-radius: min(999px, var(--radius-max)); padding: 3px 10px; white-space: nowrap; }
+.gen-card.is-active .gc-badge { display: inline-block; }
+.view-single .gc-badge { display: none !important; }
+.gen-card svg { display: block; width: 100%; height: auto; max-height: 85vh; margin: 0 auto; border-radius: min(10px, var(--radius-max)); touch-action: pan-x pan-y pinch-zoom; }
+.gen-card svg text { pointer-events: none; user-select: none; }
+.gen-card svg [data-i] { cursor: grab; touch-action: none; }
+.gen-card svg [data-i]:focus { outline: none; }
+.gen-card svg [data-i]:focus-visible { stroke: var(--accent); stroke-width: 4; fill: rgba(56, 105, 165, .18); }
+.gen-card svg text[data-e] { pointer-events: auto; cursor: text; }
+.gc-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.gc-actions button { font-size: 13px; padding: 6px 12px; }
+/* Der Knopf „Zu den Einstellungen“ hilft nur, wenn das Menü unter den Diagrammen steht (schmaler Bildschirm). */
+.gc-settings { display: none; }
+@media (max-width: 900px) { .gc-settings { display: inline-block; } }
+@media (pointer: coarse) { .gc-actions button, .gen-bar button { min-height: 42px; } .gc-actions button { padding: 8px 14px; } }
+/* Schmale Karten (Smartphone): Nummern im Diagramm, Namen in dieser Liste darunter */
+.gc-key { margin: 10px 0 0; padding-left: 30px; columns: 2 150px; column-gap: 24px; font-size: 14px; line-height: 1.35; }
+.gc-key li { margin: 3px 0; break-inside: avoid; overflow-wrap: anywhere; }
+.gc-key span { color: var(--muted); }
+/* Dialog „Aus Tabelle einfügen“ */
+#paste-text { width: 100%; min-height: 180px; font-family: ui-monospace, Consolas, monospace; font-size: 14px; tab-size: 12; }
+#paste-dialog .hint { margin: 6px 0; }
+#paste-dialog label { display: block; }
+#paste-dialog label span { display: block; margin-bottom: 6px; font-weight: 600; }
