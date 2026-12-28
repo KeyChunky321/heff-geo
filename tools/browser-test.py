@@ -1185,7 +1185,7 @@ def test_review_teachers(browser, base):
     ctx.close()
 
 def test_designs(browser, base):
-    """v8.41: drei Designs, Startdesign, Speichern, alle Seiten, gleiche Exporte und gleicher Druck in jedem Design."""
+    """v8.41/v8.42: vier Designs, Startdesign, Speichern, alle Seiten, gleiche Exporte und gleicher Druck in jedem Design."""
     design = "document.documentElement.dataset.design"
     font = "getComputedStyle(document.body).fontFamily"
     ctx, page = context(browser)
@@ -1208,17 +1208,21 @@ def test_designs(browser, base):
 
     reference = graphics()
     page.fill("#justification", "Noch nicht gespeicherter Text")
-    for name, key, family in (("Tafel", "tafel", "Atkinson"), ("Klassisch", "klassisch", "Outfit")):
+    for name, key, family in (("Tafel", "tafel", "Atkinson"), ("Klassisch", "klassisch", "Outfit"), ("Minimal", "minimal", "Helvetica")):
         choose(name)
         check(f"Design {name}: sofort sichtbar und gespeichert", page.evaluate(design) == key and page.evaluate("localStorage.getItem('heff-design')") == key and family in page.evaluate(font), page.evaluate(font))
         check(f"Design {name}: Eingaben bleiben beim Umschalten", page.locator("#justification").input_value() == "Noch nicht gespeicherter Text")
         check(f"Design {name}: Kriterienliste nur bei Tafel", page.locator("#criteria-list button").count() == (15 if key == "tafel" else 0) and page.locator("#criterion-select").is_visible() == (key != "tafel"))
+        blank = page.evaluate("[...document.querySelectorAll('button')].filter(b=>b.checkVisibility()&&!b.innerText.trim()&&!b.closest('.heff-timeline-scroll')&&![...b.querySelectorAll('svg,img')].some(n=>n.checkVisibility())).map(b=>b.outerHTML.slice(0,80))")
+        check(f"Design {name}: kein Knopf ohne sichtbaren Inhalt", not blank, str(blank[:3]))
+        page.click(".site-nav-dropdown-toggle"); lefts = page.evaluate("[...document.querySelectorAll('.site-nav-dropdown li a')].map(a=>Math.round(a.getBoundingClientRect().left))"); page.keyboard.press("Escape")
+        check(f"Design {name}: Untermenü linksbündig", len(lefts) >= 4 and len(set(lefts)) == 1, str(lefts))
         files = graphics()
         different = [n for n in reference if files.get(n) != reference[n]]
         check(f"Design {name}: exportierte Grafiken unverändert", len(reference) >= 14 and files.keys() == reference.keys() and not different, str(different[:3]))
     page.emulate_media(media="print")
     papers = set()
-    for key in ("wegweiser", "klassisch", "tafel"):
+    for key in ("wegweiser", "klassisch", "tafel", "minimal"):
         page.evaluate(f"document.documentElement.dataset.design='{key}'")
         papers.add(page.evaluate("[document.body,document.querySelector('.assessment-panel')].map(n=>{const c=getComputedStyle(n);return c.backgroundColor+c.color+c.fontFamily}).join()"))
     check("Design: Druck ist in allen Designs gleich", len(papers) == 1, str(papers))
@@ -1236,7 +1240,7 @@ def test_designs(browser, base):
     for width in (1001, 1024, 1150, 1320):
         ctx, page = context(browser); page.set_viewport_size({"width": width, "height": 800})
         page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle")
-        for key in ("wegweiser", "klassisch", "tafel"):
+        for key in ("wegweiser", "klassisch", "tafel", "minimal"):
             page.evaluate(f"document.documentElement.dataset.design='{key}'"); page.wait_for_timeout(120); page.evaluate("document.fonts.ready.then(()=>true)")
             check(f"Design {key} bei {width}px: Kopfzeile passt", page.evaluate("document.documentElement.scrollWidth<=innerWidth && document.querySelector('.header-menus').getBoundingClientRect().right<=innerWidth"))
         ctx.close()

@@ -1,8 +1,9 @@
-// Designwahl: drei Designs für die ganze Website, umschaltbar in der Kopfzeile neben der Sprache.
+// Designwahl: vier Designs für die ganze Website, umschaltbar in der Kopfzeile neben der Sprache.
 //
 //   wegweiser   Startdesign: Wanderkarte und gelbe Wegweiser
 //   klassisch   das frühere Design; seine Werte stehen in style.css
 //   tafel       dunkel, wie eine Schultafel
+//   minimal     nur Schrift und Weißraum, Farbe allein in der Auswertung
 //
 // Das Design steht als data-design am <html>-Element (gesetzt von js/design-boot.js), die Gestaltung in designs.css.
 // Es betrifft nur den Bildschirm: Druck, PDF und exportierte Grafiken sehen in allen Designs gleich aus.
@@ -16,7 +17,8 @@ const KEY = "heff-design";
 const DESIGNS = [
     { id: "wegweiser", name: t("designChoice.signpost"), note: t("designChoice.signpostNote") },
     { id: "klassisch", name: t("designChoice.classic"), note: t("designChoice.classicNote") },
-    { id: "tafel", name: t("designChoice.board"), note: t("designChoice.boardNote") }
+    { id: "tafel", name: t("designChoice.board"), note: t("designChoice.boardNote") },
+    { id: "minimal", name: t("designChoice.minimal"), note: t("designChoice.minimalNote") }
 ];
 
 export const currentDesign = () => document.documentElement.dataset.design;

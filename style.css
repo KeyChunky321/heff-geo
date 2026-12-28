@@ -1813,6 +1813,7 @@ html:not([data-line-patterns]) .legend .neutral::before { background: var(--neut
 .design-swatch { flex: none; width: 42px; height: 28px; border: 1px solid var(--text); }
 .design-swatch[data-swatch="wegweiser"] { background: linear-gradient(90deg, #FFCC00 33%, #16201B 33% 67%, #E3EDD9 67%); }
 .design-swatch[data-swatch="klassisch"] { background: linear-gradient(90deg, #3869A5 33%, #DCE7F4 33% 67%, #F1F3F6 67%); }
+.design-swatch[data-swatch="minimal"] { background: linear-gradient(90deg, #FFFFFF 67%, #111111 67%); }
 .design-swatch[data-swatch="tafel"] { background: linear-gradient(90deg, #1F3B33 33%, #FFE08A 33% 67%, #A9D3F5 67%); }
 @media (min-width: 1001px) and (max-width: 1320px) {
     .design-name { display: none; }

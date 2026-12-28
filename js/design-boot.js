@@ -6,7 +6,7 @@
 
     try {
         var saved = localStorage.getItem("heff-design");
-        if (saved === "klassisch" || saved === "tafel") design = saved;
+        if (["wegweiser", "klassisch", "tafel", "minimal"].indexOf(saved) !== -1) design = saved;
     } catch (error) { /* Speicher gesperrt: Startdesign */ }
 
     document.documentElement.setAttribute("data-design", design);

@@ -23,9 +23,9 @@ Sprachauswahl
 Das Aufklappmenü entsteht in js/page-language.js. Neue Sprache: dort eintragen, Flagge als SVG in icons/ ablegen und js/lang-xx.js ergänzen. Die Flaggen sind Bilddateien, weil Chrome und Edge unter Windows keine Flaggen-Emojis anzeigen.
 
 Designs
-Drei Designs: Wegweiser (Startdesign), Klassisch und Tafel. js/design-boot.js setzt das gespeicherte Design als data-design am <html>-Element, bevor die Seite gezeichnet wird; js/design-choice.js enthält das Menü.
-- style.css, admin.css und diagramm.css enthalten das vollständige Design „Klassisch“ mit Variablen. designs.css überschreibt sie für Wegweiser und Tafel und gilt nur am Bildschirm (media="screen").
-- Startdesign ändern: in js/design-boot.js die Zeile  var design = "wegweiser"  und die Prüfung darunter anpassen, in js/design-choice.js das Startdesign an die erste Stelle der Liste setzen.
+Vier Designs: Wegweiser (Startdesign), Klassisch, Tafel und Minimal. js/design-boot.js setzt das gespeicherte Design als data-design am <html>-Element, bevor die Seite gezeichnet wird; js/design-choice.js enthält das Menü.
+- style.css, admin.css und diagramm.css enthalten das vollständige Design „Klassisch“ mit Variablen. designs.css überschreibt sie für die drei anderen Designs und gilt nur am Bildschirm (media="screen").
+- Startdesign ändern: in js/design-boot.js die Zeile  var design = "wegweiser"  anpassen, in js/design-choice.js das Startdesign an die erste Stelle der Liste setzen.
 - Diagramme behalten ihre Farben in den SVG-Attributen; designs.css färbt sie nur für den Bildschirm um. Deshalb bleiben Exporte und PDF in jedem Design gleich.
 - Schriften und Lizenzen: Ordner fonts/ (siehe fonts/LIESMICH.txt).
 

@@ -166,3 +166,9 @@ Technik
 - Lehrkräfte-Bereich auf dem Smartphone: Kopfzeile bricht um, statt über den Rand zu laufen
 - Animation: Abstand zwischen Abspielen und „Animation exportieren“
 - Rundgang, Anleitung und Datenschutzerklärung angepasst, Anleitungs-PDFs neu erzeugt; neuer Browser-Test test_designs; check-site prüft alle Stylesheets
+
+## v8.42 (Design „Minimal“)
+- Viertes Design „Minimal“: nur Schrift, Ausrichtung und Weißraum, ohne Kästen und Schatten. Destination und Jahre bilden die große Überschrift, Farbe gibt es nur in der Auswertung. Informationsseiten, Impressum und Datenschutz zeigen Überschriften links und Text rechts. Startdesign bleibt „Wegweiser“
+- „Minimal“ lädt keine eigene Schrift, sondern nutzt Helvetica oder Arial
+- „Wegweiser“ und „Tafel“: Einträge im Menü „Hintergrund“ stehen wieder linksbündig
+- Anleitung und Datenschutzerklärung angepasst, Anleitungs-PDFs neu erzeugt; test_designs prüft alle vier Designs
