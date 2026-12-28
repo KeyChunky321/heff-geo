@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Lehrkräfte-Bereich des HEFF-Modells: Klassen anlegen und Funktionen für Schülerinnen und Schüler ein- oder ausblenden.">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Lehrkräfte-Bereich – HEFF-Modell</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body class="admin-page">
+
+<header class="admin-header">
+    <a class="admin-brand" href="index.html">HEFF-Modell</a>
+    <span class="admin-title">Lehrkräfte-Bereich</span>
+    <button id="admin-logout" type="button" hidden>Abmelden</button>
+</header>
+
+<main id="main" class="admin-main">
+
+    <h1 class="visually-hidden">Lehrkräfte-Bereich</h1>
+
+    <p id="admin-insecure" class="admin-message is-error" role="alert" hidden>
+        <strong>Die Verbindung ist nicht verschlüsselt.</strong> Passwort und Einstellungen würden im Klartext durch das Netz gehen. Bitte den Lehrkräfte-Bereich nur über HTTPS verwenden (siehe README, Abschnitt „Server“).
+    </p>
+
+    <p id="admin-message" role="status" class="admin-message" hidden></p>
+
+    <section id="admin-login" class="panel" hidden aria-labelledby="admin-login-title">
+        <h2 id="admin-login-title">Anmelden</h2>
+        <p class="muted">Dieser Bereich ist nur für Lehrkräfte. Hier legst du Klassen an und bestimmst, welche Funktionen deine Schülerinnen und Schüler sehen.</p>
+        <label for="admin-password">Passwort</label>
+        <input id="admin-password" type="password" autocomplete="current-password">
+        <button id="admin-login-button" type="button" class="button-primary">Anmelden</button>
+    </section>
+
+    <section id="admin-panel" hidden>
+
+        <section class="panel" aria-labelledby="admin-new-title">
+            <h2 id="admin-new-title">Neue Klasse anlegen</h2>
+            <p class="muted">Jede Klasse bekommt einen eigenen Link, den du mit ihr teilst. In drei Schritten legst du fest, wer was sieht. Alles lässt sich später ändern.</p>
+
+            <h3 class="admin-step">1. Name und Adresse</h3>
+            <label for="admin-class-name">Name der Klasse oder Gruppe</label>
+            <input id="admin-class-name" type="text" maxlength="60" placeholder="z. B. Klasse 8b Geografie">
+            <p class="muted">Adresse: <code id="admin-slug-preview">–</code></p>
+            <label class="admin-check" for="admin-class-random">
+                <input id="admin-class-random" type="checkbox">
+                <span>Zufälligen Zusatz an die Adresse hängen (der Link lässt sich dann nicht aus dem Klassennamen erraten)</span>
+            </label>
+
+            <h3 class="admin-step">2. Kriterien-Set</h3>
+            <fieldset class="admin-set admin-new-set">
+                <legend class="visually-hidden">Kriterien-Set der neuen Klasse</legend>
+                <label class="admin-set-option"><input type="radio" name="admin-new-set" value="choice" checked><span><strong>Schüler wählen selbst</strong><span class="muted">Sie entscheiden beim Anlegen einer Analyse zwischen Standard-Set und Symptomen des globalen Wandels.</span></span></label>
+                <label class="admin-set-option"><input type="radio" name="admin-new-set" value="standard"><span><strong>Standard-Set</strong><span class="muted">Alle nutzen die 15 Kriterien.</span></span></label>
+                <label class="admin-set-option"><input type="radio" name="admin-new-set" value="symptoms"><span><strong>Symptome des globalen Wandels</strong><span class="muted">Die Vorauswahl der Symptome legst du danach in den Einstellungen der Klasse fest.</span></span></label>
+            </fieldset>
+
+            <h3 class="admin-step">3. Sichtbare Funktionen</h3>
+            <label for="admin-class-preset">Voreinstellung</label>
+            <select id="admin-class-preset"></select>
+            <p class="muted">„Einsteiger“ blendet Animation, Verlauf, Präsentation und Expertenwerkzeuge aus. Danach bekommst du den Link zum Teilen.</p>
+            <button id="admin-create" type="button" class="button-primary">Klasse anlegen</button>
+        </section>
+
+        <section aria-labelledby="admin-classes-title">
+            <h2 id="admin-classes-title">Deine Klassen</h2>
+            <p id="admin-empty" class="muted" hidden>Noch keine Klasse angelegt.</p>
+            <div id="admin-classes"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="admin-backup-title">
+            <h2 id="admin-backup-title">Sicherung der Klassen</h2>
+            <p class="muted">Speichert alle Klassen mit Einstellungen, Mitteilungen und Vorlagen in einer Datei, zum Beispiel vor einem Umzug des Servers. Freigaben (gemeinsame Projekte) sind nicht enthalten. Die Datei enthält keine Passwörter und keine Schlüssel.</p>
+            <div class="admin-actions">
+                <button id="admin-backup" type="button">Klassen sichern (Datei)</button>
+            </div>
+            <label for="admin-restore-file">Sicherung wiederherstellen</label>
+            <input id="admin-restore-file" type="file" accept=".json,application/json">
+            <label class="admin-check" for="admin-restore-overwrite">
+                <input id="admin-restore-overwrite" type="checkbox">
+                <span>Vorhandene Klassen mit gleicher Adresse überschreiben (sonst bleiben sie unverändert)</span>
+            </label>
+        </section>
+
+        <section class="panel" aria-labelledby="admin-rooms-title">
+            <h2 id="admin-rooms-title">Freigaben (gemeinsames Arbeiten)</h2>
+            <p class="muted">Schülerinnen und Schüler können ihr Projekt über einen Freigabelink gemeinsam bearbeiten. Hier siehst du nur eine Übersicht ohne Inhalte und ohne Links. Du kannst eine Freigabe löschen, zum Beispiel wenn jemand darum bittet.</p>
+            <p id="admin-rooms-empty" class="muted" hidden>Zurzeit gibt es keine Freigaben.</p>
+            <ul id="admin-rooms" class="admin-rooms"></ul>
+        </section>
+
+        <section class="panel" aria-labelledby="admin-status-title">
+            <h2 id="admin-status-title">Zustand des Servers</h2>
+            <div id="admin-status"></div>
+        </section>
+
+        <section class="panel admin-privacy" aria-labelledby="admin-privacy-title">
+            <h2 id="admin-privacy-title">Hinweise zum Datenschutz</h2>
+            <ul>
+                <li>Auf dem Server liegen nur die Klassen-Einstellungen und gemeinsam bearbeitete Projekte (Freigaben). Eigene Projekte bleiben im Browser der Schülerinnen und Schüler.</li>
+                <li>Bitte keine Klarnamen von Schülerinnen und Schülern in Freigaben eintragen lassen. Freigaben werden nach 90 Tagen ohne Nutzung gelöscht.</li>
+                <li>Das Ausblenden von Funktionen dient der Übersicht und ist kein Zugriffsschutz. Impressum, Datenschutz und Feedback &amp; Support bleiben immer sichtbar.</li>
+                <li>Bei Minderjährigen gelten zusätzliche Anforderungen (Zuständigkeit der Schule, Vereinbarung zur Auftragsverarbeitung, Information der Eltern). Eine Übersicht steht im README, Abschnitt „Rechtliches für den Einsatz an Schulen“.</li>
+            </ul>
+        </section>
+
+    </section>
+
+</main>
+
+<!-- Aushang zum Drucken: nur beim Drucken sichtbar, wird von js/admin.js gefüllt -->
+<section id="admin-print" class="admin-print" aria-hidden="true"></section>
+
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
