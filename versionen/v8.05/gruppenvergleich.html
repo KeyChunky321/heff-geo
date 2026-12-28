@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Netzdiagramme mehrerer Gruppen übereinandergelegt vergleichen.">
+    <title>Gruppenvergleich – HEFF-Modell</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-page">
+<header class="admin-header">
+    <a class="admin-brand" href="index.html">HEFF-Modell</a>
+    <span class="admin-title">Gruppenvergleich</span>
+    <a href="admin.html">Lehrkräfte-Bereich</a>
+</header>
+<main id="main" class="admin-main">
+    <section class="panel">
+        <h1>Gruppen vergleichen</h1>
+        <p>Wähle die Projektdateien der Gruppen aus („Projekt speichern“), höchstens acht. Verglichen wird jeweils das späteste Untersuchungsjahr. Die Dateien bleiben auf diesem Gerät.</p>
+        <label for="compare-files">Projektdateien</label>
+        <input id="compare-files" type="file" accept=".json,application/json" multiple>
+        <p id="compare-message" role="status"></p>
+    </section>
+    <section id="compare-result" class="panel" hidden>
+        <fieldset id="compare-groups"><legend>Gruppen ein- und ausblenden</legend></fieldset>
+        <label><input id="compare-mean" type="checkbox"> Mittelwert aller sichtbaren Gruppen zeigen</label>
+        <svg id="compare-chart" viewBox="-330 -260 660 520" role="img" aria-label="Übereinandergelegte Netzdiagramme, Werte stehen in der Tabelle darunter"></svg>
+        <p>Der kräftige Ring ist 0 (keine Veränderung), außen +5, in der Mitte −5.</p>
+        <div class="compare-scroll"><table id="compare-table"></table></div>
+    </section>
+</main>
+<script type="module" src="js/group-compare.js"></script>
+</body>
+</html>
