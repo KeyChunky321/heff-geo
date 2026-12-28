@@ -1,0 +1,204 @@
+// Klassen-Einstellungen der Lehrkraft: blendet Funktionen aus, zeigt eine Mitteilung und kann eine Vorlage laden.
+//
+// Eine Klasse wird über den Link /k/<name> (oder ?klasse=<name>) betreten und danach im Browser gemerkt, auch
+// beim Wechsel zwischen den Seiten. Ohne Server oder ohne Klasse passiert nichts.
+// Die Einstellungen kommen vom Server (/api/class/<name>) und werden für den Offline-Fall zwischengespeichert.
+
+import { api, serverAvailable } from "./server-config.js";
+import { createStyleSheet } from "./dom-style.js";
+import { FEATURE_KEYS } from "./class-features.js";
+
+const KEY = "heff-class";
+const CACHE = "heff-class-config";
+const SLUG = /^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$/;
+
+const html = document.documentElement;
+const sheet = createStyleSheet();
+
+let resolveReady;
+
+// Wird fertig, sobald die Einstellungen angewendet sind (oder klar ist, dass es keine gibt).
+export const classReady = new Promise(resolve => { resolveReady = resolve; });
+
+function store(key, value) {
+    try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch { /* ignorieren */ }
+}
+
+function read(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+}
+
+export function currentClass() {
+
+    try {
+        const cached = JSON.parse(read(CACHE));
+        return cached && cached.slug === read(KEY) ? cached : null;
+    } catch {
+        return null;
+    }
+}
+
+// Klasse verlassen: Merkzettel löschen, Seite neu laden
+export function leaveClass() {
+
+    store(KEY, null);
+    store(CACHE, null);
+
+    const url = new URL(location.href);
+
+    url.searchParams.delete("klasse");
+
+    location.replace(url.pathname + url.search);
+}
+
+function banner(config) {
+
+    document.getElementById("class-banner")?.remove();
+
+    const main = document.querySelector("main");
+
+    if (!main) return;
+
+    const node = document.createElement("aside");
+
+    node.id = "class-banner";
+    node.className = "class-banner";
+    node.setAttribute("aria-label", "Hinweis deiner Klasse");
+
+    const title = document.createElement("strong");
+
+    title.textContent = `Klasse: ${config.name}`;
+    node.appendChild(title);
+
+    if (config.banner) {
+        const text = document.createElement("span");
+        text.textContent = config.banner;
+        node.appendChild(text);
+    }
+
+    const leave = document.createElement("button");
+
+    leave.type = "button";
+    leave.textContent = "Klasse verlassen";
+    leave.addEventListener("click", () => {
+        if (confirm("Die Einstellungen deiner Klasse nicht mehr verwenden? Dein Projekt bleibt erhalten.")) leaveClass();
+    });
+
+    node.appendChild(leave);
+
+    main.prepend(node);
+}
+
+function apply(config) {
+
+    const hidden = FEATURE_KEYS.filter(key => config.features?.[key] === false);
+
+    html.dataset.hide = hidden.join(" ");
+    html.dataset.tourAuto = config.tourAuto === false ? "off" : "on";
+
+    // Alles mit data-feature="<Schlüssel>" verschwindet (auch später erzeugte Elemente)
+    sheet.textContent = hidden.map(key => `[data-feature~="${key}"] { display: none !important; }`).join("\n");
+
+    banner(config);
+
+    // Ganze Seite „Eigene Netzdiagramme“ ausgeblendet: freundlicher Hinweis statt leerer Seite
+    if (hidden.includes("generator") && /diagramm\.html$/.test(location.pathname)) {
+
+        const main = document.querySelector("main");
+
+        if (main) {
+            const note = document.createElement("section");
+            note.className = "panel";
+            note.innerHTML = "<h1>Diese Seite ist für deine Klasse nicht freigegeben</h1><p>Deine Lehrkraft hat die eigenen Netzdiagramme ausgeblendet. <a href=\"index.html\">Zum Standardmodell</a></p>";
+            main.replaceChildren(...[document.getElementById("class-banner"), note].filter(Boolean));
+        }
+    }
+
+    window.dispatchEvent(new CustomEvent("heff:class-config", { detail: config }));
+}
+
+function clear() {
+
+    html.removeAttribute("data-hide");
+    html.removeAttribute("data-tour-auto");
+    sheet.textContent = "";
+    document.getElementById("class-banner")?.remove();
+}
+
+// Vorlage der Lehrkraft laden, wenn das eigene Projekt noch leer ist (einmal pro Klasse und Browser)
+async function applyTemplate(config) {
+
+    if (!config.hasTemplate || !/(^|\/)(index\.html)?$/.test(location.pathname)) return;
+
+    const flag = `heff-class-template-${config.slug}`;
+
+    if (read(flag)) return;
+
+    const [{ peekProject, saveProject }, { importProject }] = await Promise.all([import("./storage.js"), import("./export.js")]);
+
+    const current = peekProject();
+    const empty = !current.destination?.trim() &&
+        current.timepoints.every(tp => Object.values(tp.assessments).every(a => !Number.isInteger(a.value) && !a.justification && !a.situation));
+
+    store(flag, empty ? "applied" : "skipped");
+
+    if (!empty) return;
+
+    try {
+
+        const template = await importProject(new Blob([JSON.stringify(await api(`/api/class/${config.slug}/template`))]));
+
+        if (saveProject(template)) location.reload();
+
+    } catch (error) {
+        console.warn("Die Vorlage der Klasse konnte nicht geladen werden:", error.message);
+        store(flag, null);
+    }
+}
+
+async function start() {
+
+    const requested = new URLSearchParams(location.search).get("klasse");
+
+    if (requested && SLUG.test(requested)) {
+        if (read(KEY) !== requested) store(CACHE, null);
+        store(KEY, requested);
+    }
+
+    const slug = read(KEY);
+
+    if (!slug || !SLUG.test(slug)) { resolveReady(null); return; }
+
+    // Sofort mit den gemerkten Einstellungen arbeiten, damit nichts aufblitzt
+    const cached = currentClass();
+
+    if (cached) apply(cached);
+
+    if (cached) resolveReady(cached);
+
+    if (!(await serverAvailable())) { resolveReady(cached); return; }
+
+    try {
+
+        const config = await api(`/api/class/${slug}`);
+
+        store(CACHE, JSON.stringify(config));
+        apply(config);
+        resolveReady(config);
+
+        await applyTemplate(config);
+
+    } catch (error) {
+
+        if (error.status === 404) {
+            // Klasse gibt es nicht (mehr): alles zurücksetzen
+            store(KEY, null);
+            store(CACHE, null);
+            clear();
+        }
+
+        resolveReady(error.status === 404 ? null : cached);
+    }
+}
+
+start();

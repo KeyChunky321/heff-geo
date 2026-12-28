@@ -1,0 +1,526 @@
+#!/usr/bin/env python3
+"""Browser-Tests für das HEFF-Modell (Funktionen, Export, Barrierefreiheit, Fehlerfälle).
+
+    pip install playwright && playwright install chromium
+    python3 tools/browser-test.py
+
+Startet den HEFF-Server (node server/server.mjs) mit leerem Datenordner, öffnet die Seiten in Chromium und prüft:
+Seiten ohne Konsolenfehler (Desktop, Tablet, Smartphone), Individualmodell nicht erreichbar,
+Bewertungshilfe für alle Kriterien, gebündeltes Speichern, Ausfall des Browser-Speichers,
+Projekt-Import (auch ungültig und bösartig), eigene Netzdiagramme (Geometrie, Sektoren,
+mehrere Diagramme, Ansichten), alle Exporte (PNG, SVG, ZIP, PDF) und einfache Barrierefreiheit.
+Der Rückgabewert ist 0, wenn alle Prüfungen bestehen.
+"""
+
+import io, json, math, os, random, re, subprocess, sys, tempfile, zipfile
+from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGES = ["index", "diagramm", "anleitung", "ueber-das-modell", "methodik", "kriterien", "grenzen", "support", "impressum", "datenschutz"]
+IDS = ["E1", "E2", "E3", "E4", "E5", "O1", "O2", "O3", "O4", "O5", "S1", "S2", "S3", "S4", "S5"]
+VIEWPORTS = {"desktop": (1400, 900), "tablet": (820, 1180), "phone": (390, 844)}
+
+passed, failed = 0, []
+
+def check(name, condition, detail=""):
+    global passed
+    if condition:
+        passed += 1
+    else:
+        failed.append(f"{name} {detail}")
+        print(f"FEHLER  {name} {detail}")
+
+ADMIN_PASSWORD = "Test-Passwort-2027"
+
+def serve():
+    """Startet den HEFF-Server auf einem freien Port; er liefert die Seiten mit der echten Sicherheitsrichtlinie aus."""
+    env = {**os.environ, "HEFF_PORT": "0", "HEFF_HOST": "127.0.0.1", "HEFF_DATA_DIR": tempfile.mkdtemp(), "HEFF_ADMIN_PASSWORD": ADMIN_PASSWORD}
+    process = subprocess.Popen(["node", str(ROOT / "server" / "server.mjs")], env=env, stdout=subprocess.PIPE, text=True, cwd=str(ROOT))
+    line = process.stdout.readline()
+    match = re.search(r":(\d+)", line)
+    if not match:
+        process.kill(); raise RuntimeError("Server konnte nicht starten: " + line)
+    return process, f"http://127.0.0.1:{match.group(1)}"
+
+def make_project():
+    random.seed(7)
+    def timepoint(year, number, partial=False):
+        assessments = {}
+        for key in IDS:
+            missing = partial and random.random() < .3
+            assessments[key] = {"value": None if missing else random.randint(-5, 5),
+                                "situation": f"Situation {key} im Jahr {year}.", "justification": f"Begründung {key}.",
+                                "sources": ["Quelle A"] if random.random() < .5 else []}
+        return {"id": f"t{number}", "year": year, "title": f"Zeitpunkt {year}", "assessments": assessments}
+    return {"version": 1, "id": "p1", "mode": "relative", "destination": "Testdestination äöü", "description": "Beschreibung",
+            "baselineYear": 1980, "baselineNotes": {key: f"Ausgang {key}" for key in IDS},
+            "timepoints": [timepoint(1995, 1), timepoint(2010, 2, True), timepoint(2025, 3)],
+            "activeTimepointId": "t3", "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z"}
+
+PROJECT = make_project()
+
+def context(browser, viewport="desktop", filled=True, tour_done=True, project=None, **options):
+    width, height = VIEWPORTS[viewport]
+    touch = viewport != "desktop"
+    ctx = browser.new_context(viewport={"width": width, "height": height}, has_touch=touch, is_mobile=viewport == "phone",
+                              accept_downloads=True, **options)
+    if tour_done:
+        ctx.add_init_script("localStorage.setItem('heff-tour-index','done');localStorage.setItem('heff-tour-generator','done')")
+    if filled:
+        ctx.add_init_script("localStorage.getItem('heff-project-v1')||localStorage.setItem('heff-project-v1',%s)" % json.dumps(json.dumps(project or PROJECT)))
+    page = ctx.new_page()
+    page.errors = []
+    page.on("pageerror", lambda e: page.errors.append("pageerror: " + str(e)))
+    page.on("console", lambda m: page.errors.append(m.text) if m.type in ("error", "warning") else None)
+    page.on("dialog", lambda d: d.accept())
+    return ctx, page
+
+def setk(page, key, value):
+    page.evaluate("([k,v])=>{const el=document.querySelector('[data-k=\"'+k+'\"]');if(el.type==='checkbox')el.checked=v;else el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}", [key, value])
+
+def one_decimal(value):
+    """Wie JavaScript toFixed(1): Halbwerte werden vom Nullpunkt weg gerundet; Vorzeichen immer sichtbar."""
+    rounded = Decimal(str(abs(value))).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    sign = "" if rounded == 0 else ("+" if value > 0 else "-")
+    return (sign + str(rounded)).replace(".", ",")
+
+def test_pages(browser, base):
+    for viewport in VIEWPORTS:
+        ctx, page = context(browser, viewport)
+        for name in PAGES:
+            page.errors.clear()
+            page.goto(f"{base}/{name}.html"); page.wait_for_timeout(400)
+            check(f"{viewport}/{name}: keine Konsolenfehler", not page.errors, str(page.errors[:2]))
+            overflow = page.evaluate("document.documentElement.scrollWidth-window.innerWidth")
+            check(f"{viewport}/{name}: kein seitliches Überlaufen", overflow <= 1, str(overflow))
+        ctx.close()
+
+def test_individual_hidden(browser, base):
+    ctx, page = context(browser)
+    page.goto(f"{base}/individual.html"); page.wait_for_timeout(800)
+    check("Individualmodell leitet um", page.url.endswith("/index.html"), page.url)
+    for name in PAGES:
+        page.goto(f"{base}/{name}.html"); page.wait_for_timeout(250)
+        text = page.evaluate("document.body.innerText")
+        check(f"{name}: kein Verweis auf das Individualmodell", "ndividual" not in text and "Variante" not in text)
+    ctx.close()
+    check("Quellcode des Individualmodells erhalten", all((ROOT / f).exists() for f in ("individual.html", "js/individual-app.js", "js/individual-storage.js")))
+
+def test_standard(browser, base):
+    ctx, page = context(browser)
+    page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle")
+    # Bewertungshilfe für jedes Kriterium
+    for key in IDS:
+        page.select_option("#criterion-select", key); page.wait_for_timeout(120)
+        check(f"Bewertungshilfe {key}", page.evaluate("document.querySelector('#assessment-method-guide')?.dataset.criterionId") == key)
+    page.click(".heff-guide-button"); page.wait_for_timeout(200)
+    check("Bewertungshilfe öffnet Fenster mit Name", page.evaluate("document.getElementById(document.querySelector('dialog[open]')?.getAttribute('aria-labelledby'))?.textContent") == "Bewertungshilfe")
+    page.keyboard.press("Escape")
+    # Punkte im Netzdiagramm entsprechen den Werten
+    data = [c for c in page.evaluate("[...document.querySelectorAll('#radar circle')].map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy'),c.getAttribute('fill')])") if c[2] in ("#111", "#111111", "rgb(17, 17, 17)")]
+    values = [PROJECT["timepoints"][2]["assessments"][k]["value"] for k in IDS]
+    check("Netzdiagramm: 15 Punkte", len(data) == 15)
+    if len(data) == 15:
+        check("Netzdiagramm: Lage entspricht Bewertung", all(abs(math.hypot(x - 400, y - 400) - (220 + 30 * v)) < 1.5 for (x, y, _), v in zip(data, values)))
+    # gebündeltes Speichern: sofortiges Neuladen verliert nichts
+    page.click("#situation"); page.keyboard.type("SOFORT-TEST"); page.reload(); page.wait_for_selector("#radar circle")
+    check("Speichern beim Verlassen der Seite", "SOFORT-TEST" in page.evaluate("localStorage.getItem('heff-project-v1')"))
+    # Ausfall des Browser-Speichers
+    page.evaluate("(()=>{Storage.prototype.setItem=function(){throw new DOMException('q','QuotaExceededError')};return 1})()")
+    page.click("#situation"); page.keyboard.type("x"); page.wait_for_timeout(600)
+    check("Speicherfehler wird gemeldet", "save-error" in page.evaluate("document.getElementById('save-status').className"))
+    with page.expect_download() as d: page.get_by_role("button", name="Projekt speichern").click()
+    path = Path(tempfile.mkdtemp()) / "p.json"; d.value.save_as(str(path))
+    check("Projektdatei trotz Speicherfehler", json.loads(path.read_text())["destination"] == PROJECT["destination"])
+    check("Konsole ohne Fehler (Standardmodell)", not [e for e in page.errors if "Speichern fehlgeschlagen" not in e], str(page.errors[:2]))
+    ctx.close()
+
+def test_import(browser, base):
+    cases = {
+        "gut.json": (json.dumps(PROJECT), True),
+        "kaputt.json": ("{nicht json", False),
+        "leer.json": ("", False),
+        "liste.json": ("[1,2,3]", False),
+        "wert.json": (json.dumps({**PROJECT, "timepoints": [{**PROJECT["timepoints"][0], "assessments": {**PROJECT["timepoints"][0]["assessments"], "E1": {"value": 99, "situation": "", "justification": "", "sources": []}}}]}), False),
+        "doppelt.json": (json.dumps({**PROJECT, "timepoints": [PROJECT["timepoints"][0], {**PROJECT["timepoints"][1], "year": PROJECT["timepoints"][0]["year"]}]}), False),
+        "xss.json": (json.dumps({**PROJECT, "destination": "<img src=x onerror=window.__xss=1>"}), True),
+    }
+    ctx, page = context(browser, filled=False)
+    for name, (content, valid) in cases.items():
+        page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle"); page.wait_for_timeout(500)
+        before = page.evaluate("localStorage.getItem('heff-project-v1')")
+        path = Path(tempfile.mkdtemp()) / name; path.write_text(content, encoding="utf-8")
+        page.set_input_files("input[type=file]", str(path)); page.wait_for_timeout(1000)
+        stored = page.evaluate("localStorage.getItem('heff-project-v1')")
+        text = page.evaluate("document.body.innerText")
+        if valid:
+            check(f"Import {name}: übernommen", json.loads(stored)["destination"] == json.loads(content)["destination"])
+        else:
+            check(f"Import {name}: abgelehnt mit Meldung", "Import fehlgeschlagen" in text and json.loads(stored)["destination"] == json.loads(before)["destination"])
+    check("Import: eingeschleuster Code wird nicht ausgeführt", page.evaluate("window.__xss") is None and not page.evaluate("!!document.querySelector('img[src=x]')"))
+    ctx.close()
+
+def test_generator(browser, base):
+    ctx, page = context(browser, filled=False)
+    page.goto(f"{base}/diagramm.html"); page.wait_for_timeout(500)
+    check("Ausgangslage standardmäßig hervorgehoben", page.evaluate("document.querySelector('[data-baseline]')?.getAttribute('stroke-width')") == "4.5")
+    # Geometrie: alle Werte maximal -> Linie liegt auf dem Außenkreis
+    for n in (3, 6, 12, 24):
+        setk(page, "n", n)
+        for i in range(n): page.evaluate("(i)=>{const e=document.querySelector('[data-vi=\"'+i+'\"]');e.value=10;e.dispatchEvent(new Event('input',{bubbles:true}))}", i)
+        r = page.evaluate("""()=>{const p=document.querySelector('[data-outline]');const L=p.getTotalLength();let lo=1e9,hi=0;for(let k=0;k<=1440;k++){const q=p.getPointAtLength(L*k/1440);const r=Math.hypot(q.x-400,q.y-420);lo=Math.min(lo,r);hi=Math.max(hi,r)}return [lo,hi,L]}""")
+        check(f"Geometrie n={n}: Linie auf dem Außenkreis", abs(r[0] - 230) < .05 and abs(r[1] - 230) < .05 and abs(r[2] - 2 * math.pi * 230) < .5, str(r))
+    setk(page, "n", 6)
+    # mehrere Diagramme sind unabhängig
+    for _ in range(2): page.evaluate("document.getElementById('add').click()")
+    setk(page, "lc", "#ff0000"); setk(page, "name", "Szenario")
+    colours = page.evaluate("[...document.querySelectorAll('.gen-card')].map(c=>c.querySelector('[data-outline]').getAttribute('stroke'))")
+    check("Diagramme unabhängig", colours.count("#ff0000") == 1 and len(colours) == 3, str(colours))
+    page.select_option('[data-g="view"]', "single"); page.wait_for_timeout(200)
+    check("Ansicht: ein Diagramm mit Auswahl", page.locator(".gen-card").count() == 1 and page.evaluate("document.querySelectorAll('#pick option').length") == 3)
+    page.select_option('[data-g="view"]', "stack")
+    # Sektoren
+    setk(page, "secOn", True); setk(page, "secCount", 3)
+    check("Sektoren: Summe = Kategorien", sum(int(i.get_attribute("value")) for i in page.locator("[data-sk]").all()) == 6)
+    # Löschen
+    page.evaluate("document.getElementById('del').click()")
+    check("Diagramm löschen", page.locator(".gen-card").count() == 2)
+    # Exporte: ein Dialog für alles
+    out = Path(tempfile.mkdtemp())
+    def export(scope, fmt, name):
+        page.click("#exportb"); page.wait_for_timeout(200)
+        page.select_option("#export-scope", scope); page.select_option("#export-format", fmt)
+        with page.expect_download(timeout=90000) as d: page.click("#export-go")
+        path = out / (name + os.path.splitext(d.value.suggested_filename)[1]); d.value.save_as(str(path)); return path
+    check("Export: nur ein Exportieren-Knopf in der Kopfzeile", page.evaluate("[...document.querySelectorAll('.header button')].map(b=>b.textContent.trim())") == ["Exportieren", "Standard wiederherstellen"])
+    png = export("this", "png", "a"); check("PNG gültig", png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n")
+    svg = export("this", "svg", "a"); check("SVG gültig", b"<svg" in svg.read_bytes())
+    z = zipfile.ZipFile(export("all", "both", "a")); check("ZIP: alle Grafiken einzeln", z.testzip() is None and len(z.namelist()) == 4, str(z.namelist()))
+    pdf = export("all", "pdf", "a"); raw = pdf.read_bytes()
+    check("PDF gültig", raw[:5] == b"%PDF-" and raw.rstrip().endswith(b"%%EOF"))
+    try:
+        import pypdf
+        check("PDF: eine Seite je Diagramm", len(pypdf.PdfReader(str(pdf)).pages) >= 2)
+    except ImportError:
+        pass
+    check("Konsole ohne Fehler (Netzdiagramme)", not page.errors, str(page.errors[:2]))
+    ctx.close()
+
+def test_standard_exports(browser, base):
+    ctx, page = context(browser)
+    page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle")
+    out = Path(tempfile.mkdtemp())
+    page.get_by_role("button", name="Grafik exportieren", exact=True).click(); page.wait_for_timeout(300)
+    with page.expect_download(timeout=60000) as d: page.get_by_role("button", name="Alle Grafiken als ZIP").click()
+    d.value.save_as(str(out / "all.zip")); names = zipfile.ZipFile(out / "all.zip").namelist()
+    check("Sammel-Export: Netzdiagramm, Dreieck je Jahr und Verlauf", len([n for n in names if n.endswith(".png")]) == 7 and any("Verlaufsdiagramm" in n for n in names), str(names))
+    page.keyboard.press("Escape")
+    page.get_by_role("button", name="Analyse exportieren").click(); page.wait_for_timeout(300)
+    with page.expect_download(timeout=120000) as d: page.click(".heff-pdf-confirm")
+    d.value.save_as(str(out / "r.pdf"))
+    try:
+        import pypdf
+        text = "\n".join(p.extract_text() for p in pypdf.PdfReader(str(out / "r.pdf")).pages)
+        good = True
+        for tp in PROJECT["timepoints"]:
+            for key in IDS:
+                v = tp["assessments"][key]["value"]
+                if v is not None and ("Entwicklung: " + (f"{v:+d}" if v else "0")) not in text: good = False
+        check("PDF-Bericht enthält alle Bewertungen korrekt", good)
+        for tp in PROJECT["timepoints"]:
+            section = text.split(f"Untersuchungsjahr · {tp['year']}")[1].split("Untersuchungsjahr ·")[0]
+            for dim, pre in (("Ökonomie", "E"), ("Ökologie", "O"), ("Soziales", "S")):
+                rated = [tp["assessments"][f"{pre}{i}"]["value"] for i in range(1, 6) if tp["assessments"][f"{pre}{i}"]["value"] is not None]
+                if rated:
+                    avg = one_decimal(sum(rated) / len(rated))
+                    check(f"PDF: Mittelwert {dim} {tp['year']}", re.search(dim + r"\s+" + re.escape(avg) + r"\s", section) is not None, avg)
+    except ImportError:
+        pass
+    check("Konsole ohne Fehler (Exporte)", not page.errors, str(page.errors[:2]))
+    ctx.close()
+
+def test_accessibility(browser, base):
+    audit = """()=>{const q=s=>[...document.querySelectorAll(s)];const name=e=>(e.getAttribute('aria-label')||(e.labels&&[...e.labels].map(l=>l.textContent).join(' '))||e.textContent||e.getAttribute('title')||e.getAttribute('placeholder')||'').trim();
+      const hs=q('h1,h2,h3,h4,h5,h6').filter(h=>h.offsetParent).map(h=>+h.tagName[1]);const skips=[];for(let i=1;i<hs.length;i++)if(hs[i]-hs[i-1]>1)skips.push(hs[i-1]+'>'+hs[i]);
+      const ids={};q('[id]').forEach(e=>ids[e.id]=(ids[e.id]||0)+1);
+      return {unlabeled:q('button,input:not([type=hidden]),select,textarea,a[href]').filter(e=>!e.hidden&&e.offsetParent&&!name(e)).length,
+        h1:hs.filter(l=>l===1).length,skips,dup:Object.keys(ids).filter(k=>ids[k]>1),
+        svg:q('svg').filter(s=>s.offsetParent&&!s.closest('button,a')&&!s.getAttribute('aria-label')&&!s.getAttribute('aria-hidden')&&!s.querySelector(':scope>title')).length}}"""
+    ctx, page = context(browser)
+    for name in PAGES:
+        page.goto(f"{base}/{name}.html"); page.wait_for_timeout(500)
+        r = page.evaluate(audit)
+        check(f"Barrierefreiheit {name}: Bedienelemente beschriftet", r["unlabeled"] == 0, str(r["unlabeled"]))
+        check(f"Barrierefreiheit {name}: genau eine Hauptüberschrift", r["h1"] == 1, str(r["h1"]))
+        check(f"Barrierefreiheit {name}: keine übersprungenen Überschriftenebenen", not r["skips"], str(r["skips"]))
+        check(f"Barrierefreiheit {name}: keine doppelten IDs", not r["dup"], str(r["dup"]))
+        check(f"Barrierefreiheit {name}: Grafiken benannt", r["svg"] == 0, str(r["svg"]))
+    page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle")
+    page.keyboard.press("Tab")
+    check("Sprunglink als erstes Tab-Ziel", page.evaluate("document.activeElement.textContent.trim()") == "Zum Inhalt springen")
+    bad = 0
+    for _ in range(60):
+        page.keyboard.press("Tab")
+        if not page.evaluate("(()=>{const e=document.activeElement;if(!e||e===document.body)return true;const c=getComputedStyle(e);return (c.outlineStyle!=='none'&&parseFloat(c.outlineWidth)>0)||c.boxShadow!=='none'})()"): bad += 1
+    check("Sichtbarer Fokus bei den ersten 60 Tab-Zielen", bad == 0, str(bad))
+    ctx.close()
+
+
+def stored(page, expression):
+    return page.evaluate("(()=>{const p=JSON.parse(localStorage.getItem('heff-project-v1'));return " + expression + "})()")
+
+def set_score(page, criterion, value):
+    page.select_option("#criterion-select", criterion)
+    page.evaluate("(v)=>{const s=document.querySelector('#score');s.value=String(v);s.dispatchEvent(new Event('change',{bubbles:true}))}", value)
+
+def test_new_standard_features(browser, base):
+    # --- geringe Datenabdeckung
+    low = json.loads(json.dumps(PROJECT))
+    for tp in low["timepoints"]:
+        for key in ("E3", "E4", "E5", "S2", "S3", "S4", "S5"): tp["assessments"][key]["value"] = None
+    ctx, page = context(browser, project=low)
+    page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle")
+    note = page.inner_text("#coverage-note")
+    check("Datenabdeckung: Hinweis unter dem Dreieck", "Geringe Datenabdeckung bei Ökonomie und Soziales" in note, note)
+    check("Datenabdeckung: Warnzeichen am Dreieck", page.evaluate("[...document.querySelectorAll('#triangle text')].some(t=>t.textContent.startsWith('⚠'))"))
+    check("Fortschritt je Dimension: drei Balken", page.locator("#progress-dimensions li").count() == 3)
+    check("Fortschritt je Dimension: geringe Abdeckung benannt", "geringe Datenabdeckung" in page.inner_text("#progress-dimensions"))
+    page.get_by_role("button", name="Analyse exportieren").click(); page.wait_for_timeout(300)
+    check("Prüfliste im Export-Dialog", "Prüfliste vor dem Export" in page.inner_text("#heff-pdf-dialog"))
+    with page.expect_download(timeout=90000) as d: page.click(".heff-pdf-confirm")
+    pdf = Path(tempfile.mkdtemp()) / "low.pdf"; d.value.save_as(str(pdf))
+    try:
+        import pypdf
+        text = "\n".join(p_.extract_text() for p_ in pypdf.PdfReader(str(pdf)).pages)
+        check("Datenabdeckung: Hinweis im PDF-Bericht", "Geringe Datenabdeckung bei" in text)
+    except ImportError:
+        pass
+    ctx.close()
+
+    # --- Auswertung, Prüfliste, Foliensatz mit vollständigem Projekt
+    ctx, page = context(browser)
+    page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle")
+    page.get_by_role("button", name="Auswertung").click(); page.wait_for_timeout(300)
+    check("Auswertung: Reiter öffnet und blendet Bearbeitung aus", page.evaluate("!document.getElementById('evaluation-view').hidden && document.querySelector('.workspace').hidden"))
+    rows = page.locator("#evaluation-view .evaluation-table").first.locator("tbody tr").count()
+    check("Auswertung: alle 15 Kriterien im Vergleich", rows == 15, str(rows))
+    first, last = PROJECT["timepoints"][0], PROJECT["timepoints"][2]
+    expected = {}
+    for key in IDS:
+        a, b = first["assessments"][key]["value"], last["assessments"][key]["value"]
+        expected[key] = None if a is None or b is None else b - a
+    good = True
+    names = page.locator("#evaluation-view .evaluation-table").first.locator("tbody tr").all()
+    deltas = [r.locator("td").nth(2).inner_text().strip() for r in names]
+    for key, text in zip(IDS, deltas):
+        want = "–" if expected[key] is None else (f"+{expected[key]}" if expected[key] > 0 else str(expected[key]))
+        if text != want: good = False
+    check("Auswertung: Veränderungen stimmen mit den Projektdaten überein", good, str(deltas))
+    best = max((v, k) for k, v in expected.items() if v is not None)
+    check("Auswertung: stärkste Verbesserung genannt", f"Stärkste Verbesserung" in page.inner_text("#evaluation-view") and f"({best[0]:+d})" in page.inner_text("#evaluation-view"))
+    for name in ("Präsentation", "Verlaufsanalyse", "Bearbeitungsmodus"):
+        page.get_by_role("button", name=name, exact=True).click(); page.wait_for_timeout(200)
+        check(f"Auswertung wird beim Wechsel zu {name} geschlossen", page.evaluate("document.getElementById('evaluation-view').hidden"))
+    # Prüfliste stimmt mit den Daten überein
+    page.get_by_role("button", name="Analyse exportieren").click(); page.wait_for_timeout(300)
+    listing = page.inner_text(".heff-pdf-checklist")
+    for tp in PROJECT["timepoints"]:
+        rated = sum(1 for k in IDS if tp["assessments"][k]["value"] is not None)
+        check(f"Prüfliste {tp['year']}: {rated}/15 bewertet", f"{tp['year']} – {rated}/15 bewertet" in listing)
+    page.keyboard.press("Escape")
+    # Foliensatz
+    page.get_by_role("button", name="Präsentation").click(); page.wait_for_timeout(400)
+    with page.expect_download(timeout=90000) as d: page.click("#presentation-pdf")
+    slides = Path(tempfile.mkdtemp()) / "slides.pdf"; d.value.save_as(str(slides))
+    try:
+        import pypdf
+        reader = pypdf.PdfReader(str(slides))
+        check("Foliensatz: Querformat 16:9 mit mehreren Folien", len(reader.pages) >= 5 and round(float(reader.pages[0].mediabox.width)) == 960 and round(float(reader.pages[0].mediabox.height)) == 540)
+        text = "\n".join(p_.extract_text() for p_ in reader.pages)
+        check("Foliensatz: Titel, Diagramm- und Dimensionsfolien", "Netzdiagramm" in text and "Nachhaltigkeitsdreieck" in text and "Ökonomie" in text and PROJECT["destination"].split()[0] in text)
+    except ImportError:
+        check("Foliensatz: PDF gültig", slides.read_bytes()[:5] == b"%PDF-")
+    check("Konsole ohne Fehler (neue Funktionen Standardmodell)", not page.errors, str(page.errors[:2]))
+    ctx.close()
+
+def test_tour(browser, base):
+    ctx, page = context(browser, tour_done=False)
+    page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle"); page.wait_for_timeout(2500)
+    check("Rundgang startet beim ersten Besuch", page.locator(".tour-card").count() == 1)
+    steps = 0
+    while page.locator(".tour-card").count() and steps < 20:
+        if steps % 2: page.mouse.click(5, 5)
+        else: page.click(".tour-next")
+        page.wait_for_timeout(350); steps += 1
+    check("Rundgang: alle Schritte durchlaufen", steps >= 8, str(steps))
+    check("Rundgang: danach als gesehen gemerkt", page.evaluate("localStorage.getItem('heff-tour-index')") == "done")
+    page.reload(); page.wait_for_timeout(2500)
+    check("Rundgang startet nicht erneut", page.locator(".tour-card").count() == 0)
+    page.click("[data-tour-start]"); page.wait_for_timeout(500)
+    check("Rundgang lässt sich wiederholen", page.locator(".tour-card").count() == 1)
+    page.keyboard.press("Escape"); page.wait_for_timeout(200)
+    check("Rundgang: Escape beendet ihn", page.locator(".tour-root").count() == 0)
+    check("Konsole ohne Fehler (Rundgang)", not page.errors, str(page.errors[:2]))
+    ctx.close()
+
+def test_generator_new(browser, base):
+    ctx, page = context(browser, filled=False)
+    page.goto(f"{base}/diagramm.html"); page.wait_for_timeout(500)
+    for _ in range(2): page.evaluate("document.getElementById('add').click()")
+    page.click(".gen-card:nth-child(1) svg", position={"x": 5, "y": 5})
+    for key, value in (("lw", "9"), ("vals", True), ("snap", False), ("ring", "8"), ("n", "8"), ("max", "12"), ("secOn", True), ("secCount", "2")): setk(page, key, value)
+    page.click("#spread"); page.wait_for_timeout(900)
+    rows = page.evaluate("JSON.parse(localStorage.getItem('heff-netzdiagramm-v3')).charts.map(c=>[c.lw,c.vals,c.snap,c.ring,c.n,c.max,c.secOn,c.sectors.length,c.name])")
+    check("Einstellungen auf alle Diagramme übertragen (alle Einstellungen)", all(r[:8] == [9, True, False, 8, 8, 12, True, 2] for r in rows), str(rows))
+    check("Übertragen lässt Bezeichnungen unverändert", [r[8] for r in rows] == ["Diagramm 1", "Diagramm 2", "Diagramm 3"])
+    # Tastatur
+    setk(page, "snap", True)
+    page.locator(".gen-card.is-active svg [data-i='0']").focus()
+    start = float(page.locator(".gen-card.is-active svg [data-i='0']").get_attribute("aria-valuenow"))
+    page.keyboard.press("ArrowRight"); page.keyboard.press("ArrowRight")
+    now = float(page.locator(".gen-card.is-active svg [data-i='0']").get_attribute("aria-valuenow"))
+    check("Tastatur: Pfeiltasten ändern den Wert", now == start + 2, f"{start}->{now}")
+    check("Tastatur: Fokus bleibt auf dem Punkt", page.evaluate("document.activeElement.dataset.i") == "0")
+    page.keyboard.press("Home"); check("Tastatur: Pos1 setzt auf 0", page.locator(".gen-card.is-active svg [data-i='0']").get_attribute("aria-valuenow") == "0")
+    page.keyboard.press("End"); check("Tastatur: Ende setzt auf Maximum", page.locator(".gen-card.is-active svg [data-i='0']").get_attribute("aria-valuenow") == "12")
+    # Überlagerung
+    page.select_option('[data-g="view"]', "overlay"); page.wait_for_timeout(300)
+    check("Überlagerung: zweites Diagramm gestrichelt darübergelegt", page.evaluate("!!document.querySelector('.gen-card svg [data-overlay]')") and page.locator(".gen-card").count() == 1)
+    out = Path(tempfile.mkdtemp())
+    page.click("#exportb"); page.wait_for_timeout(200)
+    check("Export bietet die Überlagerung an", "Überlagerung" in page.inner_text("#export-scope"))
+    page.select_option("#export-scope", "overlay"); page.select_option("#export-format", "svg")
+    with page.expect_download() as d: page.click("#export-go")
+    d.value.save_as(str(out / "o.svg")); check("Überlagerung als SVG enthält beide Diagramme", (out / "o.svg").read_text().count("stroke-dasharray") >= 1 and "Diagramm 1" in (out / "o.svg").read_text())
+    page.click(".header #reset") if page.locator(".header #reset").count() else None
+    check("Konsole ohne Fehler (Netzdiagramme neu)", not page.errors, str(page.errors[:2]))
+    ctx.close()
+
+def admin_login(page, base):
+    page.goto(f"{base}/admin.html"); page.wait_for_selector("#admin-login:not([hidden])")
+    page.fill("#admin-password", "falsch"); page.click("#admin-login-button"); page.wait_for_timeout(900)
+    wrong = page.inner_text("#admin-message")
+    page.fill("#admin-password", ADMIN_PASSWORD); page.click("#admin-login-button"); page.wait_for_selector("#admin-panel:not([hidden])")
+    return wrong
+
+def test_admin_and_classes(browser, base):
+    ctx, page = context(browser, filled=False)
+    wrong = admin_login(page, base)
+    check("Lehrer-Bereich: falsches Passwort wird abgelehnt", "falsch" in wrong, wrong)
+    check("Lehrer-Bereich: Seite ist nicht für Suchmaschinen", page.evaluate("document.querySelector('meta[name=robots]').content").startswith("noindex"))
+    page.fill("#admin-class-name", "Klasse 7a (Test)")
+    check("Lehrer-Bereich: Adresse wird aus dem Namen gebildet", page.inner_text("#admin-slug-preview").endswith("/k/klasse-7a-test"))
+    page.click("#admin-create"); page.wait_for_selector("#admin-classes article")
+    card = page.locator("#admin-classes article").first
+    card.get_by_role("button", name="Einsteiger").click()
+    card.locator("textarea").fill("Heute nur das Standardmodell.")
+    template = Path(tempfile.mkdtemp()) / "vorlage.json"
+    template.write_text(json.dumps({**PROJECT, "destination": "Vorlagen-Destination"}), encoding="utf-8")
+    card.locator("input[type=file]").set_input_files(str(template)); page.wait_for_timeout(400)
+    card.get_by_role("button", name="Speichern").click(); page.wait_for_timeout(800)
+    check("Lehrer-Bereich: Einstellungen gespeichert", "gespeichert" in page.inner_text("#admin-message"), page.inner_text("#admin-message"))
+    check("Lehrer-Bereich: Link zum Teilen angezeigt", page.locator("#admin-classes article input[readonly]").first.input_value().endswith("/k/klasse-7a-test"))
+    ctx.close()
+
+    # Schülersicht über den Klassen-Link (leeres Projekt → Vorlage wird geladen)
+    ctx, page = context(browser, filled=False)
+    page.goto(f"{base}/k/klasse-7a-test"); page.wait_for_selector("#radar circle"); page.wait_for_timeout(2500)
+    check("Klassen-Link leitet zur Startseite mit Klasse weiter", "index.html?klasse=klasse-7a-test" in page.url, page.url)
+    check("Klasse: Mitteilung der Lehrkraft sichtbar", "Heute nur das Standardmodell." in page.inner_text("#class-banner"))
+    visible = lambda text: page.get_by_role("button", name=text, exact=True).count() and page.get_by_role("button", name=text, exact=True).first.is_visible()
+    check("Klasse: ausgeblendete Reiter sind weg", not visible("Animationsmodus") and not visible("Verlaufsanalyse") and not visible("Präsentation") and not visible("Auswertung"))
+    check("Klasse: freigegebene Bereiche bleiben sichtbar", visible("Bearbeitungsmodus") and page.locator("#triangle-panel").is_visible())
+    check("Klasse: Werkzeuge ausgeblendet", not visible("Meine Destinationen") and not visible("Kategorien") and not visible("Grafik exportieren"))
+    check("Klasse: Vorlage der Lehrkraft geladen", page.input_value("#destination-name") == "Vorlagen-Destination" if page.locator("#destination-name").count() else "Vorlagen-Destination" in page.evaluate("localStorage.getItem('heff-project-v1')"))
+    page.goto(f"{base}/methodik.html"); page.wait_for_timeout(600)
+    check("Klasse bleibt beim Seitenwechsel erhalten", page.locator("#class-banner").count() == 1 and page.evaluate("document.documentElement.dataset.hide.includes('tab-animation')"))
+    check("Klasse: ausgeblendete Seiten fehlen in der Navigation", page.evaluate("!document.querySelector('li[data-page=\"diagramm.html\"]')?.offsetParent"))
+    page.goto(f"{base}/diagramm.html"); page.wait_for_timeout(600)
+    check("Klasse: ausgeblendete Seite zeigt freundlichen Hinweis", "nicht freigegeben" in page.inner_text("main"))
+    page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle")
+    page.get_by_role("button", name="Klasse verlassen").click(); page.wait_for_timeout(800)
+    check("Klasse verlassen: alles wieder sichtbar", page.locator("#class-banner").count() == 0 and visible("Animationsmodus"))
+    check("Konsole ohne Fehler (Klassen)", not [e for e in page.errors if "404" not in e], str(page.errors[:2]))
+    ctx.close()
+
+    ctx, page = context(browser, filled=False)
+    page.goto(f"{base}/index.html?klasse=gibt-es-nicht"); page.wait_for_selector("#radar circle"); page.wait_for_timeout(1500)
+    check("Unbekannte Klasse: Seite bleibt vollständig nutzbar", page.locator("#class-banner").count() == 0 and page.get_by_role("button", name="Animationsmodus", exact=True).is_visible())
+    ctx.close()
+
+def test_collaboration(browser, base):
+    a_ctx, a = context(browser)
+    a.goto(f"{base}/index.html"); a.wait_for_selector("#radar circle")
+    a.click("#collab-button"); a.wait_for_selector("#collab-dialog")
+    check("Zusammenarbeit: Datenschutzhinweis vor dem Erstellen", "Datenschutz" in a.inner_text("#collab-dialog"))
+    a.get_by_role("button", name="Freigabelink erstellen").click(); a.wait_for_selector(".collab-link input")
+    links = [i.input_value() for i in a.locator(".collab-link input").all()]
+    check("Zusammenarbeit: Bearbeiten- und Ansehen-Link", len(links) == 2 and "#raum=" in links[0] and links[0] != links[1], str(links))
+    edit_link, view_link = links
+    a.keyboard.press("Escape")
+
+    # B tritt mit Bearbeiten-Link bei
+    b_ctx, b = context(browser, filled=False)
+    b.goto(edit_link); b.wait_for_selector("#collab-invite button.button-primary:not([disabled])")
+    check("Einladung nennt die Destination", PROJECT["destination"] in b.inner_text("#collab-invite"))
+    b.get_by_role("button", name="Beitreten", exact=True).click(); b.wait_for_selector("#radar circle"); b.wait_for_timeout(1500)
+    check("Beigetreten: Projekt der Gruppe übernommen", stored(b, "p.destination") == PROJECT["destination"])
+    check("Beigetreten: Sicherungskopie des bisherigen Projekts", b.evaluate("!!localStorage.getItem('heff-project-backup-before-room')"))
+
+    # A ändert einen Wert, B sieht ihn; B schreibt eine Begründung, A sieht sie
+    current = stored(a, "p.timepoints.find(t=>t.id==='t3').assessments.E1.value")
+    new_value = 4 if current != 4 else 3
+    set_score(a, "E1", new_value)
+    b.wait_for_function(f"JSON.parse(localStorage.getItem('heff-project-v1')).timepoints.find(t=>t.id==='t3').assessments.E1.value=={new_value}", timeout=20000)
+    check("Zusammenarbeit: Änderung von A erscheint bei B", True)
+    b.select_option("#criterion-select", "E1"); b.wait_for_timeout(300)
+    check("Zusammenarbeit: Anzeige bei B wurde aktualisiert", b.evaluate("document.querySelector('#score').value") == str(new_value))
+    b.select_option("#criterion-select", "E2"); b.fill("#justification", "Begründung von B")
+    a.wait_for_function("JSON.parse(localStorage.getItem('heff-project-v1')).timepoints.find(t=>t.id==='t3').assessments.E2.justification==='Begründung von B'", timeout=20000)
+    check("Zusammenarbeit: Änderung von B erscheint bei A", True)
+    a.wait_for_timeout(2500)
+    check("Zusammenarbeit: Anzahl aktiver Personen wird angezeigt", "online" in a.inner_text("#collab-button"), a.inner_text("#collab-button"))
+
+    # gleichzeitig am selben Feld: am Ende bei beiden derselbe Wert
+    set_score(a, "E3", 1); set_score(b, "E3", -2)
+    a.wait_for_timeout(7000)
+    va = stored(a, "p.timepoints.find(t=>t.id==='t3').assessments.E3.value"); vb = stored(b, "p.timepoints.find(t=>t.id==='t3').assessments.E3.value")
+    check("Gleichzeitige Änderung am selben Feld: beide Geräte einig", va == vb and va in (1, -2), f"{va} / {vb}")
+
+    # C: nur Ansehen
+    c_ctx, c = context(browser, filled=False)
+    c.goto(view_link); c.wait_for_selector("#collab-invite button.button-primary:not([disabled])")
+    check("Ansehen-Einladung weist auf Leserechte hin", "nur Ansehen" in c.inner_text("#collab-invite"))
+    c.get_by_role("button", name="Beitreten", exact=True).click(); c.wait_for_selector("#radar circle"); c.wait_for_timeout(1500)
+    server_value = stored(a, "p.timepoints.find(t=>t.id==='t3').assessments.E4.value")
+    set_score(c, "E4", 5 if server_value != 5 else 4)
+    c.wait_for_timeout(6000)
+    check("Nur Ansehen: eigene Änderung wird verworfen", stored(c, "p.timepoints.find(t=>t.id==='t3').assessments.E4.value") == server_value)
+    check("Nur Ansehen: Änderungen der anderen sind sichtbar", stored(c, "p.timepoints.find(t=>t.id==='t3').assessments.E2.justification") == "Begründung von B")
+    c_ctx.close()
+
+    # Freigabe löschen: B verliert die Verbindung, behält aber sein Projekt
+    a.click("#collab-button"); a.wait_for_selector("#collab-dialog")
+    a.get_by_role("button", name="Freigabe auf dem Server löschen").click(); a.wait_for_timeout(1500)
+    b.wait_for_function("localStorage.getItem('heff-room')===null", timeout=20000)
+    check("Freigabe gelöscht: B getrennt, Projekt bleibt erhalten", stored(b, "p.destination") == PROJECT["destination"])
+    check("Konsole ohne Fehler (Zusammenarbeit)", not [e for e in a.errors + b.errors if "403" not in e and "404" not in e], str((a.errors + b.errors)[:3]))
+    a_ctx.close(); b_ctx.close()
+
+def main():
+    server, base = serve()
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        for test in (test_pages, test_individual_hidden, test_standard, test_import, test_generator, test_standard_exports, test_new_standard_features, test_tour, test_generator_new, test_admin_and_classes, test_collaboration, test_accessibility):
+            test(browser, base)
+        browser.close()
+    server.terminate()
+    if failed:
+        print(f"\n{len(failed)} Prüfung(en) fehlgeschlagen, {passed} bestanden.")
+        sys.exit(1)
+    print(f"OK: {passed} Browser-Prüfungen bestanden.")
+
+if __name__ == "__main__":
+    main()
