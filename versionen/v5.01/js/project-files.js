@@ -1,0 +1,259 @@
+
+import {
+
+    exportProject,
+    importProject
+
+} from "./export.js";
+
+import {
+
+    peekProject,
+    saveProject
+
+} from "./storage.js";
+
+// Bedienelemente erstellen
+
+const header =
+    document.querySelector(".header");
+
+const resetButton =
+    document.getElementById("reset-project");
+
+const controls =
+    document.createElement("div");
+
+controls.id = "project-file-controls";
+
+// Projekt exportieren
+
+const exportButton =
+    document.createElement("button");
+
+exportButton.type = "button";
+
+exportButton.textContent =
+    "Projekt speichern";
+
+exportButton.title =
+    "Vollständige Analyse als HEFF-Datei speichern";
+
+// Projekt importieren
+
+const importButton =
+    document.createElement("button");
+
+importButton.type = "button";
+
+importButton.textContent =
+    "Projekt öffnen";
+
+importButton.title =
+    "Eine gespeicherte HEFF-Datei öffnen";
+
+// Dateiauswahl
+
+const fileInput =
+    document.createElement("input");
+
+fileInput.type = "file";
+
+fileInput.accept =
+    ".json,application/json";
+
+fileInput.hidden = true;
+
+// Statusmeldung
+
+const message =
+    document.createElement("div");
+
+message.id = "project-file-message";
+
+message.setAttribute(
+    "role",
+    "status"
+);
+
+message.hidden = true;
+
+// Bedienelemente einfügen
+
+controls.append(
+    importButton,
+    exportButton,
+    fileInput
+);
+
+header.insertBefore(
+    controls,
+    resetButton
+);
+
+header.after(message);
+
+// Aussehen von #project-file-controls und #project-file-message: siehe style.css
+
+// Meldungen anzeigen
+
+let messageTimer = null;
+
+function showMessage(text, error = false) {
+
+    clearTimeout(messageTimer);
+
+    message.textContent = text;
+
+    message.classList.toggle(
+        "error",
+        error
+    );
+
+    message.hidden = false;
+
+    messageTimer = setTimeout(() => {
+
+        message.hidden = true;
+
+    }, 6000);
+}
+
+// Export: exportiert immer den aktuellen Stand aus dem Speicher der Seite.
+// Das gilt auch, wenn der Browser-Speicher voll oder gesperrt ist: dann ist die Datei
+// der einzige Weg, die Arbeit zu sichern.
+
+exportButton.addEventListener("click", () => {
+
+    try {
+
+        const project = peekProject();
+
+        exportProject(project);
+
+        showMessage(
+            "Der Projektexport wurde gestartet."
+        );
+
+    } catch (error) {
+
+        showMessage(
+            error.message,
+            true
+        );
+    }
+});
+
+// Import starten
+
+importButton.addEventListener("click", () => {
+
+    fileInput.value = "";
+
+    fileInput.click();
+});
+
+// Ausgewählte Datei importieren
+
+fileInput.addEventListener(
+    "change",
+    async () => {
+
+        const file = fileInput.files[0];
+
+        if (!file) return;
+
+        importButton.disabled = true;
+
+        exportButton.disabled = true;
+
+        try {
+
+            const imported =
+                await importProject(file);
+
+            const destination =
+                imported.destination ||
+                "Unbenannte Destination";
+
+            const confirmed = window.confirm(
+
+                "Projekt öffnen?\n\n" +
+
+                "Destination: " +
+                destination +
+
+                "\nUntersuchungszeitpunkte: " +
+                imported.timepoints.length +
+
+                "\n\nDas aktuelle Projekt wird " +
+                "durch die importierte Datei ersetzt.\n\n" +
+
+                "Speichere dein bisheriges Projekt " +
+                "vorher als Datei, wenn du es " +
+                "behalten möchtest."
+            );
+
+            if (!confirmed) return;
+
+            const success =
+                saveProject(imported);
+
+            if (!success) {
+
+                throw new Error(
+
+                    "Das importierte Projekt konnte " +
+                    "nicht gespeichert werden."
+                );
+            }
+
+            // Website neu laden, damit sämtliche
+            // Ansichten das neue Projekt übernehmen.
+
+            window.location.reload();
+
+        } catch (error) {
+
+            showMessage(
+
+                "Import fehlgeschlagen: " +
+                error.message,
+
+                true
+            );
+
+        } finally {
+
+            importButton.disabled = false;
+
+            exportButton.disabled = false;
+
+            fileInput.value = "";
+        }
+    }
+);
+
+// Während einer Ziehbewegung
+// keine Dateien öffnen oder speichern
+
+const animationContainer =
+    document.getElementById("animation");
+
+const observer =
+    new MutationObserver(() => {
+
+        const dragging =
+            animationContainer.inert;
+
+        importButton.disabled = dragging;
+
+        exportButton.disabled = dragging;
+    });
+
+observer.observe(animationContainer, {
+
+    attributes: true,
+
+    attributeFilter: ["inert"]
+});
