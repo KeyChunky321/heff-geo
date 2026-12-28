@@ -7,7 +7,7 @@ import {
     CRITERIA,
     DIMENSIONS,
     CATEGORY_MODE,
-    readableColor
+    screenColor
 } from "./criteria.js";
 
 import { SYMPTOMS, SYMPTOMS_NAME, SYMPTOMS_NOTE } from "./symptoms.js";
@@ -210,7 +210,7 @@ function showAbout() {
 
         const heading = createElement("h3", dimension.name);
 
-        heading.style.color = readableColor(dimension.color);
+        heading.style.color = screenColor(dimension.color);
 
         content.appendChild(heading);
 
@@ -344,7 +344,7 @@ function showCriteria() {
 
         const heading = createElement("h2", dimension.name);
 
-        heading.style.color = readableColor(dimension.color);
+        heading.style.color = screenColor(dimension.color);
 
         content.appendChild(heading);
 
@@ -391,7 +391,7 @@ function showCriteria() {
 
                 const heading = createElement("h3", dimension.name);
 
-                heading.style.color = readableColor(dimension.color);
+                heading.style.color = screenColor(dimension.color);
                 content.appendChild(heading);
 
                 items.forEach(symptom => {

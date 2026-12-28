@@ -15,6 +15,8 @@ import {
 import { renderRadar, renderRadarKey } from "./js/radar.js";
 import { renderTriangle } from "./js/triangle.js";
 import { onStyleChange } from "./js/diagram-settings.js";
+import { onDesignChange } from "./js/design-choice.js";
+import { LIST_WIDTH, renderCriteriaList } from "./js/criteria-list.js";
 
 import {
     scheduleSave,
@@ -132,6 +134,13 @@ function updateRadar() {
         radar.dataset.labels
     );
 
+    renderCriteriaList(
+        document.querySelector(".workspace"),
+        getActiveTimepoint(project),
+        selectedCriterionId,
+        selectFromList
+    );
+
     renderTriangle(
         triangle,
         getActiveTimepoint(project)
@@ -241,6 +250,8 @@ function showAssessment() {
 
 // Blättern: voriges Kriterium, „3 von 15“, nächstes Kriterium
 
+const arrow = sign => `<span class="step-arrow">${sign}</span>`;      // entfällt im Design „Wegweiser“
+
 function criterionSteps(position) {
 
     const index = CRITERIA.findIndex(item => item.id === selectedCriterionId);
@@ -249,7 +260,7 @@ function criterionSteps(position) {
 
         const target = CRITERIA[index + step];
 
-        return `<button type="button" data-step="${step}"${target ? ` aria-label="${escapeHtml(`${text}: ${target.name}`)}"` : " disabled"}${step > 0 ? ' class="button-primary"' : ""}>${step < 0 ? "‹ " : ""}${text}${step > 0 ? " ›" : ""}</button>`;
+        return `<button type="button" data-step="${step}"${target ? ` aria-label="${escapeHtml(`${text}: ${target.name}`)}"` : " disabled"}${step > 0 ? ' class="button-primary"' : ""}>${step < 0 ? arrow("‹\u00a0") : ""}${text}${step > 0 ? arrow("\u00a0›") : ""}</button>`;
     };
 
     return `
@@ -1018,6 +1029,13 @@ animation = createAnimation(
 onStyleChange(() => {
     if (!previewMode) updateRadar();
 });
+
+// Anderes Design oder andere Fensterbreite: Kriterienliste ein- oder ausblenden
+
+const redraw = () => { if (!previewMode && !activeDrag) updateRadar(); };
+
+onDesignChange(redraw);
+window.matchMedia(LIST_WIDTH).addEventListener("change", redraw);
 
 // Website initialisieren
 

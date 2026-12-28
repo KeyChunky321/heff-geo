@@ -34,7 +34,7 @@ const triangle = 'svg[id*="triangle"]';
 
 let css = `
     ${diagrams} text {
-        font-family: "Outfit", Arial, sans-serif;
+        font-family: var(--font);
     }
 `;
 
@@ -114,7 +114,7 @@ css += `
 `;
 
 style.textContent = css;
-
+
 
 
 // ========================================
@@ -130,6 +130,30 @@ const baselineInput = document.getElementById(
         ? "b-baseline-year"
         : "baseline-year"
 );
+
+// Wegweiser und Tafel zeichnen die Zeitleiste als geschwungenen Weg (designs.css), Klassisch als gerade Linie.
+// Höhe des Wegs an der Stelle percent (0 bis 100), zwischen -1 (oben) und 1 (unten)
+const wave = percent => Math.cos(percent / 100 * Math.PI * 3) * (0.9 - percent / 300);
+
+const setWave = (node, percent) => node.style.setProperty("--wave", wave(percent).toFixed(3));
+
+function createTrail() {
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+
+    svg.setAttribute("class", "heff-timeline-trail");
+    svg.setAttribute("viewBox", "0 -1 100 2");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("aria-hidden", "true");
+
+    path.setAttribute("d", "M" + Array.from({ length: 101 }, (_, x) => `${x} ${wave(x).toFixed(3)}`).join("L"));
+    path.setAttribute("vector-effect", "non-scaling-stroke");
+
+    svg.append(path);
+
+    return svg;
+}
 
 let lastSignature = "";
 let lastContainer = null;
@@ -301,6 +325,8 @@ function updateTimeline() {
 
     line.className = "heff-timeline-line";
 
+    line.append(createTrail());
+
     track.appendChild(line);
 
     function position(year) {
@@ -316,16 +342,12 @@ function updateTimeline() {
             document.createElement("div");
 
         reference.className =
-            "heff-timeline-point";
+            "heff-timeline-point is-reference";
 
         reference.style.left =
             `${position(baseline)}%`;
 
-        reference.style.borderColor =
-            "#999999";
-
-        reference.style.backgroundColor =
-            "#999999";
+        setWave(reference, position(baseline));
 
         const label =
             document.createElement("span");
@@ -342,7 +364,7 @@ function updateTimeline() {
         note.textContent = t("graphics.reference");
 
         note.style.display = "block";
-        note.style.color = "#64748B";
+        note.style.color = "var(--muted)";
 
         label.appendChild(note);
 
@@ -363,6 +385,8 @@ function updateTimeline() {
 
         marker.style.left =
             `${position(point.year)}%`;
+
+        setWave(marker, position(point.year));
 
         marker.setAttribute(
             "aria-pressed",

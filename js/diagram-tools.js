@@ -6,6 +6,7 @@ import { CRITERIA, DIMENSIONS } from "./criteria.js";
 import { peekProject } from "./storage.js";
 import { loadIndividualProject } from "./individual/individual-storage.js";
 import { radarWithNames } from "./radar-labels.js";
+import { currentDesign } from "./design-choice.js";
 import { DEFAULTS, getStyle, setStyle, resetStyle } from "./diagram-settings.js";
 import { createGraphic, createDevelopmentGraphic, sortedPoints } from "./pdf-report.js";
 import { createZip } from "./zip-writer.js";
@@ -100,6 +101,7 @@ function openStyleDialog() {
         });
     };
     body.append(reset);
+    if (currentDesign() !== "klassisch") body.append(el("p", { className: "hint", textContent: t("designChoice.colorHint") }));
     openDialog("heff-style-dialog", t("classes.adjustAppearance"), body);
 }
 

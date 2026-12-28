@@ -7,7 +7,7 @@ Start
 1. einmal: chmod +x auto_update.sh
 dann: nohup ./auto_update.sh > /tmp/git_update.log 2>&1 &
 
-Ordnerstruktur: alle .html-Seiten, script.js, style.css und package.json im Hauptordner; alle weiteren JavaScript-Dateien im Ordner js/ (das ausgeschaltete Individualmodell in js/individual/); das Anleitungs-PDF im Ordner downloads/; Hilfsskripte zum PDF im Ordner tools/; optional die Schrift fonts/Outfit-Variable.woff2.
+Ordnerstruktur: alle .html-Seiten, script.js, style.css und package.json im Hauptordner; alle weiteren JavaScript-Dateien im Ordner js/ (das ausgeschaltete Individualmodell in js/individual/); das Anleitungs-PDF im Ordner downloads/; Hilfsskripte zum PDF im Ordner tools/; die Schriften der Designs im Ordner fonts/ (optional zusätzlich fonts/Outfit-Variable.woff2).
 
 Seiten
 - Werkzeuge: index.html (Standardmodell), diagramm.html (Eigene Netzdiagramme)
@@ -21,6 +21,13 @@ Kopfzeile und Fußbereich entstehen auf jeder Seite aus js/site-nav.js, die Seit
 
 Sprachauswahl
 Das Aufklappmenü entsteht in js/page-language.js. Neue Sprache: dort eintragen, Flagge als SVG in icons/ ablegen und js/lang-xx.js ergänzen. Die Flaggen sind Bilddateien, weil Chrome und Edge unter Windows keine Flaggen-Emojis anzeigen.
+
+Designs
+Drei Designs: Wegweiser (Startdesign), Klassisch und Tafel. js/design-boot.js setzt das gespeicherte Design als data-design am <html>-Element, bevor die Seite gezeichnet wird; js/design-choice.js enthält das Menü.
+- style.css, admin.css und diagramm.css enthalten das vollständige Design „Klassisch“ mit Variablen. designs.css überschreibt sie für Wegweiser und Tafel und gilt nur am Bildschirm (media="screen").
+- Startdesign ändern: in js/design-boot.js die Zeile  var design = "wegweiser"  und die Prüfung darunter anpassen, in js/design-choice.js das Startdesign an die erste Stelle der Liste setzen.
+- Diagramme behalten ihre Farben in den SVG-Attributen; designs.css färbt sie nur für den Bildschirm um. Deshalb bleiben Exporte und PDF in jedem Design gleich.
+- Schriften und Lizenzen: Ordner fonts/ (siehe fonts/LIESMICH.txt).
 
 Individualmodell (ausgeschaltet, aber vollständig erhalten)
 Das Individualmodell ist für Besucher nicht sichtbar: nicht in der Navigation, und individual.html leitet auf das Standardmodell um. Der gesamte Quellcode (individual.html, Ordner js/individual/, Verweise in js/destinations.js, js/diagram-tools.js, js/pdf-dialog.js, js/pdf-report.js und js/shared.js) ist vorhanden. Seine eigenen Texte sind nur auf Deutsch. Der Schalter steht in js/features.js.

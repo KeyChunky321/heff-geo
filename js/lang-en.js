@@ -38,6 +38,17 @@ export default {
         "more": "More information",
         "skip": "Skip to content"
     },
+    "designChoice": {
+        "label": "Design",
+        "signpost": "Signpost",
+        "signpostNote": "Hiking map and yellow signs",
+        "classic": "Classic",
+        "classicNote": "Blue and understated",
+        "board": "Blackboard",
+        "boardNote": "Dark, for dimmed rooms",
+        "criteriaList": "Criteria with ratings",
+        "colorHint": "This design adapts the default colours on screen. Exports and PDFs always use the colours set here."
+    },
     "pages": {
         "teachers": {
             "name": "For teachers"
@@ -771,7 +782,7 @@ export default {
         "overlay": "Overlay",
         "addSecondHint": "Create a second chart with the same number of categories to overlay it.",
         "newChart": "New chart",
-        "dragHint": "Drag the points outwards (met) or inwards (not met). Double-click a text in the chart to edit it directly. The menu on the right always belongs to the chart with the blue frame. Under “Circle and grid” you can allow points outside the circle. All charts stay saved in your browser; with “Save as file” you back them up or take them to another device.",
+        "dragHint": "Drag the points outwards (met) or inwards (not met). Double-click a text in the chart to edit it directly. The menu on the right always belongs to the chart with the highlighted frame. Under “Circle and grid” you can allow points outside the circle. All charts stay saved in your browser; with “Save as file” you back them up or take them to another device.",
         "metaDescription": "Create and compare several freely designable radar charts with custom categories, sectors and a highlighted baseline, and save them as PNG, SVG, ZIP or PDF.",
         "saveCharts": "Save charts",
         "exportFormatsHint": "PNG, SVG, ZIP with all graphics or PDF document",
@@ -1273,9 +1284,9 @@ export default {
         "settings": "Settings",
         "chooseView": "Choose view",
         "export": "Export",
-        "switchModel": "Switch here between the standard model, your own radar charts, the guide and background information. You also choose the language here.",
+        "switchModel": "Switch here between the standard model, your own radar charts, the guide and background information. You also choose the design and language here.",
         "enterDestination": "Enter the name of the destination. The baseline year is the reference (value 0); the year studied is the one you rate.",
-        "radarText": "Each point is one criterion. Drag it outwards if the situation has improved compared with the baseline, inwards if it has got worse. The grey circle is the initial situation.",
+        "radarText": "Each point is one criterion. Drag it outwards if the situation has improved compared with the baseline, inwards if it has got worse. The thick circle is the initial situation.",
         "ratingText": "Choose a criterion, give it a value from −5 to +5 and note the situation, your reasons and your sources. “Next” takes you to the next criterion.",
         "helpText": "Not sure which value fits? The rating help explains the criterion, suggests indicators and gives examples.",
         "progressText": "See how many criteria are rated, justified and backed by sources, also per dimension.",
@@ -1286,7 +1297,7 @@ export default {
         "appearanceText": "Change colours and appearance and save the graphics as PNG or SVG.",
         "manageChartsText": "Here you create, duplicate or delete charts. Each chart has its own values, name and settings.",
         "dragText": "Drag the points outwards or inwards. With the keyboard, select a point with Tab and change its value with the arrow keys. Double-click a text to edit it directly.",
-        "menuText": "The menu always belongs to the chart with the blue frame. There you set categories, lines, baseline, sectors and colours.",
+        "menuText": "The menu always belongs to the chart with the highlighted frame. There you set categories, lines, baseline, sectors and colours.",
         "showAllText": "Show all charts one below the other, pick one from a list, or overlay two charts to compare them.",
         "exportText": "One button for everything: a single chart or all at once, as PNG, SVG or PDF."
     },
@@ -1326,7 +1337,7 @@ export default {
         "storedSettings": "display settings and your own categories,",
         "storedLibrary": "your “My destinations” library and your own radar charts,",
         "storedTourSeen": "whether you have already seen the introduction,",
-        "storedPreferences": "the chosen language, your group code and a random identifier of your submission,",
+        "storedPreferences": "the chosen language, the chosen design, your group code and a random identifier of your submission,",
         "storedBackup": "the saved state you had before loading the example project,",
         "storedClassId": "when using a class link: the class identifier and the last loaded class settings,",
         "storedShareAccess": "when collaborating: the access data of the share you take part in and a random identifier of your browser tab (only for the session).",
@@ -1350,7 +1361,7 @@ export default {
         "openContract": "Open: conclude the agreement and note it here",
         "openThirdCountry": "Open: state according to the chosen provider or enter “does not take place”",
         "fontsHeading": "6. Fonts",
-        "noExternalFonts": "The site loads no fonts from external servers. It uses the “Outfit” font if installed on your device, otherwise a standard system font (e.g. Arial). No data is passed to third parties.",
+        "noExternalFonts": "The site loads no fonts from external servers. The fonts of the “Signpost” (Overpass) and “Blackboard” (Atkinson Hyperlegible Next) designs are stored on the same server as the site. The “Classic” design uses the “Outfit” font if installed on your device, otherwise a standard system font (e.g. Arial). No data is passed to third parties.",
         "minorsHeading": "7. Use at school and minors",
         "openLegalBasis": "Open: clarify the legal basis and, where applicable, informing parents or obtaining consent as required by the school or school authority.",
         "rightsHeading": "8. Your rights",
@@ -3525,11 +3536,12 @@ export default {
                 "3": {
                     "items": {
                         "7": "**Smartphone**: the radar chart shows numbers; the names are in the list below it. Tap a name to open its rating. Once destination and year are filled in, the page collapses these details.",
+                        "8": "**Design**: At the top, next to the language, you can choose between **Signpost**, **Classic** and **Blackboard** (dark). This only changes what you see on screen; exports, PDFs and printouts stay the same.",
                         "1": "**Load example project**: Next to **Start tour** you find an invented, completed example (the island of Sonnenhorn). It replaces your current project, so the page asks first.",
                         "2": "**Sentence starters**: Below the **Justification** field, starters such as “This can be seen from …” help you. A tap inserts the starter at the cursor; you finish the sentence yourself.",
                         "3": "**Source helper**: Under **Sources** you enter author, title, year and link. The page adds a finished line to the source list and can append the access date to web addresses.",
                         "4": "**Full screen**: Below the radar chart and the triangle, **Full screen** shows the chart large, e.g. for the projector. Return with **Esc** or **Exit full screen**.",
-                        "5": "**Line styles**: in the radar chart, deterioration is red and dashed, improvement green and solid, no change grey and dotted. You can switch the patterns off under **Adjust appearance**.",
+                        "5": "**Line styles**: in the radar chart, deterioration is red and dashed, improvement green and solid, no change dotted. You can switch the patterns off under **Adjust appearance**.",
                         "6": "**Year studied**: Confirm the year with Enter or click into another field. As long as no year is entered, the point in time is called “No year”."
                     }
                 }
@@ -3577,7 +3589,7 @@ export default {
                     "items": {
                         "1": "**Several charts**: **New chart** adds another one (same look, values in the middle), **Duplicate** copies a chart with its values. Each chart has its own name, values and settings.",
                         "2": "**View**: Under **Charts and view** in the right-hand menu you choose whether all charts appear **stacked** or only **one**, picked from a dropdown.",
-                        "3": "**Settings**: The right-hand menu always applies to the chart with the blue frame. Click a chart to select it. On narrow screens, **To the settings** below the chart jumps to the menu. **Apply display to all charts** aligns colours, lines and font; values and names stay unchanged.",
+                        "3": "**Settings**: The right-hand menu always applies to the chart with the highlighted frame. Click a chart to select it. On narrow screens, **To the settings** below the chart jumps to the menu. **Apply display to all charts** aligns colours, lines and font; values and names stay unchanged.",
                         "4": "**Full screen**: Every chart has a **Full screen** button. It shows the chart large, e.g. for the projector. Return with **Esc** or **Exit full screen**.",
                         "5": "**Baseline**: The baseline circle is highlighted with a thicker line by default. Under **Baseline** in the right-hand menu you can switch this off or change the line width.",
                         "6": "**Sectors**: Under **Sectors** in the right-hand menu you divide the circle into coloured areas. You set their number, names, colours and categories per sector.",

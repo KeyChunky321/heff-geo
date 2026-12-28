@@ -93,7 +93,15 @@ const pages = [...map.TOOLS, map.GUIDE_PAGE, ...map.BACKGROUND, ...map.FOOTER_LI
 for (const page of pages) if (!exists(page.file)) fail(`js/site-map.js: Seite „${page.file}“ fehlt`);
 
 // 6: Externe Adressen
-for (const file of [...htmlFiles, ...jsFiles, "style.css"]) {
+const cssFiles = fs.readdirSync(ROOT).filter(file => file.endsWith(".css"));
+
+for (const file of cssFiles) {
+    for (const [, target] of read(file).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/url\(["']?(?!data:|#)([^"')]+)["']?\)/g)) {
+        if (!exists(target)) fail(`${file}: Datei „${target}“ fehlt`);
+    }
+}
+
+for (const file of [...htmlFiles, ...jsFiles, ...cssFiles]) {
 
     for (const match of read(file).matchAll(/https?:\/\/[\w-][^\s"'<>)]*/g)) {
 

@@ -123,7 +123,7 @@ export function renderTimeline(container, project, actions) {
 
     const error = document.createElement("p");
 
-    error.style.color = "#c74444";
+    error.style.color = "var(--value-bad)";
     error.setAttribute("role", "alert");
 
     addButton.addEventListener("click", () => {
@@ -164,7 +164,7 @@ export function renderTimeline(container, project, actions) {
         t("timeline.reference", { year: project.baselineYear ?? t("timeline.baselineYear") });
 
     baseline.style.padding = "12px";
-    baseline.style.color = "#6B6B6B";
+    baseline.style.color = "var(--muted)";
 
     track.appendChild(baseline);
 
@@ -185,8 +185,8 @@ export function renderTimeline(container, project, actions) {
         button.setAttribute("aria-pressed", String(active));
 
         if (active) {
-            button.style.background = "#20252b";
-            button.style.color = "#ffffff";
+            button.style.background = "var(--strong)";
+            button.style.color = "var(--on-accent)";
         }
 
         button.addEventListener("click", () => {

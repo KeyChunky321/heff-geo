@@ -6,13 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Mehrere frei gestaltbare Netzdiagramme mit eigenen Kategorien, Sektoren und hervorgehobener Ausgangslage erstellen, vergleichen und als PNG, SVG, ZIP oder PDF speichern." data-i18n-content="netChart.metaDescription">
     <title data-i18n="netChart.pageTitle">Eigene Netzdiagramme – HEFF-Modell</title>
+    <script src="js/design-boot.js"></script>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="diagramm.css">
+    <link rel="stylesheet" href="designs.css" media="screen">
 </head>
 
 <body>
 
-<main>
+<main class="has-band">
+
+    <div class="page-band">
 
     <section class="intro">
 
@@ -38,6 +42,8 @@
         <button id="reset" type="button" class="heff-danger" title="Alle Diagramme löschen und Einstellungen auf die Standardwerte setzen" data-i18n="graphics.restoreDefaults" data-i18n-title="netChart.confirmDeleteAll">Standard wiederherstellen</button>
     </div>
 
+    </div>
+
     <div class="gen">
         <div id="stage">
             <div class="panel gen-bar">
@@ -61,7 +67,7 @@
                 </div>
             </div>
             <div id="charts" class="gen-charts"></div>
-            <p class="hint" data-i18n="netChart.dragHint">Ziehe die Punkte nach außen (erfüllt) oder nach innen (nicht erfüllt). Doppelklick auf einen Text im Diagramm bearbeitet ihn direkt. Das Menü rechts gehört immer zum Diagramm mit blauem Rahmen. Über „Kreis und Raster“ dürfen Punkte auch außerhalb des Kreises liegen. Alle Diagramme bleiben in deinem Browser gespeichert; mit „Als Datei speichern“ sicherst du sie oder nimmst sie auf ein anderes Gerät mit.</p>
+            <p class="hint" data-i18n="netChart.dragHint">Ziehe die Punkte nach außen (erfüllt) oder nach innen (nicht erfüllt). Doppelklick auf einen Text im Diagramm bearbeitet ihn direkt. Das Menü rechts gehört immer zum Diagramm mit hervorgehobenem Rahmen. Über „Kreis und Raster“ dürfen Punkte auch außerhalb des Kreises liegen. Alle Diagramme bleiben in deinem Browser gespeichert; mit „Als Datei speichern“ sicherst du sie oder nimmst sie auf ein anderes Gerät mit.</p>
         </div>
         <aside id="side"></aside>
     </div>

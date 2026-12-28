@@ -5,7 +5,7 @@
 //   Werkzeuge:  Standardmodell · Individualmodell · Eigene Netzdiagramme
 //   Hilfe:      Anleitung
 //   Hintergrund (Aufklappmenü): Über das Modell · Methodik · Kriterien · Grenzen
-//   Sprachwahl  (Aufklappmenü): ganz rechts, auf kleinen Bildschirmen oben im Menü (js/page-language.js)
+//   Design- und Sprachwahl (Aufklappmenüs): ganz rechts, auf kleinen Bildschirmen oben im Menü (js/page-language.js)
 // Auf kleinen Bildschirmen öffnet die Schaltfläche „Menü“ dieselbe Navigation als Liste.
 
 import {
@@ -16,7 +16,7 @@ import {
     currentFile
 } from "./site-map.js";
 import { t } from "./t.js";
-import { createLanguageMenu } from "./page-language.js";
+import { createHeaderMenus } from "./page-language.js";
 
 import { PAGE_FEATURES } from "./class-features.js";
 
@@ -156,9 +156,7 @@ function buildHeader() {
 
     nav.append(tools, help, background);
 
-    const languageMenu = createLanguageMenu();
-
-    if (languageMenu) nav.append(languageMenu);
+    nav.append(createHeaderMenus());
 
     inner.append(brand, toggle, nav);
     header.append(inner);

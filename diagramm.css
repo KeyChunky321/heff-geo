@@ -54,11 +54,11 @@
 .gen-card.is-active { border-color: var(--accent); }
 .gc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .gc-name { flex: 1; min-width: 0; font-size: 18px; font-weight: 600; padding: 6px 10px; border: 1px solid transparent; background: transparent; }
-.gc-name:hover, .gc-name:focus { border-color: var(--border); background: #fff; }
-.gc-badge { display: none; font-size: 12px; font-weight: 600; color: #fff; background: var(--accent); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.gc-name:hover, .gc-name:focus { border-color: var(--border); background: var(--surface); }
+.gc-badge { display: none; font-size: 12px; font-weight: 600; color: var(--on-accent); background: var(--accent); border-radius: min(999px, var(--radius-max)); padding: 3px 10px; white-space: nowrap; }
 .gen-card.is-active .gc-badge { display: inline-block; }
 .view-single .gc-badge { display: none !important; }
-.gen-card svg { display: block; width: 100%; height: auto; max-height: 85vh; margin: 0 auto; border-radius: 10px; touch-action: pan-x pan-y pinch-zoom; }
+.gen-card svg { display: block; width: 100%; height: auto; max-height: 85vh; margin: 0 auto; border-radius: min(10px, var(--radius-max)); touch-action: pan-x pan-y pinch-zoom; }
 .gen-card svg text { pointer-events: none; user-select: none; }
 .gen-card svg [data-i] { cursor: grab; touch-action: none; }
 .gen-card svg [data-i]:focus { outline: none; }

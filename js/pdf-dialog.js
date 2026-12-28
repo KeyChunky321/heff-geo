@@ -539,11 +539,11 @@ style.textContent = `
 
         border: 0;
 
-        border-radius: 16px;
+        border-radius: min(16px, var(--radius-max));
 
-        background: #FFFFFF;
+        background: var(--surface);
 
-        color: #243247;
+        color: var(--text);
 
         box-shadow: 0 12px 50px rgba(0,0,0,.18);
     }
@@ -596,11 +596,11 @@ style.textContent = `
 
         padding: 12px;
 
-        background: #F1F3F6;
+        background: var(--field);
 
-        border: 1px solid #DCE1E7;
+        border: 1px solid var(--border);
 
-        border-radius: 10px;
+        border-radius: min(10px, var(--radius-max));
     }
 
     .heff-pdf-note {
@@ -614,7 +614,7 @@ style.textContent = `
 
     .heff-pdf-description {
 
-        color: #64748B;
+        color: var(--muted);
 
         font-size: 14px;
 
@@ -633,9 +633,9 @@ style.textContent = `
 
         font-size: 14px;
 
-        border-top: 1px solid #DCE1E7;
+        border-top: 1px solid var(--border);
 
-        border-bottom: 1px solid #DCE1E7;
+        border-bottom: 1px solid var(--border);
     }
 
     .heff-pdf-included {
@@ -644,7 +644,7 @@ style.textContent = `
 
         font-size: 14px;
 
-        color: #475569;
+        color: var(--text-2);
     }
 
     .heff-pdf-included p {
@@ -658,23 +658,23 @@ style.textContent = `
 
         padding: 14px;
 
-        border-radius: 999px;
+        border-radius: min(999px, var(--radius-max));
 
-        background: #3869A5 !important;
+        background: var(--accent) !important;
 
-        color: #FFFFFF !important;
+        color: var(--on-accent) !important;
 
         font-weight: 600;
     }
 
     #heff-pdf-dialog .heff-pdf-confirm * {
 
-        color: #FFFFFF !important;
+        color: var(--on-accent) !important;
     }
 
     #heff-pdf-dialog [data-report-error] {
 
-        color: #B82E2E;
+        color: var(--bad-text);
 
         font-size: 14px;
     }

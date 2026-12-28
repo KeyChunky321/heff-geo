@@ -3,7 +3,7 @@
 //
 //   openShow({ title, subtitle, timepoint, entries: [{ criterion, value, color, notes: [{ label, text }] }], triangle, opener })
 
-import { readableColor } from "./criteria.js";
+import { screenColor } from "./criteria.js";
 import { renderRadar } from "./radar.js";
 import { improveRadarLabels } from "./radar-labels.js";
 import { t } from "./t.js";
@@ -70,7 +70,7 @@ export function openShow({ title, subtitle, timepoint, entries, triangle = null,
             const text = create("article", "heff-show-text", stage);
             const name = create("h3", "", text, entry.criterion.name);
 
-            name.style.color = readableColor(entry.color);
+            name.style.color = screenColor(entry.color);
             create("p", "heff-show-score", text, formatScore(entry.value));
 
             entry.notes.forEach(note => {

@@ -382,3 +382,11 @@ export function readableColor(hex) {
 
     return "#000000";
 }
+
+// Farbe einer Dimension für Texte und Balken auf dem Bildschirm: designs.css kann sie je Design ersetzen
+// (--c-5383bb …; --c-other für selbst gewählte Farben). Im Design „Klassisch“ gilt immer fallback.
+// Nicht für SVG-Attribute und nicht für PDF oder Export.
+export function screenColor(hex, fallback = readableColor(hex)) {
+
+    return `var(--c-${String(hex).replace("#", "").toLowerCase()}, var(--c-other, ${fallback}))`;
+}

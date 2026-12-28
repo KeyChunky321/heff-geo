@@ -2,7 +2,8 @@
 import {
     CRITERIA,
     DIMENSIONS,
-    readableColor
+    readableColor,
+    screenColor
 } from "./criteria.js";
 import { unitContext } from "./model.js";
 import { getStyle } from "./diagram-settings.js";
@@ -151,7 +152,7 @@ export function renderRadarKey(host, onSelect = () => {}, selectedId = null, lab
         const heading = document.createElement("h4");
 
         heading.textContent = dimension.name;
-        heading.style.color = readableColor(dimension.color);
+        heading.style.color = screenColor(dimension.color);
         group.appendChild(heading);
 
         const list = document.createElement("ul");
@@ -202,7 +203,7 @@ function renderNumberKey(host, onSelect, selectedId) {
         button.setAttribute("aria-current", String(item.id === selectedId));
 
         number.textContent = index + 1;
-        number.style.color = readableColor(color);
+        number.style.color = screenColor(color);
 
         button.append(number, " " + (SHORT_LABELS[item.id]?.join(" ") || item.short || item.name));
         button.addEventListener("click", () => onSelect(item.id));
@@ -373,6 +374,7 @@ export function renderRadar(
                 "font-size": Math.min(56, Math.round(NUMBER_PIXELS / (width / 900))),
                 "font-weight": 700,
                 fill: readableColor(s["dim_" + dimension.id] ?? dimension.color),
+                "data-color": (s["dim_" + dimension.id] ?? dimension.color).toLowerCase(),      // für designs.css
                 cursor: "pointer",
                 "data-improved": "true",
                 "data-criterion": criterion.id

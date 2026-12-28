@@ -6,12 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Interaktives HEFF-Modell: Analyse der ökonomischen, ökologischen und sozialen Auswirkungen des Tourismus auf eine Destination." data-i18n-content="pages.standard.metaDescription">
     <title data-i18n="pages.standard.title">Standardmodell – HEFF-Modell</title>
+    <script src="js/design-boot.js"></script>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="designs.css" media="screen">
 </head>
 
 <body>
 
-<main>
+<main class="has-band">
+
+    <div class="page-band">
 
     <section class="intro">
 
@@ -37,6 +41,8 @@
         <div id="save-status" role="status" data-i18n="home.loading">
             Speicher wird geladen …
         </div>
+
+    </div>
 
     </div>
 
@@ -100,6 +106,8 @@
 
     </section>
 
+    <div id="settings-anchor" hidden></div>
+
     <section id="animation-view" hidden>
 
         <div class="panel" id="animation-control-panel">
@@ -146,9 +154,11 @@
 
             </p>
 
+            <div class="radar-frame">
             <svg id="radar"
                  viewBox="0 0 800 800"
                  aria-label="Tourismusfolgenmodell"></svg>
+            </div>
 
             <div class="legend">
 

@@ -38,6 +38,17 @@ export default {
         "more": "Weitere Informationen",
         "skip": "Zum Inhalt springen"
     },
+    "designChoice": {
+        "label": "Design",
+        "signpost": "Wegweiser",
+        "signpostNote": "Wanderkarte und gelbe Schilder",
+        "classic": "Klassisch",
+        "classicNote": "Blau und zurückhaltend",
+        "board": "Tafel",
+        "boardNote": "Dunkel, für abgedunkelte Räume",
+        "criteriaList": "Kriterien mit Bewertung",
+        "colorHint": "Dieses Design zeigt die Standardfarben am Bildschirm angepasst. Exporte und PDF verwenden immer die hier eingestellten Farben."
+    },
     "pages": {
         "teachers": {
             "name": "Für Lehrkräfte"
@@ -771,7 +782,7 @@ export default {
         "overlay": "Darüberlegen",
         "addSecondHint": "Lege ein zweites Diagramm mit gleicher Kategorienzahl an, um es darüberzulegen.",
         "newChart": "Neues Diagramm",
-        "dragHint": "Ziehe die Punkte nach außen (erfüllt) oder nach innen (nicht erfüllt). Doppelklick auf einen Text im Diagramm bearbeitet ihn direkt. Das Menü rechts gehört immer zum Diagramm mit blauem Rahmen. Über „Kreis und Raster“ dürfen Punkte auch außerhalb des Kreises liegen. Alle Diagramme bleiben in deinem Browser gespeichert; mit „Als Datei speichern“ sicherst du sie oder nimmst sie auf ein anderes Gerät mit.",
+        "dragHint": "Ziehe die Punkte nach außen (erfüllt) oder nach innen (nicht erfüllt). Doppelklick auf einen Text im Diagramm bearbeitet ihn direkt. Das Menü rechts gehört immer zum Diagramm mit hervorgehobenem Rahmen. Über „Kreis und Raster“ dürfen Punkte auch außerhalb des Kreises liegen. Alle Diagramme bleiben in deinem Browser gespeichert; mit „Als Datei speichern“ sicherst du sie oder nimmst sie auf ein anderes Gerät mit.",
         "metaDescription": "Mehrere frei gestaltbare Netzdiagramme mit eigenen Kategorien, Sektoren und hervorgehobener Ausgangslage erstellen, vergleichen und als PNG, SVG, ZIP oder PDF speichern.",
         "saveCharts": "Diagramme speichern",
         "exportFormatsHint": "PNG, SVG, ZIP mit allen Grafiken oder PDF-Dokument",
@@ -1273,9 +1284,9 @@ export default {
         "settings": "Einstellungen",
         "chooseView": "Ansicht wählen",
         "export": "Exportieren",
-        "switchModel": "Hier wechselst du zwischen dem Standardmodell, den eigenen Netzdiagrammen, der Anleitung und dem Hintergrundwissen. Auch die Sprache stellst du hier ein.",
+        "switchModel": "Hier wechselst du zwischen dem Standardmodell, den eigenen Netzdiagrammen, der Anleitung und dem Hintergrundwissen. Auch Design und Sprache stellst du hier ein.",
         "enterDestination": "Trage den Namen der Destination ein. Das Ausgangsjahr ist die Vergleichsbasis (Wert 0), das Untersuchungsjahr ist der Zeitpunkt, den du bewertest.",
-        "radarText": "Jeder Punkt steht für ein Kriterium. Ziehe ihn nach außen, wenn sich die Lage gegenüber der Ausgangssituation verbessert hat, und nach innen bei einer Verschlechterung. Der graue Kreis ist die Ausgangssituation.",
+        "radarText": "Jeder Punkt steht für ein Kriterium. Ziehe ihn nach außen, wenn sich die Lage gegenüber der Ausgangssituation verbessert hat, und nach innen bei einer Verschlechterung. Der dicke Kreis ist die Ausgangssituation.",
         "ratingText": "Hier wählst du ein Kriterium aus, vergibst einen Wert von −5 bis +5 und schreibst auf, wie die Lage war, warum du so bewertest und welche Quellen du genutzt hast. Mit „Weiter“ kommst du zum nächsten Kriterium.",
         "helpText": "Unsicher, welcher Wert passt? Die Bewertungshilfe erklärt das Kriterium, nennt mögliche Indikatoren und gibt Beispiele für die einzelnen Stufen.",
         "progressText": "Hier siehst du, wie viele Kriterien schon bewertet, begründet und mit Quellen belegt sind, auch getrennt für Ökonomie, Ökologie und Soziales.",
@@ -1286,7 +1297,7 @@ export default {
         "appearanceText": "Hier änderst du Farben und Darstellung der Diagramme und speicherst die Grafiken als PNG oder SVG. „Alle Grafiken“ lädt sie auf einmal herunter.",
         "manageChartsText": "Hier legst du neue Diagramme an, dupliziertst oder löschst sie. Jedes Diagramm hat eigene Werte, einen eigenen Namen und eigene Einstellungen.",
         "dragText": "Ziehe die Punkte nach außen oder innen. Mit der Tastatur wählst du einen Punkt mit Tab und änderst den Wert mit den Pfeiltasten. Ein Doppelklick auf einen Text bearbeitet ihn direkt.",
-        "menuText": "Das Menü gehört immer zum Diagramm mit blauem Rahmen. Dort stellst du Kategorien, Linien, Ausgangslage, Sektoren und Farben ein.",
+        "menuText": "Das Menü gehört immer zum Diagramm mit hervorgehobenem Rahmen. Dort stellst du Kategorien, Linien, Ausgangslage, Sektoren und Farben ein.",
         "showAllText": "Zeige alle Diagramme untereinander, eines per Auswahlliste oder lege zwei Diagramme übereinander, um sie zu vergleichen.",
         "exportText": "Ein Knopf für alles: einzelnes Diagramm oder alle auf einmal, als PNG, SVG oder PDF."
     },
@@ -1326,7 +1337,7 @@ export default {
         "storedSettings": "Einstellungen der Darstellung und eigene Kategorien,",
         "storedLibrary": "deine Bibliothek „Meine Destinationen“ und deine eigenen Netzdiagramme,",
         "storedTourSeen": "ob du die Einführung schon gesehen hast,",
-        "storedPreferences": "die gewählte Sprache, dein Gruppenkürzel und eine zufällige Kennung deiner Abgabe,",
+        "storedPreferences": "die gewählte Sprache, das gewählte Design, dein Gruppenkürzel und eine zufällige Kennung deiner Abgabe,",
         "storedBackup": "den gesicherten Stand, den du vor dem Laden des Beispielprojekts hattest,",
         "storedClassId": "bei Nutzung eines Klassenlinks: die Kennung der Klasse und die zuletzt geladenen Klasseneinstellungen,",
         "storedShareAccess": "bei gemeinsamem Arbeiten: die Zugangsdaten zur Freigabe, an der du teilnimmst, sowie eine zufällige Kennung deines Browser-Tabs (nur für die Dauer der Sitzung).",
@@ -1350,7 +1361,7 @@ export default {
         "openContract": "Offen: Vertrag abschließen und hier vermerken",
         "openThirdCountry": "Offen: abhängig vom gewählten Anbieter angeben oder „findet nicht statt“ eintragen",
         "fontsHeading": "6. Schriftarten",
-        "noExternalFonts": "Die Seite lädt keine Schriftarten von externen Servern. Sie verwendet die Schrift „Outfit“, sofern sie auf deinem Gerät installiert ist, sonst eine Standardschrift deines Systems (z. B. Arial). Dabei werden keine Daten an Dritte übertragen.",
+        "noExternalFonts": "Die Seite lädt keine Schriftarten von externen Servern. Die Schriften der Designs „Wegweiser“ (Overpass) und „Tafel“ (Atkinson Hyperlegible Next) liegen auf demselben Server wie die Seite. Das Design „Klassisch“ verwendet die Schrift „Outfit“, sofern sie auf deinem Gerät installiert ist, sonst eine Standardschrift deines Systems (z. B. Arial). Dabei werden keine Daten an Dritte übertragen.",
         "minorsHeading": "7. Einsatz in der Schule und Minderjährige",
         "openLegalBasis": "Offen: Rechtsgrundlage und gegebenenfalls Information der Eltern bzw. Einwilligung nach Vorgabe der Schule bzw. Schulbehörde klären.",
         "rightsHeading": "8. Deine Rechte",
@@ -3525,11 +3536,12 @@ export default {
                 "3": {
                     "items": {
                         "7": "**Smartphone**: Im Netzdiagramm stehen Nummern, die Namen stehen in der Liste darunter. Ein Tipp auf einen Namen öffnet die Bewertung. Sind Destination und Jahr eingetragen, klappt die Seite die Angaben ein.",
+                        "8": "**Design**: Oben neben der Sprache wählst du zwischen **Wegweiser**, **Klassisch** und **Tafel** (dunkel). Das ändert nur die Ansicht am Bildschirm; Exporte, PDF und Druck bleiben gleich.",
                         "1": "**Beispielprojekt laden**: Neben **Rundgang starten** findest du ein erfundenes, ausgefülltes Beispiel (die Insel Sonnenhorn). Es ersetzt dein aktuelles Projekt, deshalb fragt die Seite vorher nach.",
                         "2": "**Satzanfänge**: Unter dem Feld **Begründung** helfen Satzanfänge wie „Das zeigt sich daran, dass …“. Ein Tipp fügt den Satzanfang an der Cursorstelle ein, den Satz schreibst du selbst zu Ende.",
                         "3": "**Quellenhilfe**: Unter **Quellen** gibst du Autor, Titel, Jahr und Link ein. Die Seite trägt daraus eine fertige Zeile in die Quellenliste ein und hängt bei Webadressen auf Wunsch das Abrufdatum an.",
                         "4": "**Vollbild**: Unter dem Netzdiagramm und unter dem Dreieck zeigt **Vollbild** das Diagramm groß, zum Beispiel für den Beamer. Mit **Esc** oder **Vollbild beenden** kommst du zurück.",
-                        "5": "**Linienarten**: Im Netzdiagramm sind Verschlechterungen rot und gestrichelt, Verbesserungen grün und durchgezogen, keine Veränderung grau und gepunktet. Unter **Darstellung anpassen** kannst du die Muster ausschalten.",
+                        "5": "**Linienarten**: Im Netzdiagramm sind Verschlechterungen rot und gestrichelt, Verbesserungen grün und durchgezogen, keine Veränderung gepunktet. Unter **Darstellung anpassen** kannst du die Muster ausschalten.",
                         "6": "**Untersuchungsjahr**: Bestätige die Jahreszahl mit Enter oder klicke in ein anderes Feld. Solange kein Jahr eingetragen ist, heißt der Zeitpunkt „Ohne Jahreszahl“."
                     }
                 }
@@ -3577,7 +3589,7 @@ export default {
                     "items": {
                         "1": "**Mehrere Diagramme**: Mit **Neues Diagramm** legst du ein weiteres Diagramm an (gleiche Darstellung, Werte in der Mitte), mit **Duplizieren** kopierst du ein Diagramm samt Werten. Jedes Diagramm hat eine eigene Bezeichnung, eigene Werte und eigene Einstellungen.",
                         "2": "**Ansicht**: Unter **Diagramme und Ansicht** im Menü rechts stellst du ein, ob alle Diagramme **untereinander** erscheinen oder immer nur **eines** mit Auswahl per Dropdown.",
-                        "3": "**Einstellungen**: Das Menü rechts gilt immer für das Diagramm mit blauem Rahmen. Ein Klick auf ein Diagramm wählt es aus. Auf schmalen Bildschirmen (Smartphone) springt **Zu den Einstellungen** unter dem Diagramm direkt zum Menü. **Darstellung auf alle Diagramme übertragen** gleicht Farben, Linien und Schrift an; Werte und Namen bleiben unverändert.",
+                        "3": "**Einstellungen**: Das Menü rechts gilt immer für das Diagramm mit hervorgehobenem Rahmen. Ein Klick auf ein Diagramm wählt es aus. Auf schmalen Bildschirmen (Smartphone) springt **Zu den Einstellungen** unter dem Diagramm direkt zum Menü. **Darstellung auf alle Diagramme übertragen** gleicht Farben, Linien und Schrift an; Werte und Namen bleiben unverändert.",
                         "4": "**Vollbild**: Jedes Diagramm hat einen Knopf **Vollbild**. Er zeigt das Diagramm groß, zum Beispiel für den Beamer. Mit **Esc** oder **Vollbild beenden** kommst du zurück.",
                         "5": "**Ausgangslage**: Der Kreis der Ausgangslage wird standardmäßig mit dickerer Linie hervorgehoben. Unter **Ausgangslage** im Menü rechts kannst du die Hervorhebung ausschalten oder die Linienstärke ändern.",
                         "6": "**Sektoren**: Unter **Sektoren** im Menü rechts teilst du den Kreis in farbige Bereiche. Du legst Anzahl, Namen, Farben und die Zahl der Kategorien je Sektor fest.",

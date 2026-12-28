@@ -156,3 +156,13 @@ Technik
 
 ## v8.40
 - Docker-Container für Testinstallationen, z. B. auf einem NAS: Dockerfile, docker-compose.yml, .env.example (Anleitung in readme.md, Abschnitt „Docker“). Die Website selbst ist unverändert
+
+## v8.41 (Designs zur Auswahl)
+- Drei Designs für alle Seiten, wählbar oben rechts neben der Sprache: „Wegweiser“ (Startdesign, Wanderkarte und gelbe Schilder), „Klassisch“ (das bisherige Aussehen) und „Tafel“ (dunkel). Die Wahl gilt sofort, ohne Neuladen, und bleibt in diesem Browser gespeichert (js/design-choice.js, js/design-boot.js, designs.css)
+- Exportierte Grafiken, PDF-Berichte und Ausdrucke sind in allen Designs gleich
+- „Tafel“: Auf breiten Bildschirmen steht links eine Liste aller Kriterien mit den Werten (js/criteria-list.js). „Wegweiser“ und „Tafel“: Titel, Projektknöpfe und Projektangaben stehen zusammen oben (js/design-layout.js)
+- Schriften Overpass und Atkinson Hyperlegible Next liegen im Ordner fonts/ und werden vom eigenen Server geladen, nicht von Google
+- Alle Farben und Rundungen in style.css, admin.css und diagramm.css sind jetzt Variablen
+- Lehrkräfte-Bereich auf dem Smartphone: Kopfzeile bricht um, statt über den Rand zu laufen
+- Animation: Abstand zwischen Abspielen und „Animation exportieren“
+- Rundgang, Anleitung und Datenschutzerklärung angepasst, Anleitungs-PDFs neu erzeugt; neuer Browser-Test test_designs; check-site prüft alle Stylesheets

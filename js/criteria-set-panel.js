@@ -408,7 +408,7 @@ function setupPanel() {
 
     adaptHeading(criteriaSetOf(project()).set);
 
-    document.querySelector(".project-settings").after(panel);
+    document.getElementById("settings-anchor").after(panel);      // js/design-layout.js verschiebt .project-settings
 
     return panel;
 }

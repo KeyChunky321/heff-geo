@@ -2,7 +2,8 @@ import { createStyleSheet } from "./dom-style.js";
 
 import {
     CRITERIA,
-    DIMENSIONS
+    DIMENSIONS,
+    screenColor
 } from "./criteria.js";
 
 import {
@@ -539,7 +540,7 @@ function renderOptions() {
 
         heading.textContent = dimension.name;
 
-        heading.style.color = dimension.color;
+        heading.style.color = screenColor(dimension.color, dimension.color);
 
         group.appendChild(heading);
 
@@ -625,7 +626,7 @@ function renderFullNotes(entries) {
             "presentation-note";
 
         article.style.borderLeftColor =
-            entry.color;
+            screenColor(entry.color, entry.color);
 
         const heading =
             document.createElement("h4");
@@ -633,7 +634,7 @@ function renderFullNotes(entries) {
         heading.textContent =
             entry.criterion.name;
 
-        heading.style.color = entry.color;
+        heading.style.color = screenColor(entry.color, entry.color);
 
         const score =
             document.createElement("strong");
@@ -1510,14 +1511,14 @@ styles.textContent = `
 
         border: none;
 
-        border-top: 1px solid #dfe3e8;
+        border-top: 1px solid var(--line);
 
         margin: 20px 0 10px;
     }
 
     #presentation-view details {
 
-        border-top: 1px solid #dfe3e8;
+        border-top: 1px solid var(--line);
 
         padding-top: 15px;
 
@@ -1576,7 +1577,7 @@ styles.textContent = `
 
         flex-shrink: 0;
 
-        accent-color: #5383bb;
+        accent-color: var(--accent);
     }
 
     #presentation-output {
@@ -1593,7 +1594,7 @@ styles.textContent = `
 
     #presentation-subtitle {
 
-        color: #5B6675;
+        color: var(--muted);
     }
 
     #presentation-radar {
@@ -1624,11 +1625,11 @@ styles.textContent = `
 
         padding: 18px;
 
-        background: #f7f8fa;
+        background: var(--soft);
 
         border-left: 4px solid;
 
-        border-radius: 8px;
+        border-radius: min(8px, var(--radius-max));
 
         overflow-wrap: anywhere;
     }
@@ -1647,7 +1648,7 @@ styles.textContent = `
 
     .presentation-note-section {
 
-        border-top: 1px solid #dfe3e8;
+        border-top: 1px solid var(--line);
 
         margin-top: 14px;
 
@@ -1658,7 +1659,7 @@ styles.textContent = `
 
         font-size: 12px;
 
-        color: #5B6675;
+        color: var(--muted);
     }
 
     .presentation-note p {
@@ -1717,4 +1718,4 @@ styles.textContent = `
         }
     }
 `;
-
+

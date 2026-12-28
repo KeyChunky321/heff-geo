@@ -27,6 +27,9 @@ import "./criteria-set-panel.js";
 // Ausgefüllte Angaben auf dem Smartphone einklappen
 import "./settings-collapse.js";
 
+// Titelbereich je nach Design
+import "./design-layout.js";
+
 // Kopfzeile: häufige Aktionen sichtbar, seltene im Menü „Mehr“
 import "./header-menu.js";
 

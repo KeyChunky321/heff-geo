@@ -38,6 +38,17 @@ export default {
         "more": "Más información",
         "skip": "Saltar al contenido"
     },
+    "designChoice": {
+        "label": "Diseño",
+        "signpost": "Sendero",
+        "signpostNote": "Mapa de senderismo y señales amarillas",
+        "classic": "Clásico",
+        "classicNote": "Azul y sobrio",
+        "board": "Pizarra",
+        "boardNote": "Oscuro, para aulas con poca luz",
+        "criteriaList": "Criterios con valoración",
+        "colorHint": "Este diseño adapta en pantalla los colores predeterminados. Las exportaciones y los PDF usan siempre los colores definidos aquí."
+    },
     "pages": {
         "teachers": {
             "name": "Para el profesorado"
@@ -771,7 +782,7 @@ export default {
         "overlay": "Superponer",
         "addSecondHint": "Crea un segundo gráfico con el mismo número de categorías para superponerlo.",
         "newChart": "Nuevo gráfico",
-        "dragHint": "Arrastra los puntos hacia fuera (cumplido) o hacia dentro (no cumplido). Haz doble clic en un texto del gráfico para editarlo directamente. El menú de la derecha corresponde siempre al gráfico con marco azul. En «Círculo y cuadrícula» puedes permitir puntos fuera del círculo. Todos los gráficos quedan guardados en tu navegador; con «Guardar como archivo» haces una copia o los llevas a otro dispositivo.",
+        "dragHint": "Arrastra los puntos hacia fuera (cumplido) o hacia dentro (no cumplido). Haz doble clic en un texto del gráfico para editarlo directamente. El menú de la derecha corresponde siempre al gráfico con el marco resaltado. En «Círculo y cuadrícula» puedes permitir puntos fuera del círculo. Todos los gráficos quedan guardados en tu navegador; con «Guardar como archivo» haces una copia o los llevas a otro dispositivo.",
         "metaDescription": "Crea y compara varios gráficos radiales de diseño libre con categorías propias, sectores y situación inicial destacada, y guárdalos como PNG, SVG, ZIP o PDF.",
         "saveCharts": "Guardar gráficos",
         "exportFormatsHint": "PNG, SVG, ZIP con todos los gráficos o documento PDF",
@@ -1273,9 +1284,9 @@ export default {
         "settings": "Ajustes",
         "chooseView": "Elegir vista",
         "export": "Exportar",
-        "switchModel": "Aquí cambias entre el modelo estándar, tus gráficos radiales, la guía y la información de fondo. También eliges el idioma.",
+        "switchModel": "Aquí cambias entre el modelo estándar, tus gráficos radiales, la guía y la información de fondo. También eliges el diseño y el idioma.",
         "enterDestination": "Escribe el nombre del destino. El año inicial es la referencia (valor 0); el año analizado es el que valoras.",
-        "radarText": "Cada punto es un criterio. Arrástralo hacia fuera si la situación ha mejorado y hacia dentro si ha empeorado. El círculo gris es la situación inicial.",
+        "radarText": "Cada punto es un criterio. Arrástralo hacia fuera si la situación ha mejorado y hacia dentro si ha empeorado. El círculo grueso es la situación inicial.",
         "ratingText": "Elige un criterio, dale un valor de −5 a +5 y anota la situación, tus razones y tus fuentes. Con «Siguiente» pasas al próximo criterio.",
         "helpText": "¿No sabes qué valor elegir? La ayuda explica el criterio, propone indicadores y da ejemplos.",
         "progressText": "Aquí ves cuántos criterios están valorados, justificados y con fuentes, también por dimensión.",
@@ -1286,7 +1297,7 @@ export default {
         "appearanceText": "Cambia colores y apariencia y guarda los gráficos como PNG o SVG.",
         "manageChartsText": "Aquí creas, duplicas o eliminas gráficos. Cada gráfico tiene sus propios valores, nombre y ajustes.",
         "dragText": "Arrastra los puntos hacia fuera o hacia dentro. Con el teclado, elige un punto con Tab y cambia su valor con las flechas. Haz doble clic en un texto para editarlo directamente.",
-        "menuText": "El menú corresponde siempre al gráfico con marco azul. Ahí ajustas categorías, líneas, situación inicial, sectores y colores.",
+        "menuText": "El menú corresponde siempre al gráfico con el marco resaltado. Ahí ajustas categorías, líneas, situación inicial, sectores y colores.",
         "showAllText": "Muestra todos los gráficos uno debajo de otro, uno elegido de la lista, o superpón dos para compararlos.",
         "exportText": "Un botón para todo: un solo gráfico o todos a la vez, en PNG, SVG o PDF."
     },
@@ -1326,7 +1337,7 @@ export default {
         "storedSettings": "ajustes de presentación y categorías propias,",
         "storedLibrary": "tu biblioteca «Mis destinos» y tus gráficos radiales,",
         "storedTourSeen": "si ya has visto la introducción,",
-        "storedPreferences": "el idioma elegido, el nombre de tu grupo y un identificador aleatorio de tu entrega,",
+        "storedPreferences": "el idioma elegido, el diseño elegido, el nombre de tu grupo y un identificador aleatorio de tu entrega,",
         "storedBackup": "el estado guardado que tenías antes de cargar el ejemplo,",
         "storedClassId": "si usas un enlace de clase: el identificador de la clase y los últimos ajustes cargados,",
         "storedShareAccess": "si trabajas en común: los datos de acceso del proyecto compartido y un identificador aleatorio de la pestaña (solo durante la sesión).",
@@ -1350,7 +1361,7 @@ export default {
         "openContract": "Pendiente: firmar el contrato y anotarlo aquí",
         "openThirdCountry": "Pendiente: indicar según el proveedor elegido o anotar «no se produce»",
         "fontsHeading": "6. Tipografías",
-        "noExternalFonts": "La página no carga tipografías de servidores externos. Usa «Outfit» si está instalada en tu dispositivo y, si no, una fuente estándar del sistema (p. ej. Arial). No se transmiten datos a terceros.",
+        "noExternalFonts": "La página no carga tipografías de servidores externos. Las fuentes de los diseños «Sendero» (Overpass) y «Pizarra» (Atkinson Hyperlegible Next) están en el mismo servidor que la página. El diseño «Clásico» usa «Outfit» si está instalada en tu dispositivo y, si no, una fuente estándar del sistema (p. ej. Arial). No se transmiten datos a terceros.",
         "minorsHeading": "7. Uso escolar y menores",
         "openLegalBasis": "Pendiente: aclarar la base jurídica y, en su caso, la información o el consentimiento de las familias según exijan el centro o la autoridad educativa.",
         "rightsHeading": "8. Tus derechos",
@@ -3525,11 +3536,12 @@ export default {
                 "3": {
                     "items": {
                         "7": "**Móvil**: el gráfico radial muestra números; los nombres están en la lista de abajo. Toca un nombre para abrir su valoración. Cuando el destino y el año están rellenados, la página pliega esos datos.",
+                        "8": "**Diseño**: arriba, junto al idioma, eliges entre **Sendero**, **Clásico** y **Pizarra** (oscuro). Solo cambia lo que ves en pantalla; las exportaciones, los PDF y la impresión no cambian.",
                         "1": "**Cargar proyecto de ejemplo**: junto a **Iniciar recorrido** hay un ejemplo inventado y rellenado (la isla Sonnenhorn). Sustituye tu proyecto actual, por eso la página pregunta antes.",
                         "2": "**Comienzos de frase**: bajo el campo **Justificación** hay ayudas como «Esto se ve en que …». Al tocarlas se insertan en el cursor y tú terminas la frase.",
                         "3": "**Ayuda para fuentes**: en **Fuentes** escribes autor, título, año y enlace. La página añade una línea terminada a la lista y, si quieres, la fecha de consulta a las direcciones web.",
                         "4": "**Pantalla completa**: bajo el gráfico radial y el triángulo, **Pantalla completa** muestra el gráfico en grande, p. ej. para el proyector. Vuelves con **Esc** o **Salir de pantalla completa**.",
-                        "5": "**Estilos de línea**: en el gráfico radial los empeoramientos son rojos y discontinuos, las mejoras verdes y continuas, y sin cambios, gris y punteado. Puedes desactivar los patrones en **Ajustar apariencia**.",
+                        "5": "**Estilos de línea**: en el gráfico radial los empeoramientos son rojos y discontinuos, las mejoras verdes y continuas, y sin cambios, punteado. Puedes desactivar los patrones en **Ajustar apariencia**.",
                         "6": "**Año analizado**: confirma el año con Intro o haz clic en otro campo. Mientras no haya año, el momento se llama «Sin año»."
                     }
                 }
@@ -3577,7 +3589,7 @@ export default {
                     "items": {
                         "1": "**Varios gráficos**: **Nuevo gráfico** crea otro (mismo aspecto, valores en el centro) y **Duplicar** copia uno con sus valores. Cada gráfico tiene nombre, valores y ajustes propios.",
                         "2": "**Vista**: en **Gráficos y vista**, en el menú derecho, eliges si los gráficos salen **apilados** o solo **uno**, elegido en la lista.",
-                        "3": "**Ajustes**: el menú derecho vale para el gráfico con marco azul. Haz clic en un gráfico para elegirlo. En pantallas estrechas, **A los ajustes**, bajo el gráfico, salta al menú. **Aplicar la presentación a todos los gráficos** iguala colores, líneas y letra; valores y nombres no cambian.",
+                        "3": "**Ajustes**: el menú derecho vale para el gráfico con el marco resaltado. Haz clic en un gráfico para elegirlo. En pantallas estrechas, **A los ajustes**, bajo el gráfico, salta al menú. **Aplicar la presentación a todos los gráficos** iguala colores, líneas y letra; valores y nombres no cambian.",
                         "4": "**Pantalla completa**: cada gráfico tiene el botón **Pantalla completa**, que lo muestra en grande, p. ej. para el proyector. Vuelves con **Esc** o **Salir de pantalla completa**.",
                         "5": "**Situación inicial**: su círculo se resalta por defecto con una línea más gruesa. En **Situación inicial**, en el menú derecho, puedes quitar el resalte o cambiar el grosor.",
                         "6": "**Sectores**: en **Sectores**, en el menú derecho, divides el círculo en zonas de color. Defines cuántas, sus nombres, colores y categorías por sector.",

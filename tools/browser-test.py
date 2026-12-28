@@ -74,12 +74,15 @@ def context(browser, viewport="desktop", filled=True, tour_done=True, project=No
         ctx.add_init_script("localStorage.setItem('heff-tour-index','done');localStorage.setItem('heff-tour-generator','done')")
     if filled:
         ctx.add_init_script("localStorage.getItem('heff-project-v1')||localStorage.setItem('heff-project-v1',%s)" % json.dumps(json.dumps(project or PROJECT)))
-    page = ctx.new_page()
-    page.errors = []
+    return ctx, watch(ctx.new_page(), [])
+
+def watch(page, errors):
+    """Sammelt Fehler der Seite und bestätigt Rückfragen."""
+    page.errors = errors
     page.on("pageerror", lambda e: page.errors.append("pageerror: " + str(e)))
     page.on("console", lambda m: page.errors.append(m.text) if m.type in ("error", "warning") else None)
     page.on("dialog", lambda d: d.accept())
-    return ctx, page
+    return page
 
 def wait_until(page, expression, timeout=20000, interval=250):
     """Wartet, bis ein JavaScript-Ausdruck wahr ist.
@@ -95,6 +98,13 @@ def wait_until(page, expression, timeout=20000, interval=250):
             raise TimeoutError(f"Bedingung nicht erfüllt nach {timeout} ms: {expression[:120]}")
         page.wait_for_timeout(interval)
         waited += interval
+
+def soon(page, expression, timeout=5000):
+    """Wie wait_until, meldet aber False statt abzubrechen: für Prüfungen, die auf einem ausgelasteten Rechner länger brauchen."""
+    try:
+        return wait_until(page, expression, timeout, 60)
+    except TimeoutError:
+        return False
 
 def setk(page, key, value):
     page.evaluate("([k,v])=>{const el=document.querySelector('[data-k=\"'+k+'\"]');if(el.type==='checkbox')el.checked=v;else el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}", [key, value])
@@ -132,8 +142,8 @@ def test_standard(browser, base):
     page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle")
     # Bewertungshilfe für jedes Kriterium
     for key in IDS:
-        page.select_option("#criterion-select", key); page.wait_for_timeout(120)
-        check(f"Bewertungshilfe {key}", page.evaluate("document.querySelector('#assessment-method-guide')?.dataset.criterionId") == key)
+        page.select_option("#criterion-select", key)
+        check(f"Bewertungshilfe {key}", soon(page, f"document.querySelector('#assessment-method-guide')?.dataset.criterionId === '{key}'"))
     page.click(".heff-guide-button"); page.wait_for_timeout(200)
     check("Bewertungshilfe öffnet Fenster mit Name", page.evaluate("document.getElementById(document.querySelector('dialog[open]')?.getAttribute('aria-labelledby'))?.textContent") == "Bewertungshilfe")
     page.keyboard.press("Escape")
@@ -880,7 +890,7 @@ def test_symptom_workflow(browser, base):
     check("Symptom-Panel: Auswahl öffnet sich, Übernehmen erst ab 3 Symptomen", page.locator("#symptom-apply").is_disabled() or "mindestens 3" in page.inner_text("#symptom-picker"))
     for sid in ("E01", "E02", "O01", "O05", "S01"):
         page.locator(f"#symptom-picker input[type=checkbox][value={sid}]").check()
-    page.click("#symptom-apply"); page.wait_for_timeout(800)
+    page.click("#symptom-apply"); page.wait_for_timeout(800); page.wait_for_load_state(); page.wait_for_selector("#radar circle")
     check("Symptom-Panel: Auswahl übernommen, Projekt nutzt das Symptom-Set", stored(page, "p.criteriaSet") == "symptoms" and stored(page, "p.symptomSelection.length") >= 5)
     options = page.evaluate("document.querySelectorAll('#criterion-select option').length")
     check("Symptom-Panel: Bewertungsliste zeigt genau die Auswahl", options == stored(page, "p.symptomSelection.length"), str(options))
@@ -1174,6 +1184,63 @@ def test_review_teachers(browser, base):
     check("Konsole ohne Fehler (Abgaben)", not page.errors, str(page.errors[:2]))
     ctx.close()
 
+def test_designs(browser, base):
+    """v8.41: drei Designs, Startdesign, Speichern, alle Seiten, gleiche Exporte und gleicher Druck in jedem Design."""
+    design = "document.documentElement.dataset.design"
+    font = "getComputedStyle(document.body).fontFamily"
+    ctx, page = context(browser)
+    foreign = []
+    page.on("request", lambda r: None if r.url.startswith((base, "data:", "blob:")) else foreign.append(r.url))
+    page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle")
+    check("Design: Start mit Wegweiser", page.evaluate(design) == "wegweiser" and "Overpass" in page.evaluate(font), page.evaluate(font))
+    check("Design: ohne Wahl wird nichts gespeichert", page.evaluate("localStorage.getItem('heff-design')") is None)
+
+    def graphics():
+        out = Path(tempfile.mkdtemp()) / "all.zip"
+        page.get_by_role("button", name="Grafik exportieren", exact=True).click(); page.wait_for_timeout(200)
+        with page.expect_download(timeout=60000) as d: page.get_by_role("button", name="Alle Grafiken als ZIP").click()
+        d.value.save_as(str(out)); page.keyboard.press("Escape")
+        archive = zipfile.ZipFile(out)
+        return {name: archive.read(name) for name in archive.namelist()}
+
+    def choose(name):
+        page.click(".design-toggle"); page.locator("#design-list button", has_text=name).click(); page.wait_for_timeout(400)
+
+    reference = graphics()
+    page.fill("#justification", "Noch nicht gespeicherter Text")
+    for name, key, family in (("Tafel", "tafel", "Atkinson"), ("Klassisch", "klassisch", "Outfit")):
+        choose(name)
+        check(f"Design {name}: sofort sichtbar und gespeichert", page.evaluate(design) == key and page.evaluate("localStorage.getItem('heff-design')") == key and family in page.evaluate(font), page.evaluate(font))
+        check(f"Design {name}: Eingaben bleiben beim Umschalten", page.locator("#justification").input_value() == "Noch nicht gespeicherter Text")
+        check(f"Design {name}: Kriterienliste nur bei Tafel", page.locator("#criteria-list button").count() == (15 if key == "tafel" else 0) and page.locator("#criterion-select").is_visible() == (key != "tafel"))
+        files = graphics()
+        different = [n for n in reference if files.get(n) != reference[n]]
+        check(f"Design {name}: exportierte Grafiken unverändert", len(reference) >= 14 and files.keys() == reference.keys() and not different, str(different[:3]))
+    page.emulate_media(media="print")
+    papers = set()
+    for key in ("wegweiser", "klassisch", "tafel"):
+        page.evaluate(f"document.documentElement.dataset.design='{key}'")
+        papers.add(page.evaluate("[document.body,document.querySelector('.assessment-panel')].map(n=>{const c=getComputedStyle(n);return c.backgroundColor+c.color+c.fontFamily}).join()"))
+    check("Design: Druck ist in allen Designs gleich", len(papers) == 1, str(papers))
+    page.emulate_media(media="screen")
+    page.evaluate("localStorage.setItem('heff-design','tafel')")
+    for name in PAGES:
+        page.goto(f"{base}/{name}.html"); page.wait_for_timeout(150)
+        check(f"Design auf {name}: gewähltes Design und Menü", page.evaluate(design) == "tafel" and page.locator(".design-toggle").count() == 1 and page.evaluate("getComputedStyle(document.body).backgroundColor") != "rgb(255, 255, 255)")
+    page.evaluate("localStorage.setItem('heff-design','unsinn')"); page.reload()
+    check("Design: unbekannter Wert führt zum Startdesign", page.evaluate(design) == "wegweiser")
+    check("Design: nichts wird von fremden Servern geladen", not foreign, str(foreign[:3]))
+    check("Konsole ohne Fehler (Designs)", not page.errors, str(page.errors[:2]))
+    ctx.close()
+
+    for width in (1001, 1024, 1150, 1320):
+        ctx, page = context(browser); page.set_viewport_size({"width": width, "height": 800})
+        page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle")
+        for key in ("wegweiser", "klassisch", "tafel"):
+            page.evaluate(f"document.documentElement.dataset.design='{key}'"); page.wait_for_timeout(120); page.evaluate("document.fonts.ready.then(()=>true)")
+            check(f"Design {key} bei {width}px: Kopfzeile passt", page.evaluate("document.documentElement.scrollWidth<=innerWidth && document.querySelector('.header-menus').getBoundingClientRect().right<=innerWidth"))
+        ctx.close()
+
 def test_old_default_names(browser, base):
     """Vorgabenamen, die bis v8.34 übersetzt gespeichert wurden, erscheinen wieder in der gewählten Sprache."""
     for version, expected in ((3, "Diagramm 1"), (4, "Chart 1")):
@@ -1236,9 +1303,17 @@ def file_texts(path, name):
 def crawl(page, url, lang, where, leftovers, limit=60):
     """Drückt jede Schaltfläche der Seite und jede eines dabei geöffneten Dialogs; liest Texte und Exporte mit."""
     def grab(label):
+        page.wait_for_load_state()     # „Beispielprojekt laden“ lädt neu; vor dem Ende steht noch der deutsche Ausgangstext da
         for text in german_in(page.evaluate(COLLECT)):
             leftovers.setdefault(text, f"{lang} {where} {label}")
+    loads = 0
     def load():
+        # Alle 25 Aufrufe ein neuer Tab: Nach sehr vielen Aufrufen im selben Tab stürzt das Test-Chromium manchmal ab.
+        nonlocal page, loads
+        loads += 1
+        if loads % 25 == 0:
+            old, page = page, watch(page.context.new_page(), page.errors)
+            listen(); old.close()
         page.goto(url); page.wait_for_timeout(350)
     def press(locator):
         try:
@@ -1246,7 +1321,10 @@ def crawl(page, url, lang, where, leftovers, limit=60):
         except Exception:
             return False
     downloads = []
-    page.on("download", lambda d: downloads.append(d))
+    def listen():
+        page.on("download", lambda d: downloads.append(d))
+        page.on("dialog", lambda d: [leftovers.setdefault(text, f"{lang} {where} Rückfrage") for text in german_in([d.message])])
+    listen()
     def collect_downloads():
         while downloads:
             d = downloads.pop()
@@ -1280,6 +1358,7 @@ def crawl(page, url, lang, where, leftovers, limit=60):
                 page.wait_for_timeout(6000)
             collect_downloads()
         collect_downloads()
+    return page      # nach einem Tabwechsel ein anderer als beim Aufruf
 
 def test_languages(browser, base):
     # optional nur ein Teil, damit ein Lauf kurz bleibt:  HEFF_TEST_LANG=en HEFF_TEST_SET=standard
@@ -1295,9 +1374,9 @@ def test_languages(browser, base):
                 for text in german_in(page.evaluate(COLLECT)):
                     leftovers.setdefault(text, f"{lang} {where} {name}")
                 check(f"Sprache {lang}: {name} hat das passende lang-Attribut", page.evaluate("document.documentElement.lang") == lang)
-            crawl(page, f"{base}/index.html", lang, where, leftovers, 24 if symptoms else 60)
+            page = crawl(page, f"{base}/index.html", lang, where, leftovers, 24 if symptoms else 60)
             if not symptoms:
-                crawl(page, f"{base}/diagramm.html", lang, where, leftovers, 30)
+                page = crawl(page, f"{base}/diagramm.html", lang, where, leftovers, 30)
             errors = [e for e in page.errors if e.startswith("pageerror")]
             check(f"Sprache {lang}, {where}: keine Skriptfehler", not errors, str(errors[:3]))
             check(f"Sprache {lang}, {where}: keine deutschen Reste", not leftovers, "".join(f"\n    {v}: {k}" for k, v in list(leftovers.items())[:25]))
@@ -1332,7 +1411,7 @@ def main():
     server, base = serve()
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        tests = (test_pages, test_individual_hidden, test_standard, test_import, test_generator, test_standard_exports, test_new_standard_features, test_tour, test_generator_new, test_generator_layout, test_generator_features, test_admin_and_classes, test_timeline_button, test_teacher_area, test_collaboration, test_symptom_set, test_symptom_workflow, test_student_view, test_teacher_setup, test_button_details, test_student_helpers, test_review_students, test_review_teachers, test_accessibility, test_old_default_names, test_languages)
+        tests = (test_pages, test_individual_hidden, test_standard, test_import, test_generator, test_standard_exports, test_new_standard_features, test_tour, test_generator_new, test_generator_layout, test_generator_features, test_admin_and_classes, test_timeline_button, test_teacher_area, test_collaboration, test_symptom_set, test_symptom_workflow, test_student_view, test_teacher_setup, test_button_details, test_student_helpers, test_review_students, test_review_teachers, test_accessibility, test_old_default_names, test_designs, test_languages)
         wanted = sys.argv[1:]     # optional: nur diese Tests, z. B.  python3 tools/browser-test.py test_collaboration
         unknown = [name for name in wanted if name not in [t.__name__ for t in tests]]
         if unknown:

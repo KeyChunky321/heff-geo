@@ -322,13 +322,13 @@ style.textContent = `
 
         padding: 24px;
 
-        background: white;
+        background: var(--surface);
 
-        color: #222;
+        color: var(--text);
 
-        border: 1px solid #ddd;
+        border: 1px solid var(--line);
 
-        border-radius: 12px;
+        border-radius: min(12px, var(--radius-max));
     }
 
     .heff-library-dialog::backdrop {
@@ -348,7 +348,7 @@ style.textContent = `
 
         padding: 15px 0;
 
-        border-bottom: 1px solid #ddd;
+        border-bottom: 1px solid var(--line);
     }
 
     .heff-library-name {
@@ -357,18 +357,18 @@ style.textContent = `
     }
     .heff-library-set {
         padding: 2px 10px;
-        border-radius: 999px;
-        background: #EEF2F7;
-        color: #1F2937;
+        border-radius: min(999px, var(--radius-max));
+        background: var(--chip);
+        color: var(--text);
         font-size: 13px;
         white-space: nowrap;
     }
     .heff-library-reason {
         margin: 12px 0;
         padding: 10px 14px;
-        border-radius: 8px;
-        background: #FDF3E1;
-        color: #5B3A00;
+        border-radius: min(8px, var(--radius-max));
+        background: var(--warn-bg);
+        color: var(--warn-text);
     }
 
     .heff-library-row input[type="checkbox"] {
@@ -390,9 +390,9 @@ style.textContent = `
 
     .heff-comparison-card {
 
-        border: 1px solid #ddd;
+        border: 1px solid var(--line);
 
-        border-radius: 8px;
+        border-radius: min(8px, var(--radius-max));
 
         padding: 12px;
 
@@ -447,7 +447,7 @@ style.textContent = `
 
         padding: 10px;
 
-        border-bottom: 1px solid #ddd;
+        border-bottom: 1px solid var(--line);
 
         text-align: left;
     }

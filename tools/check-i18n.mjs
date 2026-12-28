@@ -160,11 +160,18 @@ for (const { text } of literals(fs.readFileSync("tools/build-guide-pdf.mjs", "ut
 for (const m of fs.readFileSync("tools/build-guide-pdf.mjs", "utf8").matchAll(/\bt\("([\w.]+)"\)/g)) used.add(m[1]);
 
 // ---------- HTML-Seiten ----------
+const squeeze = text => String(text).replace(/\s+/g, " ").trim();
+const visible = html => squeeze(String(html).replace(/<[^>]*>/g, "").replace(/&nbsp;/g, "\u00a0").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
 const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
 for (const file of fs.readdirSync(".").filter(f => f.endsWith(".html"))) {
     const html = fs.readFileSync(file, "utf8").replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, m => m.replace(/[^\n]/g, ""));
     for (const m of html.matchAll(/data-i18n(?:-[\w-]+)?="([\w.-]+)"/g)) used.add(m[1]);
     if (SKIP_HTML.test(file)) continue;
+    // Der Text in der Seite muss dem deutschen Eintrag gleichen, sonst übersetzt ihn js/apply-i18n.js nicht.
+    for (const [, tag, name, key, inner] of html.matchAll(/<([a-z][\w-]*)\b[^>]*\bdata-i18n(-html)?="([\w.-]+)"[^>]*>([\s\S]*?)<\/\1>/g)) {
+        const same = name ? visible(inner) === visible(de.get(key)) : visible(inner) === squeeze(de.get(key));
+        if (de.has(key) && !same) errors.push(`${file}: Text in <${tag}> weicht von ${key} ab`);
+    }
     const stack = [];
     let line = 1;
     for (const [token, closing, tag, attributes = ""] of html.matchAll(/<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|[^>"])*)>|<![^>]*>|[^<]+/g)) {

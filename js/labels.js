@@ -2,7 +2,8 @@ import { createStyleSheet } from "./dom-style.js";
 
 import {
     CRITERIA,
-    DIMENSIONS
+    DIMENSIONS,
+    screenColor
 } from "./criteria.js";
 
 import {
@@ -506,7 +507,7 @@ function renderDimensionProgress(perDimension) {
 
         fill.className = "progress-dimension-fill";
         fill.style.width = (total ? count / total * 100 : 0) + "%";
-        fill.style.background = dimension.color;
+        fill.style.background = screenColor(dimension.color, dimension.color);
         track.appendChild(fill);
 
         number.textContent = `${count}/${total}`;
@@ -650,9 +651,9 @@ function updateProgress() {
 
         assessed === total
 
-            ? "#29864f"
+            ? "var(--progress-done)"
 
-            : "#5383bb";
+            : "var(--progress)";
 }
 
 // Gestaltung der Fortschrittsanzeige
@@ -670,11 +671,11 @@ styles.textContent = `
 
         padding: 11px 13px;
 
-        background: #f7f8fa;
+        background: var(--soft);
 
-        border: 1px solid #e7e9ed;
+        border: 1px solid var(--line);
 
-        border-radius: 8px;
+        border-radius: min(8px, var(--radius-max));
     }
 
     .progress-heading {
@@ -689,12 +690,12 @@ styles.textContent = `
 
         font-size: 12px;
 
-        color: #5B6675;
+        color: var(--muted);
     }
 
     .progress-heading strong {
 
-        color: #444b54;
+        color: var(--text-2);
 
         font-weight: 600;
     }
@@ -703,9 +704,9 @@ styles.textContent = `
 
         height: 5px;
 
-        background: #e2e5e9;
+        background: var(--track);
 
-        border-radius: 10px;
+        border-radius: min(10px, var(--radius-max));
 
         margin: 8px 0;
 
@@ -718,9 +719,9 @@ styles.textContent = `
 
         height: 100%;
 
-        background: #5383bb;
+        background: var(--progress);
 
-        border-radius: 10px;
+        border-radius: min(10px, var(--radius-max));
 
         transition: width 0.2s;
     }
@@ -737,7 +738,7 @@ styles.textContent = `
 
         font-size: 11px;
 
-        color: #5B6675;
+        color: var(--muted);
     }
 
     body.animation-mode #analysis-progress {
@@ -763,7 +764,7 @@ styles.textContent = `
         }
     }
 `;
-
+
 
 // Alle Verbesserungen anwenden
 

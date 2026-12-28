@@ -436,11 +436,11 @@ export function createChart(container) {
 
             if (score > 0) {
 
-                value.style.color = "#29864f";
+                value.style.color = "var(--value-good)";
 
             } else if (score < 0) {
 
-                value.style.color = "#c74444";
+                value.style.color = "var(--value-bad)";
             }
 
             row.append(color, name, value);
