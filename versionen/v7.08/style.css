@@ -1,0 +1,1604 @@
+/* ==========================================================================
+   HEFF-Modell – gemeinsames Stylesheet für alle Seiten
+
+   Aufbau:
+    1  Schrift und Gestaltungswerte (Farben, Abstände)
+    2  Grundlagen (Text, Links, Fokus)
+    3  Kopfzeile und Hauptnavigation (site-nav.js)
+    4  Seitenaufbau: Titelbereich, Werkzeugleiste, Reiter
+    5  Bausteine: Karten, Formulare, Schaltflächen
+    6  Diagramm- und Arbeitsbereiche
+    7  Dialoge, Zeitleiste, Bewertungsskala
+    8  Informationsseiten, Anleitung, Bewertungshilfe
+    9  Rechtstexte
+   10  Fußbereich
+   11  Kleine Bildschirme
+   12  Drucken
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1  Schrift und Gestaltungswerte
+   ========================================================================== */
+
+/* Schrift „Outfit“: wird nur verwendet, wenn sie auf dem Gerät installiert ist; sonst Arial.
+   Soll sie für alle Besucher ausgeliefert werden: Datei fonts/Outfit-Variable.woff2 ablegen
+   (SIL Open Font License, Lizenztext beilegen) und hinter local("Outfit") ergänzen:
+   , url("fonts/Outfit-Variable.woff2") format("woff2") */
+@font-face {
+    font-family: "Outfit";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: local("Outfit");
+}
+
+:root {
+
+    /* Flächen und Text */
+    --background: #F1F3F6;
+    --surface: #FFFFFF;
+    --text: #243247;
+    --muted: #55657A;          /* Kontrast ≥ 5,3 : 1 auf Hintergrund und Karten */
+    --border: #DCE1E7;
+
+    /* Akzent (Schaltflächen, aktive Seite) – auf allen Seiten gleich */
+    --accent: #3869A5;
+    --accent-text: #2F5E99;    /* Akzent für Text auf hellem Grund, Kontrast ≥ 5,2 : 1 */
+    --accent-light: #DCE7F4;
+
+    /* Nachhaltigkeitsdimensionen (Diagramme) */
+    --economy: #2563A6;
+    --ecology: #25834E;
+    --society: #D58A26;
+
+    /* Bewertung */
+    --positive: #35D05B;
+    --negative: #FF5252;
+    --neutral: #999999;
+    --point: #111111;
+
+    /* Warnungen und Löschen */
+    --danger: #B42323;
+    --danger-light: #FBECEC;
+
+    --panel-radius: 16px;
+    --panel-shadow: 0 4px 18px rgba(36, 50, 71, 0.09);
+
+    /* Höhe der festen Kopfzeile (für Sprungziele) */
+    --site-header-height: 64px;
+}
+
+
+/* ==========================================================================
+   2  Grundlagen
+   ========================================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-padding-top: calc(var(--site-header-height) + 16px);
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Outfit", Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 10px;
+}
+
+h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-top: 0;
+}
+
+h3,
+h4 {
+    font-weight: 600;
+}
+
+a {
+    color: var(--accent-text);
+}
+
+a:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+svg text {
+    font-family: "Outfit", Arial, sans-serif;
+}
+
+/* Sprunglink für Tastatur- und Screenreader-Nutzung */
+.skip-link {
+    position: absolute;
+    left: 16px;
+    top: -60px;
+    z-index: 2000;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    top: 12px;
+}
+
+main:focus {
+    outline: none;
+}
+
+
+/* ==========================================================================
+   3  Kopfzeile und Hauptnavigation
+   ========================================================================== */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    box-shadow: var(--panel-shadow);
+}
+
+.site-header-inner {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    max-width: 1500px;
+    min-height: var(--site-header-height);
+    margin: 0 auto;
+    padding: 0 30px;
+}
+
+.site-brand {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.site-brand:hover {
+    color: var(--accent-text);
+}
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 8px;
+}
+
+.site-nav-section {
+    display: flex;
+    align-items: center;
+}
+
+.site-nav-section ul {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Trennlinie zwischen Werkzeugen und Hilfe/Hintergrund */
+.site-nav-tools {
+    margin-right: 8px;
+    padding-right: 16px;
+    border-right: 1px solid var(--border);
+}
+
+.site-nav-heading,
+.site-nav-description {
+    display: none;
+}
+
+.site-nav a,
+.site-nav-dropdown-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.site-nav a:hover,
+.site-nav-dropdown-toggle:hover,
+.site-nav-dropdown.is-open .site-nav-dropdown-toggle {
+    background: var(--accent-light);
+    color: var(--accent-text);
+    filter: none;
+}
+
+/* Aktuelle Seite */
+.site-nav a[aria-current="page"] {
+    background: var(--accent);
+    color: #FFFFFF;
+}
+
+/* „Hintergrund“, wenn eine seiner Unterseiten geöffnet ist */
+.site-nav-dropdown-toggle[data-current="true"] {
+    background: var(--accent-light);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+.site-nav-chevron {
+    font-size: 12px;
+    transition: transform 0.15s;
+}
+
+.site-nav-dropdown.is-open .site-nav-chevron {
+    transform: rotate(180deg);
+}
+
+/* Aufklappmenü „Hintergrund“ (Desktop) */
+.site-nav-dropdown {
+    position: relative;
+}
+
+.site-nav-dropdown ul {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 110;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 310px;
+    padding: 8px;
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 12px 32px rgba(36, 50, 71, 0.18);
+}
+
+.site-nav-dropdown.is-open ul {
+    display: flex;
+}
+
+.site-nav-dropdown ul a {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    white-space: normal;
+}
+
+.site-nav-dropdown .site-nav-description {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.site-nav a[aria-current="page"] .site-nav-description {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+/* Menü-Schaltfläche (nur kleine Bildschirme) */
+.site-nav-toggle {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.site-nav-toggle:hover {
+    background: var(--accent-light);
+    filter: none;
+}
+
+
+/* ==========================================================================
+   4  Seitenaufbau: Titelbereich, Werkzeugleiste, Reiter
+   ========================================================================== */
+
+main {
+    max-width: 1500px;
+    margin: auto;
+    padding: 30px;
+}
+
+/* Titelbereich jeder Arbeitsseite */
+.intro {
+    margin-bottom: 20px;
+}
+
+.intro .eyebrow {
+    margin: 0 0 6px;
+    color: var(--accent-text);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.intro p,
+.hint {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.intro p {
+    margin: 0 0 6px;
+}
+
+.intro .page-help {
+    font-size: 14px;
+}
+
+/* In Animation, Verlauf und Präsentation bleibt nur der Titel stehen
+   (Orientierung), die Beschreibung wird ausgeblendet. */
+.intro.intro-compact {
+    margin-bottom: 12px;
+}
+
+.intro.intro-compact > :not(h1):not(.eyebrow) {
+    display: none;
+}
+
+.intro.intro-compact h1 {
+    margin-bottom: 0;
+    font-size: 22px;
+}
+
+/* Werkzeugleiste unter dem Seitentitel (Projekt öffnen, speichern, exportieren …).
+   Die Schaltflächen werden von mehreren Skripten eingefügt; „Projekt zurücksetzen“
+   steht (als Umriss-Schaltfläche, siehe button.heff-danger) immer als Letztes. */
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.header #save-status {
+    margin-right: auto;
+}
+
+.header button {
+    font-size: 14px;
+    padding: 9px 16px;
+}
+
+/* Automatische Speicherung */
+#save-status {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+#save-status::before {
+    content: "✓ ";
+}
+
+#save-status.save-error {
+    color: var(--danger);
+}
+
+#save-status.save-error::before {
+    content: "! ";
+}
+
+/* Öffnen und Speichern (von project-files.js eingefügt) */
+#project-file-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+#project-file-controls button {
+    white-space: nowrap;
+}
+
+#project-file-message {
+    margin: -8px 0 20px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #EAF3ED;
+    color: #21783B;
+    font-size: 14px;
+}
+
+#project-file-message.error {
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+/* Reiter: Bearbeitungsmodus, Animationsmodus, Verlaufsanalyse, Präsentation */
+.mode-navigation,
+.b-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 24px;
+    padding: 6px;
+    border-radius: var(--panel-radius);
+    background: var(--surface);
+    box-shadow: var(--panel-shadow);
+}
+
+.mode-navigation button,
+.b-navigation button {
+    flex: 1;
+    padding: 12px 10px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 10px 10px 0 0;
+    background: transparent;
+    color: var(--muted);
+}
+
+.mode-navigation button:hover:not(:disabled),
+.b-navigation button:hover:not(:disabled) {
+    background: var(--background);
+    filter: none;
+}
+
+.mode-navigation button[aria-pressed="true"],
+.mode-navigation button.active,
+.mode-navigation button.is-active,
+.b-navigation button.b-active,
+.b-navigation button[aria-pressed="true"] {
+    border-bottom-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+
+/* ==========================================================================
+   5  Bausteine: Karten, Formulare, Schaltflächen
+   ========================================================================== */
+
+.panel {
+    margin-bottom: 24px;
+    padding: 24px;
+    border: none;
+    border-radius: var(--panel-radius);
+    background: var(--surface);
+    box-shadow: var(--panel-shadow);
+}
+
+.project-settings {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 20px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+label {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: var(--text);
+    font: inherit;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea,
+select {
+    border-radius: 10px;
+    background: var(--background);
+    font-size: 16px;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+input[type="range"],
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--accent);
+}
+
+/* Kästchen und Auswahlpunkte: ausreichend große Tippfläche */
+input[type="checkbox"],
+input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+/* Schaltflächen */
+button,
+.button {
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--accent-light);
+    color: var(--accent-text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled),
+.button:hover {
+    filter: brightness(0.96);
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+.button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Verweis, der wie eine Schaltfläche aussieht (z. B. PDF-Download) */
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.button-primary {
+    background: var(--accent);
+    color: #FFFFFF;
+}
+
+.button-primary:hover {
+    filter: brightness(1.08);
+}
+
+/* Zurücksetzen und Löschen: Umriss statt Vollfläche */
+button.heff-danger {
+    border-color: var(--danger);
+    background: #FFFFFF;
+    color: var(--danger);
+}
+
+button.heff-danger:hover:not(:disabled) {
+    background: var(--danger-light);
+    filter: none;
+}
+
+button .heff-icon {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+button.heff-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+
+/* ==========================================================================
+   6  Diagramm- und Arbeitsbereiche
+   ========================================================================== */
+
+.workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+#radar {
+    display: block;
+    width: 100%;
+    touch-action: none;
+    user-select: none;
+}
+
+#triangle {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    margin: auto;
+}
+
+.legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.legend span {
+    color: var(--text);
+}
+
+.legend .positive::before,
+.legend .negative::before,
+.legend .neutral::before {
+    content: "";
+    display: inline-block;
+    width: 23px;
+    height: 2px;
+    margin-right: 7px;
+    vertical-align: middle;
+}
+
+.legend .positive::before { background: var(--positive); }
+.legend .negative::before { background: var(--negative); }
+.legend .neutral::before { background: var(--neutral); }
+
+.positive { color: #21783B; }
+.negative { color: #B82E2E; }
+.neutral { color: var(--muted); }
+
+.assessment-panel {
+    line-height: 1.6;
+}
+
+.assessment-panel label {
+    display: block;
+    margin-top: 15px;
+}
+
+/* Rückgängig und Wiederholen */
+.diagram-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 15px;
+}
+
+.diagram-header h2 {
+    margin: 0;
+}
+
+.history-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.history-controls button {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 24px;
+    line-height: 1;
+}
+
+.history-controls button:disabled {
+    opacity: 0.3;
+}
+
+/* Darstellung anpassen und Grafik exportieren */
+.diagram-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+#animation-diagrams .diagram-tools {
+    display: none;
+}
+
+#startup-error {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    padding: 14px 5%;
+    background: var(--danger-light);
+    color: var(--danger);
+    font-size: 14px;
+}
+
+
+/* ==========================================================================
+   7  Dialoge, Zeitleiste, Bewertungsskala
+   ========================================================================== */
+
+dialog {
+    border: none;
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--panel-shadow);
+    color: var(--text);
+    font-family: inherit;
+}
+
+dialog::backdrop {
+    background: rgba(36, 50, 71, 0.24);
+}
+
+dialog.heff-side-window {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(540px, 94vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 24px;
+    border-radius: 16px 0 0 16px;
+    overflow-y: auto;
+}
+
+.heff-guide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.heff-guide-header h2 {
+    margin: 0;
+}
+
+.heff-tool-dialog {
+    width: min(480px, calc(100% - 32px));
+    max-height: 90dvh;
+    overflow: auto;
+}
+
+.heff-tool-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.heff-tool-dialog details {
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+}
+
+.heff-tool-dialog summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.heff-tool-row {
+    display: grid;
+    grid-template-columns: 1fr 120px 36px;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.heff-tool-row input[type="color"] {
+    height: 36px;
+    padding: 2px;
+}
+
+.heff-tool-form {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.heff-tool-form input[type="color"] {
+    height: 40px;
+    padding: 2px;
+}
+
+.heff-tool-form [role="alert"] {
+    color: var(--danger);
+}
+
+/* Bewertungsskala */
+.heff-score-scale {
+    margin: 14px 0 18px;
+}
+
+.heff-score-current {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.heff-score-current strong {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.heff-score-grid {
+    display: grid;
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+    gap: 0;
+}
+
+.heff-score-grid button {
+    min-width: 0;
+    padding: 9px 0;
+    border: 2px solid transparent;
+    border-radius: 0;
+    color: #111111;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.heff-score-grid button[aria-pressed="true"] {
+    border-color: #243247;
+    font-weight: 700;
+}
+
+.heff-score-grid button:first-child { border-radius: 6px 0 0 6px; }
+.heff-score-grid button:last-child { border-radius: 0 6px 6px 0; }
+
+.heff-score-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.heff-score-clear {
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+/* Zeitleiste */
+.heff-timeline-scroll {
+    overflow-x: auto;
+    padding: 12px 4px;
+}
+
+.heff-timeline-track {
+    position: relative;
+    min-width: 420px;
+    height: 85px;
+    margin: 0 28px;
+}
+
+.heff-timeline-line {
+    position: absolute;
+    top: 24px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--accent-light);
+}
+
+.heff-timeline-point {
+    position: absolute;
+    top: 17px;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: white;
+}
+
+/* Der Punkt ist klein; die unsichtbare Fläche darum herum macht ihn auch mit dem Finger treffbar. */
+.heff-timeline-point::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+}
+.heff-timeline-point[aria-pressed="true"] {
+    background: var(--accent);
+}
+
+.heff-timeline-year {
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    color: var(--text);
+    font-size: 13px;
+}
+
+
+/* ==========================================================================
+   8  Informationsseiten, Anleitung, Bewertungshilfe
+   ========================================================================== */
+
+.info-page {
+    max-width: 880px;
+}
+
+.info-page article {
+    padding: 40px 44px 44px;
+    border-radius: var(--panel-radius);
+    background: var(--surface);
+    box-shadow: var(--panel-shadow);
+    line-height: 1.7;
+}
+
+.info-page h1 {
+    margin-bottom: 8px;
+}
+
+.info-page h2 {
+    margin: 36px 0 10px;
+}
+
+.info-page h3 {
+    margin: 24px 0 6px;
+    font-size: 17px;
+}
+
+.info-page .page-lead {
+    margin: 0 0 20px;
+    color: var(--muted);
+}
+
+.info-page ul,
+.info-page ol {
+    padding-left: 24px;
+}
+
+.info-page li {
+    margin-bottom: 6px;
+}
+
+/* Anleitung: PDF-Download */
+.guide-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 24px;
+}
+
+.guide-download {
+    padding: 12px 22px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.guide-actions-note {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Anleitung: Inhaltsverzeichnis */
+.guide-toc {
+    margin-bottom: 8px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: var(--background);
+}
+
+.guide-toc-title {
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.guide-toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.guide-toc li {
+    margin: 0;
+}
+
+/* Weiterlesen */
+.related-pages {
+    margin-top: 48px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+}
+
+.related-pages ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.related-pages a {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--accent-light);
+    color: var(--accent-text);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.related-pages a:hover {
+    filter: brightness(0.96);
+}
+
+/* Methodik und Kriterien */
+.method-formula {
+    padding: 18px;
+    border-radius: 8px;
+    background: var(--background);
+    font-weight: 600;
+    text-align: center;
+}
+
+.method-criterion-details {
+    margin: 10px 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.method-criterion-details summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.method-guide-content {
+    padding: 12px;
+    color: #3A4658;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.method-guide-content h3,
+.method-guide-content h4 {
+    margin: 18px 0 7px;
+    font-size: 14px;
+}
+
+.method-guide-content ul {
+    padding-left: 19px;
+}
+
+.method-guide-content li {
+    margin-bottom: 5px;
+}
+
+.method-anchor-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.method-anchor-table td {
+    padding: 10px 7px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+
+.method-anchor-table td:first-child {
+    width: 35px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.method-small {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Bewertungshilfe im Bewertungsbereich */
+#assessment-method-guide {
+    margin: 16px 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #F7F8FA;
+    overflow: hidden;
+}
+
+#assessment-method-guide > summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px;
+    color: var(--accent-text);
+    font-size: 14px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+
+#assessment-method-guide > summary::-webkit-details-marker {
+    display: none;
+}
+
+.guide-chevron {
+    margin-left: auto;
+    font-size: 18px;
+}
+
+#assessment-method-guide[open] .guide-chevron {
+    transform: rotate(180deg);
+}
+
+
+/* ==========================================================================
+   9  Rechtstexte
+   ========================================================================== */
+
+.legal {
+    max-width: 760px;
+    line-height: 1.65;
+}
+
+.legal h2 {
+    margin-top: 32px;
+}
+
+.legal mark {
+    padding: 0 3px;
+    border-radius: 3px;
+    background: #FFF3C4;
+}
+
+.legal .todo {
+    padding: 8px 12px;
+    border-left: 3px solid #D58A26;
+    background: #FFF8EA;
+    font-size: 14px;
+}
+
+
+/* ==========================================================================
+   10  Fußbereich
+   ========================================================================== */
+
+.site-footer {
+    padding: 28px 30px 36px;
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+.site-footer-title {
+    margin: 0 0 8px;
+}
+
+.site-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-footer a {
+    display: inline-block;
+    padding: 8px 4px;
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.site-footer a:hover,
+.site-footer a:focus-visible {
+    color: var(--accent-text);
+    text-decoration: underline;
+}
+
+.site-footer a[aria-current="page"] {
+    color: var(--text);
+    font-weight: 600;
+}
+
+
+/* ==========================================================================
+   11  Kleine Bildschirme
+   ========================================================================== */
+
+/* Navigation: ab hier öffnet die Schaltfläche „Menü“ die Liste */
+@media (max-width: 1000px) {
+
+    :root {
+        --site-header-height: 56px;
+    }
+
+    .site-header-inner {
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 16px;
+    }
+
+    .site-brand {
+        font-size: 22px;
+    }
+
+    .site-nav-toggle {
+        display: inline-flex;
+    }
+
+    .site-nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        max-height: calc(100dvh - var(--site-header-height));
+        padding: 4px 16px 20px;
+        overflow-y: auto;
+        background: var(--surface);
+        box-shadow: 0 14px 24px rgba(36, 50, 71, 0.18);
+    }
+
+    .site-header.is-open .site-nav {
+        display: flex;
+    }
+
+    .site-nav-section {
+        display: block;
+        margin: 0;
+        padding: 0;
+        border: none;
+    }
+
+    .site-nav-heading {
+        display: block;
+        margin: 18px 8px 6px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .site-nav-section ul {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .site-nav a {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        min-height: 44px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        white-space: normal;
+    }
+
+    .site-nav-description {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 400;
+    }
+
+    .site-nav-dropdown-toggle {
+        display: none;
+    }
+
+    .site-nav-dropdown ul {
+        display: flex;
+        position: static;
+        min-width: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+}
+
+/* Schmale Diagrammkarte (Laptop, Tablet, Smartphone):
+   Titel und Rückgängig/Wiederholen oben, Werkzeuge in einer eigenen Zeile. */
+@media (max-width: 1250px) {
+
+    .diagram-tools {
+        order: 3;
+        flex: 1 1 100%;
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 900px) {
+
+    main {
+        padding: 16px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .workspace,
+    .project-settings {
+        grid-template-columns: 1fr;
+    }
+
+    .header #save-status {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    .workspace > *,
+    .panel {
+        min-width: 0;
+    }
+
+    .header button {
+        padding: 9px 14px;
+    }
+
+    .info-page article {
+        padding: 24px 20px 28px;
+    }
+
+    .guide-toc ul {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 520px) {
+
+    .header {
+        gap: 8px;
+    }
+
+    .header button {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .mode-navigation button,
+    .b-navigation button {
+        flex: 1 1 45%;
+        font-size: 14px;
+    }
+
+    .guide-download {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+
+/* ==========================================================================
+   12  Drucken
+   ========================================================================== */
+
+@media print {
+
+    body {
+        background: white;
+    }
+
+    .panel,
+    .info-page article {
+        border: none;
+        box-shadow: none;
+    }
+
+    .info-page article {
+        padding: 0;
+    }
+
+    .site-header,
+    .site-footer,
+    .skip-link,
+    .header,
+    .guide-actions,
+    .guide-toc,
+    .related-pages {
+        display: none;
+    }
+}
+
+
+/* Hinweis bei geringer Datenabdeckung (weniger als 3 von 5 Kriterien einer Dimension bewertet) */
+.coverage-note {
+    margin: 12px 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid #D97706;
+    border-radius: 6px;
+    background: #FEF3C7;
+    color: #78350F;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+
+/* Fortschritt je Dimension (unter dem Analysefortschritt) */
+.progress-dimensions { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.progress-dimensions li { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 4px 10px; font-size: 12px; }
+.progress-dimension-track { height: 6px; background: #E5E9EF; border-radius: 3px; overflow: hidden; }
+.progress-dimension-fill { display: block; height: 100%; border-radius: 3px; }
+.progress-dimension-low { color: #92400E; }
+.progress-dimension-hint { grid-column: 2 / -1; color: #92400E; font-size: 11px; }
+
+
+/* Prüfliste im Export-Dialog */
+.heff-pdf-checklist { margin: 0 0 14px; padding: 10px 12px; background: #F7F8FA; border: 1px solid #E7E9ED; border-radius: 8px; }
+.heff-pdf-checklist h3 { margin: 0 0 6px; font-size: 15px; }
+.heff-pdf-checklist h4 { margin: 8px 0 4px; font-size: 14px; }
+.heff-pdf-check-list { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.heff-pdf-check-list > li { margin: 6px 0; padding-left: 20px; position: relative; }
+.heff-pdf-check-list > li::before { position: absolute; left: 0; top: 0; font-weight: 700; }
+.heff-check-ok::before { content: "✓"; color: #166534; }
+.heff-check-open::before { content: "!"; color: #92400E; }
+.heff-check-done { color: #166534; }
+.heff-pdf-check-list details { margin-top: 3px; }
+.heff-pdf-check-list summary { cursor: pointer; color: #92400E; }
+.heff-pdf-check-list details ul { margin: 4px 0 2px; padding-left: 18px; }
+.heff-check-summary { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+
+
+/* Präsentation: Export als PDF-Foliensatz */
+.presentation-export { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 4px 0 12px; }
+.presentation-export [role="status"]:empty { display: none; }
+
+
+/* Animationsmodus (früher als Stilangaben im Skript) */
+.animation-panel { margin-top: 24px; padding-top: 20px; border-top: 1px solid #DFE3E8; }
+.animation-status { color: #5B6675; }
+.animation-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+.animation-controls select { width: auto; }
+
+/* Individualmodell (ausgeschaltet): Seite bleibt unsichtbar, bis der Schalter in js/features.js aktiv ist */
+body[data-model-variant="B"]:not(.individual-enabled) { visibility: hidden; }
+
+
+/* Interaktiver Rundgang */
+.tour-start { margin-left: 8px; padding: 4px 12px; font-size: 14px; }
+.tour-root { position: fixed; inset: 0; z-index: 1000; }
+.tour-blocker { position: fixed; inset: 0; cursor: pointer; }
+.tour-spot { position: fixed; border-radius: 12px; box-shadow: 0 0 0 4px #fff, 0 0 0 9999px rgba(15, 23, 42, .66); cursor: pointer; transition: left .25s, top .25s, width .25s, height .25s; pointer-events: auto; }
+.tour-hand { position: fixed; z-index: 2; font-size: 34px; line-height: 1; pointer-events: none; animation: tour-tap 1.1s ease-in-out infinite; }
+.tour-hand[hidden] { display: none; }
+.tour-card { position: fixed; z-index: 3; width: 360px; max-width: calc(100vw - 24px); padding: 16px 18px; background: #fff; border-radius: 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, .35); outline: none; }
+.tour-card-bottom { left: 12px; right: 12px; bottom: 12px; top: auto; width: auto; max-width: none; }
+.tour-counter { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
+.tour-title { margin: 0 0 6px; font-size: 18px; }
+.tour-text { margin: 0 0 14px; line-height: 1.55; }
+.tour-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.tour-actions button { min-height: 40px; }
+.tour-actions [hidden] { display: none; }
+.tour-skip { margin-right: auto; background: transparent; color: var(--muted); }
+@keyframes tour-tap { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-6px, -10px); } }
+@media (prefers-reduced-motion: reduce) { .tour-hand { animation: none; } .tour-spot { transition: none; } }
+
+
+/* Hinweis der Klasse (Lehrkraft) */
+.class-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 16px; padding: 10px 16px; background: #EAF1FA; border: 1px solid #C9D9EE; border-radius: 10px; font-size: 15px; }
+.class-banner span { flex: 1 1 260px; }
+.class-banner button { margin-left: auto; padding: 4px 12px; font-size: 13px; }
+
+
+/* Zusammenarbeit (Freigabelink) */
+.collab-active { background: #DCEFE3 !important; color: #14532D !important; }
+.collab-body p { margin: 0 0 12px; }
+.collab-message { padding: 8px 12px; background: #FEF3C7; border-left: 3px solid #D97706; border-radius: 6px; color: #78350F; }
+.collab-notice { margin: 0 0 14px; padding: 10px 12px; background: #F7F8FA; border: 1px solid #E7E9ED; border-radius: 8px; font-size: 14px; }
+.collab-link { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; margin: 0 0 12px; }
+.collab-link label { grid-column: 1 / -1; font-weight: 600; font-size: 14px; }
+.collab-link input { min-width: 0; font-size: 13px; }
+.collab-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+html[data-collab-role="view"] #situation, html[data-collab-role="view"] #justification { background: #F1F3F6; }
+
+
+/* Kriterien-Set (Standard-Set oder Symptome des globalen Wandels) */
+.criteria-set-panel h2 { margin: 0 0 8px; font-size: 20px; }
+.criteria-set-summary { margin: 0 0 12px; }
+.criteria-set-message { margin: 0 0 12px; padding: 8px 12px; background: #E8F3EC; border-left: 3px solid #2F7D52; border-radius: 6px; color: #14532D; }
+.criteria-set-message.error { background: #FEF3C7; border-left-color: #D97706; color: #78350F; }
+.criteria-set-choice { margin: 0 0 12px; padding: 0; border: 0; display: grid; gap: 8px; }
+.criteria-set-choice legend { padding: 0; margin: 0 0 6px; font-weight: 600; }
+.criteria-set-option { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid #E1E5EB; border-radius: 10px; cursor: pointer; }
+.criteria-set-option input { margin-top: 4px; flex: none; }
+.criteria-set-option span { display: grid; gap: 2px; }
+.criteria-set-option small { color: var(--muted); font-size: 13px; }
+.criteria-set-option:has(input:checked) { border-color: #5383BB; background: #F3F7FC; }
+.criteria-set-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.symptom-picker { margin-top: 14px; padding: 14px; border: 1px solid #E1E5EB; border-radius: 12px; background: #FAFBFC; }
+.symptom-picker[hidden] { display: none; }
+.symptom-group { margin: 0 0 14px; padding: 0; border: 0; }
+.symptom-group legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; margin: 0 0 6px; padding: 0; font-weight: 600; }
+.symptom-group-tools { display: inline-flex; gap: 6px; margin-left: auto; }
+.symptom-group-tools button { padding: 2px 10px; font-size: 13px; min-height: 28px; }
+.symptom-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 12px; max-height: 280px; overflow-y: auto; padding: 4px 2px; }
+.symptom-item { display: flex; align-items: baseline; gap: 8px; padding: 4px 6px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+.symptom-item:hover { background: #EEF2F7; }
+.symptom-item input { flex: none; }
+.symptom-code { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.symptom-open-badge { flex: none; padding: 0 6px; border-radius: 8px; background: #FEF3C7; color: #78350F; font-size: 11px; font-style: normal; }
+.symptom-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.symptom-counter { flex: 1 1 220px; font-size: 14px; color: var(--muted); }
+.criterion-hint { margin: 6px 0 0; font-size: 14px; color: #334155; }
+.criterion-hint.ambiguous { padding: 8px 12px; background: #FEF3C7; border-left: 3px solid #D97706; border-radius: 6px; color: #78350F; }
+.criterion-description { margin: 6px 0 0; font-size: 14px; color: #334155; }
+.set-label { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #EEF2F7; color: #334155; font-size: 13px; font-weight: 600; }
+
+/* Kennungsliste unter dem Netzdiagramm (nur bei vielen Achsen, z. B. 37 Symptome) */
+.radar-key { margin-top: 12px; font-size: 14px; }
+.radar-key[hidden] { display: none; }
+.radar-key summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.radar-key section { margin-top: 10px; }
+.radar-key h4 { margin: 0 0 4px; font-size: 14px; }
+.radar-key ul { list-style: none; margin: 0; padding: 0; columns: 2 260px; column-gap: 20px; }
+.radar-key li { break-inside: avoid; }
+.radar-key button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: 5px 6px; min-height: 32px; font: inherit; color: var(--text); cursor: pointer; }
+.radar-key button:hover { background: rgba(83, 131, 187, .12); }
+.radar-key button[aria-current="true"] { background: rgba(83, 131, 187, .2); font-weight: 600; }
+.radar-key strong { display: inline-block; min-width: 3em; }
+@media (max-width: 640px) { .radar-key ul { columns: 1; } .radar-key button { min-height: 40px; } }
+
+/* Hinweis in der Präsentation bei vielen Achsen */
+.presentation-hint { margin: 8px 0 0; font-size: 14px; color: var(--muted, #52607a); }
+.presentation-hint[hidden] { display: none; }
