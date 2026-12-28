@@ -1,0 +1,100 @@
+# Änderungen nach dem Praxistest
+
+- Fehler 1: Jahresänderung baut den Bewertungsbereich nicht mehr neu auf (kein verlorener Klick) – script.js
+- Fehler 2: Meldungen im Lehrerbereich erscheinen fest am unteren Bildschirmrand; Meldung bei leerem Passwort; klarere Adressfehler – admin.js/admin.css/api.mjs
+- Fehler 3: Set-Panel wird nach Eintreffen der Klassenkonfiguration neu aufgebaut – criteria-set-panel.js
+- Fehler 4: Warnung für Lehrkräfte beim Ändern der Set-Vorgabe; Schülerhinweis „Bewertungen bleiben gespeichert“
+- Fehler 5: Warnung bei weniger als 3 Symptomen je Dimension
+- Fehler 6: Nur-Ansehen-Link: Felder gesperrt, gelber Hinweisbalken – collab.js
+- Hinweis zur Browserspeicherung auf der Startseite und in der Anleitung; Anleitung um Klassenumstellung und Rundgang ergänzt (PDF neu erzeugt)
+- Symptombeschreibungen sichtbar statt nur Tooltip; größere Tippflächen auf Touchgeräten; Label für „Neues Untersuchungsjahr“
+- „Neue Destination“: eigener Dialog statt prompt(), mit Meldung bei leerem Namen
+
+## Zweite Runde
+- Abgabefunktion: Schüler-Knopf „Bei Lehrkraft abgeben“ (anonyme Kopie, erneute Abgabe ersetzt die alte); Lehrerbereich: „Abgaben anzeigen“ je Klasse mit Download als Projektdatei und Löschen; Server-Endpunkte unter /api/class/<slug>/submit und /api/admin/classes/<slug>/submissions; Datenschutzerklärung und Anleitung ergänzt
+- Projektliste: „Umbenennen“ und „Duplizieren“ (auch für das aktive Projekt)
+- PDF-Bericht kürzer: kein doppelter Titel auf dem Deckblatt, „Ausgangssituation“ nur mit ausgefüllten Notizen, Zeitliche Entwicklung / Zusammenfassung / Quellenverzeichnis ohne erzwungenen Seitenumbruch
+- Platzhalter in Impressum/Datenschutz: siehe separates Dokument (nicht im Code gefüllt, da echte Angaben nötig)
+
+## Dritte Runde: Symptom-Set überarbeitet
+- Katalog an die Gruppenliste angepasst: 50 statt 37 Symptome, O06 entfallen; Details in SYMPTOM-ABGLEICH.md
+- Bewertungshilfen (Indikatoren, Quellen, Bewertungsanker) für alle neuen und geänderten Symptome in js/methodology.js
+- Tests angepasst (tools/test-core.mjs), alle bestehen
+
+## Vierte Runde: Bewertungshilfen vertieft
+- Für alle 50 Symptome stehen unter „Mögliche Datenquellen“ jetzt vier konkrete Quellen (Datenportale, Institutionen, Behörden, Vor-Ort-Quellen) statt allgemeiner Quellenarten – js/methodology.js
+- Neuer Hinweis unter den Quellen: Länderdaten vs. Regionaldaten, Quelle/Jahr/Einheit notieren
+- Geprüft per Websuche: Global Forest Watch, Our World in Data, FAO DAD-IS, Eurostat env_wasship, Basler Übereinkommen, Yale EPI. Die übrigen Portale sind bekannte Institutionen, wurden aber nicht einzeln geöffnet; Adressen bitte vor dem Einsatz stichprobenartig prüfen.
+
+## Fünfte Runde: Review von v8_1
+- Animationsmodus: Abspielen/Pause zeigt nur noch ein Symbol (die Zeichen ▶ und Ⅱ standen zusätzlich im Text); Knöpfe „zum ersten/letzten Jahr“ mit Icon und Namen für Screenreader – animation.js, icons.js
+- Eigene Netzdiagramme: Der Knopf „Einstellungen“ bewirkte auf dem Desktop nichts sichtbar. Er erscheint nur noch auf schmalen Bildschirmen als „Zu den Einstellungen ↓“ und springt zum Menü – generator.js, diagramm.css
+- Kasten „Kriterien-Set“ nur noch im Bearbeitungsmodus (nicht in Animation, Verlaufsanalyse, Präsentation) – view.js, presentation.js, style.css
+- Untersuchungsjahr: Hinweistext unter den Jahresfeldern und Tooltip bei „Ohne Jahreszahl“ – index.html, timeline.js
+- Netzdiagramm: nicht nur Farbe. Verschlechterung rot und gestrichelt, keine Veränderung grau und gepunktet, Verbesserung grün und durchgezogen (Muster läuft über die kurzen Kurvenstücke durch); Legende und PDF-Legenden angepasst – radar.js, pdf-report.js, presentation-pdf.js, style.css
+- Neu: Beispielprojekt „Sonnenhorn“ (erfunden), Knopf neben „Rundgang starten“ – js/example-project.js
+- Neu: Satzanfänge unter der Begründung und Quellenhilfe unter den Quellen – js/writing-aids.js, script.js
+- Neu: Vollbild-Ansicht (Beamer) für Netzdiagramm, Dreieck und jedes eigene Netzdiagramm – js/fullscreen-view.js, generator.js
+- Anleitung ergänzt (PDF neu erzeugt); Tests: veraltete Erwartungen an den Symptomkatalog (50 statt 37) angepasst, neue Browser-Tests test_button_details und test_student_helpers
+- Zurückgestellt: größere Schrift im Netzdiagramm auf Mobilgeräten (Beschriftung ist auf dem Smartphone nur etwa 6,5 px groß)
+
+## Übersetzung abgeschlossen (Englisch, Spanisch)
+- Lehrerbereich vollständig übersetzt, einschließlich Meldungen, Rückfragen und Fehlermeldungen des Servers; er folgt der eigenen Sprachwahl, nicht der Sprache einer zuvor angesehenen Klasse
+- PDF-Bericht, Folien-PDF, Grafiken (PNG, SVG, ZIP), CSV, Gruppenvergleich und QR-Aushang in der gewählten Sprache
+- Dateinamen übersetzt; Datum und Dezimalzeichen passend zur Sprache (neu: js/locale.js)
+- Wörterbuch ergänzt (js/i18n-words.js); in js/i18n.js greifen längere Muster vor kürzeren
+
+## v8.24 (Zwischenstand i18next)
+- i18next 27.2.4 lokal (js/i18next.js, Lizenz daneben), Start in js/t.js, Sprachdateien js/lang-de.js, -en, -es
+- Nur Navigation, Kopfzeile und Fußbereich auf Schlüssel umgestellt (js/site-map.js, js/site-nav.js); alles andere läuft noch über js/i18n.js
+- Prüfskript tools/check-i18n.mjs (npm run check:i18n, Teil von npm run check)
+
+## v8.25
+- Exporte (PDF, Grafiken, CSV) übersetzen Nutzereingaben nicht mehr (js/user-text.js)
+
+## v8.26
+- Feste Texte der Startseite (index.html) auf Schlüssel umgestellt (data-i18n, js/apply-i18n.js). Per Skript erzeugte Texte der Startseite folgen noch.
+
+## v8.27
+- Zeitpunkte (js/timeline.js: Knöpfe, Fehlermeldungen, Löschrückfrage) auf Schlüssel timeline.* umgestellt
+- Symbole und rote Markierung von Knöpfen mit Schlüssel erscheinen auch auf Englisch und Spanisch (js/design.js); noch nicht umgestellte Knöpfe folgen
+
+## v8.28 (noch nicht getestet)
+- Eindeutige Texte aus Skripten und statischem HTML mit den vorhandenen Übersetzungen auf Schlüssel umgestellt (Lehrerbereich, Grafiken, Exporte, Freigaben, Destinationen, Infoseiten u. a.)
+- Erkennung von Knöpfen und Meldungen am deutschen Text an die Übersetzung angepasst (germanOf in js/t.js)
+
+## v8.29 (noch nicht getestet)
+- Kriterien, Symptome, Bewertungshilfen und Anleitungstext auf Schlüssel umgestellt (criteria.*, dimensions, symptoms.*, methodology.*, guide.*); gespeicherte IDs unverändert
+- Gespeicherte Vorgabenamen (eigene Kategorien, Beispielprojekt) bleiben wie bisher deutsch
+- Vor dem Entfernen von js/i18n-words.js muss tools/build-guide-pdf.mjs auf die Sprachdateien umgestellt werden
+
+## v8.30 (noch nicht getestet)
+- Texte in Listen und Hilfsfunktionen auf Schlüssel umgestellt (u. a. Grafik-Einstellungen, Netzdiagramme, Rundgang, Tooltips, Achsenbeschriftungen, Berichte)
+- Server liefert Fehlercodes (errors.*), die Oberfläche übersetzt sie; der deutsche Text bleibt zusätzlich in der Antwort
+- Gespeicherte Vorgabewerte und Inhalte des Beispielprojekts bleiben deutsch
+
+## v8.31 (noch nicht getestet)
+- Beispielprojekt „Sonnenhorn“ wird in der gewählten Sprache angelegt (in v8.29/v8.30 waren Name und Beschreibung fest deutsch)
+- Texte in HTML-Bausteinen der Skripte auf Schlüssel umgestellt
+
+## v8.32 (noch nicht getestet)
+- Zusammengesetzte Rückfragen, Fehlermeldungen und Hinweise (Projekt öffnen/zurücksetzen, Import, Kriterien-Set, Vergleich, Set-Vorgabe im Lehrerbereich) auf Schlüssel mit Platzhaltern und Mehrzahlformen umgestellt
+
+## v8.33
+- Übersetzung vollständig über feste Schlüssel (i18next, js/lang-de|en|es.js). Entfernt: js/i18n.js, js/i18n-words.js, js/user-text.js, Muster und der Übersetzungs-MutationObserver
+- Neu: js/page-language.js (Sprachwahl), js/default-names.js (Vorgabenamen werden deutsch gespeichert und übersetzt angezeigt), js/label-lookup.js (Symbole und Tooltips über Schlüssel)
+- Gemischte HTML-Absätze je ein Schlüssel (data-i18n-html); Anleitungs-PDF-Generator liest die Sprachdateien
+- tools/check-i18n.mjs meldet fehlende und unbenutzte Schlüssel, abweichende Platzhalter, unvollständige Mehrzahlformen und fest eingebaute deutsche Texte (Ausnahmen: Kommentar „i18n-ok“)
+- Ausgeschaltetes Individualmodell unverändert: Seine eigenen Texte sind nur noch deutsch
+
+## v8.34
+- Eigene Eingaben, die wie eine Vorgabe lauten („Ökonomie“, „Diagramm 1“), werden nicht mehr übersetzt (gespeichert mit unsichtbarem Kennzeichen U+2060, Format unverändert)
+- 557 aus Satzanfängen abgeleitete Schlüssel sprechend benannt
+- Prüfskript findet auch feste Wörter an Anzeigestellen und prüft sich selbst
+- Sprachtests im Browser-Test (einzeln wählbar mit HEFF_TEST_LANG und HEFF_TEST_SET)
+- Behoben: Name des Diagramms in Rückfrage, Seitenmenü und PDF-Dateiname unübersetzt; „Hintergrund“ im Grafikexport auf Spanisch falsch („Información“)
+- Anleitungs-PDFs neu erzeugt; ihr Fingerabdruck umfasst alle drei Sprachen
+
+## v8.35
+- Netzdiagramme: Englische und spanische Vorgabenamen aus älteren Ständen („Chart 1“, „Category 1“) werden beim Laden einmalig auf die deutschen umgestellt und damit wieder übersetzt
+- Grammatik: „Symptomen“ statt „Symptome“ nach „von“, „bei“ und „mit“ (vier Texte)
