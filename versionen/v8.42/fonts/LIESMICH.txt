@@ -1,0 +1,20 @@
+Schriften der Designs. Sie liegen hier, damit nichts von fremden Servern geladen wird (Datenschutz).
+
+Overpass-latin.woff2, Overpass-latin-ext.woff2
+  Design "Wegweiser". Quelle: Google Fonts, SIL Open Font License 1.1 (Overpass-OFL.txt)
+
+AtkinsonHyperlegibleNext-latin.woff2, AtkinsonHyperlegibleNext-latin-ext.woff2
+  Design "Tafel". Quelle: Google Fonts, SIL Open Font License 1.1 (AtkinsonHyperlegibleNext-OFL.txt)
+
+Das Design "Minimal" braucht keine eigene Schrift: Helvetica oder Arial ist auf jedem Geraet vorhanden.
+
+Eingebunden werden sie in designs.css. Die Dateien "latin-ext" laedt der Browser nur, wenn ein Text sie braucht.
+
+Optional: Schrift fuer das Design "Klassisch" ausliefern.
+
+Aktuell nutzt "Klassisch" die Schrift "Outfit" nur, wenn sie auf dem Geraet installiert ist, sonst Arial.
+Damit alle Besucher dieselbe Schrift sehen:
+1. Datei Outfit-Variable.woff2 hier ablegen (Schrift "Outfit" von Google Fonts, SIL Open Font License; den Lizenztext mitliefern).
+2. In style.css im @font-face-Block hinter local("Outfit") ergaenzen:
+   , url("fonts/Outfit-Variable.woff2") format("woff2")
+Ohne diese Schritte entsteht keine Fehlermeldung in der Browser-Konsole.

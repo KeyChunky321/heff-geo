@@ -1,0 +1,326 @@
+{
+ "HEFF-Modell: Methodik und Vorgehen am Beispiel Phuket": [
+  "HEFF model: methodology and approach using Phuket as an example",
+  "Modelo HEFF: metodología y procedimiento con el ejemplo de Phuket"
+ ],
+ "Die Zahlen stammen aus öffentlich zugänglichen Quellen (Abruf 21.12.2026). Die Bewertungen sind ein <b>begründeter Vorschlag</b>, keine Musterlösung. Wer andere Belege findet, darf und soll anders bewerten.": [
+  "The figures come from publicly accessible sources (accessed 21 December 2026). The ratings are a <b>reasoned suggestion</b>, not a model answer. If you find other evidence, you may and should rate differently.",
+  "Las cifras proceden de fuentes de acceso público (consulta: 21-12-2026). Las valoraciones son una <b>propuesta razonada</b>, no una solución modelo. Si encuentras otras pruebas, puedes y debes valorar de otra forma."
+ ],
+ "1. Die Methodik kurz": [
+  "1. The method in brief",
+  "1. La metodología en resumen"
+ ],
+ "3 Dimensionen (Ökonomie, Ökologie, Soziales) mit je 5 Kriterien.": [
+  "3 dimensions (economy, ecology, society) with 5 criteria each.",
+  "3 dimensiones (economía, ecología, sociedad) con 5 criterios cada una."
+ ],
+ "Bewertet wird die <b>Veränderung</b> vom Ausgangsjahr zum Untersuchungsjahr von −5 (starke Verschlechterung) über 0 (keine Veränderung) bis +5 (starke Verbesserung).": [
+  "You rate the <b>change</b> from the baseline year to the year studied, from −5 (strong deterioration) through 0 (no change) to +5 (strong improvement).",
+  "Se valora el <b>cambio</b> entre el año inicial y el año analizado, de −5 (fuerte empeoramiento) pasando por 0 (sin cambios) hasta +5 (fuerte mejora)."
+ ],
+ "„Nicht bewertet“ ist etwas anderes als 0: Es fehlt ein Urteil.": [
+  "“Not rated” is different from 0: a judgement is missing.",
+  "«Sin valorar» no es lo mismo que 0: falta un juicio."
+ ],
+ "Der Wert einer Dimension ist der Mittelwert ihrer bewerteten Kriterien. Die ausführliche Skala steht auf der Seite „Methodik“.": [
+  "The value of a dimension is the mean of its rated criteria. The full scale is on the “Methodology” page.",
+  "El valor de una dimensión es la media de sus criterios valorados. La escala completa está en la página «Metodología»."
+ ],
+ "2. Vorgeschlagene Herangehensweise": [
+  "2. Suggested approach",
+  "2. Procedimiento propuesto"
+ ],
+ "<b>Frage festlegen:</b> Ort, Zeitraum und Blickwinkel (hier: Insel Phuket, 1990 bis 2025).": [
+  "<b>Define the question:</b> place, period and perspective (here: the island of Phuket, 1990 to 2025).",
+  "<b>Define la pregunta:</b> lugar, periodo y enfoque (aquí: la isla de Phuket, de 1990 a 2025)."
+ ],
+ "<b>Ausgangszustand beschreiben,</b> bevor du den heutigen Zustand bewertest.": [
+  "<b>Describe the baseline</b> before you rate the present situation.",
+  "<b>Describe la situación inicial</b> antes de valorar la actual."
+ ],
+ "<b>Belege je Kriterium sammeln:</b> möglichst amtliche Daten, dazu Forschung und Berichte. Quelle und Jahr notieren.": [
+  "<b>Collect evidence for each criterion:</b> official data where possible, plus research and reports. Note source and year.",
+  "<b>Reúne pruebas para cada criterio:</b> a ser posible datos oficiales, además de estudios e informes. Anota fuente y año."
+ ],
+ "<b>Ursache prüfen:</b> Liegt es am Tourismus oder auch an anderem (Bevölkerungswachstum, Klimawandel, Tsunami 2004, Pandemie)?": [
+  "<b>Check the cause:</b> is it due to tourism or also to other factors (population growth, climate change, 2004 tsunami, pandemic)?",
+  "<b>Comprueba la causa:</b> ¿se debe al turismo o también a otros factores (crecimiento de la población, cambio climático, tsunami de 2004, pandemia)?"
+ ],
+ "<b>Wert vergeben und begründen:</b> „Ich vergebe …, weil … Dagegen spricht …“.": [
+  "<b>Assign and justify a value:</b> “I give …, because … On the other hand …”.",
+  "<b>Asigna y justifica un valor:</b> «Doy …, porque … En contra está …»."
+ ],
+ "<b>Datenlage ehrlich angeben,</b> Ergebnis deuten und Zielkonflikte benennen.": [
+  "<b>State the quality of the data honestly,</b> interpret the result and name trade-offs.",
+  "<b>Indica con honestidad la calidad de los datos,</b> interpreta el resultado y señala los conflictos entre objetivos."
+ ],
+ "3. Phuket: Ausgangslage und Entwicklung": [
+  "3. Phuket: baseline and development",
+  "3. Phuket: situación inicial y evolución"
+ ],
+ "Phuket lebte lange vor allem vom Zinnabbau und vom Kautschuk. Der Tourismus wuchs zuerst an der Westküste (Patong, Kata, Karon).": [
+  "For a long time Phuket lived mainly from tin mining and rubber. Tourism grew first on the west coast (Patong, Kata, Karon).",
+  "Durante mucho tiempo Phuket vivió sobre todo de la minería del estaño y del caucho. El turismo creció primero en la costa oeste (Patong, Kata, Karon)."
+ ],
+ "Kennzahl": [
+  "Indicator",
+  "Indicador"
+ ],
+ "Wert": [
+  "Value",
+  "Valor"
+ ],
+ "Quelle": [
+  "Source",
+  "Fuente"
+ ],
+ "Gäste um 1990": [
+  "Visitors around 1990",
+  "Visitantes hacia 1990"
+ ],
+ "rund 500.000 (schwach belegt, bitte nachprüfen)": [
+  "about 500,000 (weak evidence, please verify)",
+  "unos 500.000 (poco documentado, compruébalo)"
+ ],
+ "Aster of Asia (Immobilienblog)": [
+  "Aster of Asia (property blog)",
+  "Aster of Asia (blog inmobiliario)"
+ ],
+ "Gäste 2000 → 2016": [
+  "Visitors 2000 → 2016",
+  "Visitantes 2000 → 2016"
+ ],
+ "3 Mio. → 12 Mio.": [
+  "3 million → 12 million",
+  "3 millones → 12 millones"
+ ],
+ "Gäste 2024": [
+  "Visitors 2024",
+  "Visitantes 2024"
+ ],
+ "13,1 Mio.; 497 Mrd. Baht Einnahmen": [
+  "13.1 million; 497 billion baht revenue",
+  "13,1 millones; 497.000 millones de bahts de ingresos"
+ ],
+ "The Thaiger nach Bangkok Post": [
+  "The Thaiger, citing the Bangkok Post",
+  "The Thaiger, según el Bangkok Post"
+ ],
+ "Abfall": [
+  "Waste",
+  "Residuos"
+ ],
+ "rund 1.000 t pro Tag, etwa 10 % recycelt": [
+  "about 1,000 t per day, about 10 % recycled",
+  "unas 1.000 t al día, en torno al 10 % reciclado"
+ ],
+ "Chiang Rai Times (zitiert ein Video)": [
+  "Chiang Rai Times (citing a video)",
+  "Chiang Rai Times (cita un vídeo)"
+ ],
+ "Wasser": [
+  "Water",
+  "Agua"
+ ],
+ "Abschaltungen in Patong; ein Stausee bei 27 %": [
+  "Supply cuts in Patong; one reservoir at 27 %",
+  "Cortes de agua en Patong; un embalse al 27 %"
+ ],
+ "Die Zählweisen der Quellen können abweichen. Vergleiche Zahlen deshalb nur vorsichtig.": [
+  "Sources may count differently, so compare figures with caution.",
+  "Las fuentes pueden contar de forma distinta; compara las cifras con cautela."
+ ],
+ "4. Bewertungsvorschlag 1990 → 2025": [
+  "4. Suggested ratings 1990 → 2025",
+  "4. Propuesta de valoración 1990 → 2025"
+ ],
+ "Begründung": [
+  "Justification",
+  "Justificación"
+ ],
+ "Datenlage": [
+  "Evidence",
+  "Datos"
+ ],
+ "mittel": [
+  "medium",
+  "media"
+ ],
+ "schwach": [
+  "weak",
+  "débil"
+ ],
+ "Viele neue Arbeitsplätze; teils saisonal.": [
+  "Many new jobs; some of them seasonal.",
+  "Muchos empleos nuevos; en parte estacionales."
+ ],
+ "Sehr hohe Einnahmen; ein Teil fließt an externe Unternehmen ab.": [
+  "Very high revenue; part of it flows to outside companies.",
+  "Ingresos muy altos; una parte va a empresas externas."
+ ],
+ "Starke Abhängigkeit vom Tourismus (Pandemie).": [
+  "Strong dependence on tourism (pandemic).",
+  "Fuerte dependencia del turismo (pandemia)."
+ ],
+ "Flughafen und Angebot ausgebaut; Straßen, Wasser, Abfall überlastet.": [
+  "Airport and services expanded; roads, water and waste overstretched.",
+  "Aeropuerto y oferta ampliados; carreteras, agua y residuos saturados."
+ ],
+ "Höhere Einkommen, aber auch höhere Mieten; Gesamtwirkung unklar.": [
+  "Higher incomes but also higher rents; overall effect unclear.",
+  "Ingresos más altos, pero también alquileres; efecto global incierto."
+ ],
+ "Druck auf Korallen und Mangroven; nicht nur durch Tourismus.": [
+  "Pressure on corals and mangroves; not only from tourism.",
+  "Presión sobre corales y manglares; no solo por el turismo."
+ ],
+ "Starke Bebauung, vor allem an Küsten.": [
+  "Heavy development, especially on the coasts.",
+  "Fuerte urbanización, sobre todo en la costa."
+ ],
+ "Wasserknappheit in der Trockenzeit.": [
+  "Water shortages in the dry season.",
+  "Escasez de agua en la estación seca."
+ ],
+ "Große Abfallmengen, wenig Recycling.": [
+  "Large amounts of waste, little recycling.",
+  "Grandes cantidades de residuos, poco reciclaje."
+ ],
+ "Mehr Flüge und Verkehr; keine Emissionszeitreihe geprüft.": [
+  "More flights and traffic; no emissions time series checked.",
+  "Más vuelos y tráfico; no se ha revisado una serie de emisiones."
+ ],
+ "Mehr Angebote, aber Stau und Versorgungsprobleme.": [
+  "More services, but congestion and supply problems.",
+  "Más oferta, pero atascos y problemas de suministro."
+ ],
+ "Kommerzialisierung; zugleich Interesse an der Altstadt.": [
+  "Commercialisation; at the same time interest in the old town.",
+  "Mercantilización; a la vez, interés por el casco antiguo."
+ ],
+ "Viele Begegnungen, oft aber oberflächlich.": [
+  "Many encounters, but often superficial.",
+  "Muchos encuentros, pero a menudo superficiales."
+ ],
+ "Gewinne ungleich verteilt.": [
+  "Profits unevenly distributed.",
+  "Beneficios repartidos de forma desigual."
+ ],
+ "Steigende Wohnkosten und Unmut.": [
+  "Rising housing costs and discontent.",
+  "Subida del coste de la vivienda y descontento."
+ ],
+ "5. Ergebnis deuten": [
+  "5. Interpreting the result",
+  "5. Interpretar el resultado"
+ ],
+ "Mittelwerte: ": [
+  "Averages: ",
+  "Medias: "
+ ],
+ "Der zentrale Zielkonflikt: Der wirtschaftliche Gewinn steht deutlichen ökologischen Belastungen gegenüber. Ein Mittelwert von null kann starke Gegensätze verdecken. Schau deshalb immer auf die Einzelkriterien.": [
+  "The central trade-off: economic gain stands against clear ecological pressures. An average of zero can hide strong contrasts, so always look at the individual criteria.",
+  "El conflicto central: la ganancia económica se enfrenta a claras cargas ecológicas. Una media de cero puede ocultar fuertes contrastes; mira siempre cada criterio."
+ ],
+ "Welche Bewertung mit „schwacher“ Datenlage würdest du zuerst nachrecherchieren?": [
+  "Which rating with “weak” evidence would you research first?",
+  "¿Qué valoración con datos «débiles» investigarías primero?"
+ ],
+ "Wer profitiert, wer trägt die Kosten?": [
+  "Who benefits, and who bears the costs?",
+  "¿Quién se beneficia y quién asume los costes?"
+ ],
+ "Welche Maßnahme würde das schwächste Kriterium verbessern?": [
+  "Which measure would improve the weakest criterion?",
+  "¿Qué medida mejoraría el criterio más débil?"
+ ],
+ "Quellen": [
+  "Sources",
+  "Fuentes"
+ ],
+ "https://publications.opecfund.org/view/807498259/10/ (Abfluss, Ungleichheit, Korallen)": [
+  "https://publications.opecfund.org/view/807498259/10/ (leakage, inequality, corals)",
+  "https://publications.opecfund.org/view/807498259/10/ (fuga de capital, desigualdad, corales)"
+ ],
+ "https://www.fao.org/4/ag124e/AG124E11.htm (Mangroven in Thailand)": [
+  "https://www.fao.org/4/ag124e/AG124E11.htm (mangroves in Thailand)",
+  "https://www.fao.org/4/ag124e/AG124E11.htm (manglares en Tailandia)"
+ ],
+ "HEFF: Methodik am Beispiel Phuket": [
+  "HEFF: methodology using Phuket as an example",
+  "HEFF: metodología con el ejemplo de Phuket"
+ ],
+ "Ökonomie": [
+  "Economy",
+  "Economía"
+ ],
+ "Ökologie": [
+  "Ecology",
+  "Ecología"
+ ],
+ "Soziales": [
+  "Society",
+  "Sociedad"
+ ],
+ "Beschäftigung": [
+  "Employment",
+  "Empleo"
+ ],
+ "Regionale Wertschöpfung und Kapitalabfluss": [
+  "Local value added and leakage",
+  "Valor añadido local y fuga de capital"
+ ],
+ "Wirtschaftsstruktur und Diversifizierung": [
+  "Economic structure and diversification",
+  "Estructura económica y diversificación"
+ ],
+ "Infrastruktur und Investitionen": [
+  "Infrastructure and investment",
+  "Infraestructura e inversión"
+ ],
+ "Preis- und Einkommensentwicklung": [
+  "Prices and income",
+  "Precios e ingresos"
+ ],
+ "Ökosysteme und Biodiversität": [
+  "Ecosystems and biodiversity",
+  "Ecosistemas y biodiversidad"
+ ],
+ "Flächennutzung und Landschaft": [
+  "Land use and landscape",
+  "Uso del suelo y paisaje"
+ ],
+ "Ressourcenverbrauch": [
+  "Resource use",
+  "Consumo de recursos"
+ ],
+ "Umweltverschmutzung": [
+  "Pollution",
+  "Contaminación"
+ ],
+ "Klima und Treibhausgasemissionen": [
+  "Climate and greenhouse gases",
+  "Clima y gases de efecto invernadero"
+ ],
+ "Lebensqualität und Sicherheit": [
+  "Quality of life and safety",
+  "Calidad de vida y seguridad"
+ ],
+ "Kulturelle Identität und Kulturerbe": [
+  "Cultural identity and heritage",
+  "Identidad y patrimonio cultural"
+ ],
+ "Interkultureller Austausch": [
+  "Intercultural exchange",
+  "Intercambio intercultural"
+ ],
+ "Soziale Gerechtigkeit und Arbeitsbedingungen": [
+  "Social justice and working conditions",
+  "Justicia social y condiciones laborales"
+ ],
+ "Sozialer Zusammenhalt": [
+  "Social cohesion",
+  "Cohesión social"
+ ]
+}
