@@ -1,0 +1,43 @@
+/* Lehrkräfte-Bereich */
+.admin-page { background: var(--bg, #F4F6F9); }
+.admin-header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .08); }
+.admin-brand { font-size: 22px; font-weight: 700; color: var(--text); text-decoration: none; }
+.admin-title { color: var(--muted); flex: 1; }
+.admin-main { max-width: 980px; margin: 24px auto; padding: 0 16px 48px; display: grid; gap: 20px; }
+.admin-main .panel { padding: 20px 24px; }
+.admin-message { padding: 10px 14px; border-radius: 8px; background: #EAF1FA; border: 1px solid #C9D9EE; }
+.admin-message.is-error { background: #FDECEC; border-color: #F3B5B5; color: #7F1D1D; }
+.admin-main label { display: block; margin: 12px 0 4px; font-weight: 600; }
+.admin-main input[type="text"], .admin-main input[type="password"], .admin-main textarea { width: 100%; max-width: 520px; }
+.admin-main button { margin-top: 12px; }
+.admin-class { margin: 16px 0; }
+.admin-class-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.admin-class-head h3 { margin: 0; font-size: 20px; }
+.admin-link-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.admin-link-row input { flex: 1 1 320px; max-width: none; font-size: 14px; }
+.admin-link-row button { margin: 0; }
+.admin-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.admin-presets button { margin: 0; font-size: 14px; }
+.admin-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 28px; margin-top: 8px; }
+.admin-groups fieldset { border: 0; padding: 0; margin: 8px 0; }
+.admin-groups legend { font-weight: 700; margin-bottom: 4px; }
+.admin-groups label, .admin-check { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-weight: 400; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.admin-actions button { margin: 0; }
+.admin-template { margin: 14px 0 4px; padding: 12px 14px; background: #F7F8FA; border-radius: 8px; }
+.admin-template p { margin: 0 0 6px; }
+.admin-privacy ul { margin: 6px 0 0; padding-left: 20px; }
+@media (max-width: 640px) { .admin-header { padding: 12px 16px; } .admin-main .panel { padding: 16px; } }
+
+.admin-badge { padding: 2px 10px; border-radius: 999px; font-size: 13px; background: #E3F4E8; color: #14532D; border: 1px solid #B7E0C3; }
+.admin-badge.is-off { background: #FDF3E1; color: #7A4B00; border-color: #F0D49A; }
+.admin-main input[type="date"] { max-width: 220px; }
+.admin-status { display: grid; grid-template-columns: minmax(200px, max-content) 1fr; gap: 6px 20px; margin: 0; }
+.admin-status dt { font-weight: 600; }
+.admin-status dd { margin: 0; }
+.admin-rooms { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.admin-room { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 10px 12px; background: #F7F8FA; border-radius: 8px; }
+.admin-room-name { font-weight: 600; }
+.admin-room .muted { flex: 1 1 260px; }
+.admin-room button { margin: 0; }
+@media (max-width: 640px) { .admin-status { grid-template-columns: 1fr; } }
