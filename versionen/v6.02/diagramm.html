@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mehrere frei gestaltbare Netzdiagramme mit eigenen Kategorien, Sektoren und hervorgehobener Ausgangslage erstellen, vergleichen und als PNG, SVG, ZIP oder PDF speichern.">
+    <title>Eigene Netzdiagramme – HEFF-Modell</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="diagramm.css">
+</head>
+
+<body>
+
+<main>
+
+    <section class="intro">
+
+        <p class="eyebrow">Eigene Netzdiagramme</p>
+
+        <h1>Netzdiagramme gestalten und vergleichen</h1>
+
+        <p>Erstelle beliebig viele frei gestaltbare Netzdiagramme, zum Beispiel für verschiedene Zeitpunkte oder Szenarien, und vergleiche sie.</p>
+
+        <p class="page-help">
+            <span data-feature="page-guide">Neu hier? Lies die <a href="anleitung.html">Bedienungsanleitung</a>.</span>
+            <button type="button" class="tour-start" data-tour-start>Rundgang starten</button>
+        </p>
+
+    </section>
+
+    <div class="header" role="group" aria-label="Diagramme speichern">
+        <div id="gen-status" role="status"></div>
+        <button id="exportb" type="button" title="PNG, SVG, ZIP mit allen Grafiken oder PDF-Dokument">Exportieren</button>
+        <button id="reset" type="button" class="heff-danger" title="Alle Diagramme löschen und Einstellungen auf die Standardwerte setzen">Standard wiederherstellen</button>
+    </div>
+
+    <div class="gen">
+        <div id="stage">
+            <div class="panel gen-bar">
+                <div id="pick-wrap">
+                    <label for="pick" id="pick-label">Diagramm</label>
+                    <select id="pick"></select>
+                </div>
+                <div id="overlay-wrap" hidden>
+                    <label for="overlay-pick">Darüberlegen</label>
+                    <select id="overlay-pick"></select>
+                    <input id="overlay-color" type="color" aria-label="Farbe des darübergelegten Diagramms" value="#E67E22">
+                    <p id="overlay-hint" class="hint" hidden>Lege ein zweites Diagramm mit gleicher Kategorienzahl an, um es darüberzulegen.</p>
+                </div>
+                <p id="count"></p>
+                <div class="gen-bar-actions">
+                    <button id="add" type="button" title="Neues Diagramm mit gleicher Darstellung und gleichen Kategorien, Werte in der Mitte">Neues Diagramm</button>
+                    <button id="dup" type="button" title="Das gewählte Diagramm mit allen Werten kopieren">Duplizieren</button>
+                    <button id="del" type="button" class="heff-danger" title="Das gewählte Diagramm löschen">Löschen</button>
+                </div>
+            </div>
+            <div id="charts" class="gen-charts"></div>
+            <p class="hint">Ziehe die Punkte nach außen (erfüllt) oder nach innen (nicht erfüllt). Doppelklick auf einen Text im Diagramm bearbeitet ihn direkt. Das Menü rechts gehört immer zum Diagramm mit blauem Rahmen. Über „Kreis und Raster“ dürfen Punkte auch außerhalb des Kreises liegen. Alle Diagramme bleiben in deinem Browser gespeichert.</p>
+        </div>
+        <aside id="side"></aside>
+    </div>
+
+</main>
+
+<div id="startup-error" role="alert" hidden></div>
+
+<script src="js/startup-check.js"></script>
+<script type="module" src="js/site-nav.js"></script>
+<script type="module" src="js/generator.js"></script>
+</body>
+</html>
