@@ -153,3 +153,6 @@ Technik
 - Server liefert je Klasse submissionCount (nur für angemeldete Lehrkräfte)
 - check-i18n meldet Punkte in Schlüsselnamen, die i18next nicht finden würde
 - Anleitung ergänzt, PDFs neu erzeugt; neue Prüfungen: test_review_students, test_review_teachers und Abgaben in test-server
+
+## v8.40
+- Docker-Container für Testinstallationen, z. B. auf einem NAS: Dockerfile, docker-compose.yml, .env.example (Anleitung in readme.md, Abschnitt „Docker“). Die Website selbst ist unverändert

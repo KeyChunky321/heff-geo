@@ -99,6 +99,18 @@ Beispiel hinter einem Proxy:
 - Prüfung des Servers: node tools/test-server.mjs (Klassen, Sets, Freigaben, Anmeldung).
 
 
+### Docker (zum Testen, z. B. auf einem NAS)
+
+1. Projektordner auf das NAS kopieren, `.env.example` als `.env` speichern und dort ein Passwort eintragen.
+2. Im Projektordner: `docker compose up -d --build` (oder in der Container-Oberfläche des NAS ein Projekt aus der `docker-compose.yml` anlegen).
+3. Im Browser `http://<Adresse des NAS>:8090` öffnen, Lehrkräfte-Bereich unter `/admin.html`.
+
+- Klassen, Abgaben und Freigaben liegen im Volume `heff-daten` und bleiben bei einem Update erhalten. `docker compose down` behält sie, `docker compose down -v` löscht sie.
+- Neue Version: Dateien ersetzen und `docker compose up -d --build` erneut ausführen.
+- Die Verbindung ist unverschlüsselt (HTTP). Nur im eigenen Netz und mit Testdaten nutzen. „Link kopieren“ und „Bild kopieren“ sperren manche Browser ohne HTTPS.
+- Für den echten Betrieb: HTTPS über einen Proxy davor, `HEFF_TRUST_PROXY=1` und `HEFF_ADMIN_PASSWORD_HASH` statt des Passworts im Klartext.
+
+
 ## Kriterien-Sets (Standard-Set und Symptome des globalen Wandels)
 
 Ein Projekt nutzt eines von zwei Sets (Felder `criteriaSet` und `symptomSelection` im Projekt, gültig für alle Untersuchungsjahre):
