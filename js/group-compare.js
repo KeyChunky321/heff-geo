@@ -15,7 +15,7 @@ const make = (parent, tag, text, attributes = {}) => {
     return parent.appendChild(element);
 };
 
-const format = value => value === null ? "–" : (value > 0 ? "+" : "") + value.toLocaleString(locale(), { maximumFractionDigits: 1 });
+export const format = value => value === null ? "–" : (value > 0 ? "+" : "") + value.toLocaleString(locale(), { maximumFractionDigits: 1 });
 const mean = values => values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 const point = (index, value, total) => {
     const angle = index / total * 2 * Math.PI - Math.PI / 2;
@@ -46,7 +46,18 @@ function drawNet(chart, values, attributes) {
     });
 }
 
-function draw(chart, table, prompts, groups, criteria, showMean) {
+// Leeres Netz für drawChart (Gruppenvergleich und Ansicht einer Abgabe, js/submission-view.js)
+export function createChart(parent, description) {
+    const chart = parent.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg"));
+    chart.setAttribute("viewBox", "-330 -260 660 520");
+    chart.setAttribute("class", "compare-chart");
+    chart.setAttribute("role", "img");
+    chart.setAttribute("aria-label", description);
+    return chart;
+}
+
+// Achsen mit Nummern und die Netze der Gruppen: [{ values, color }]
+export function drawChart(chart, groups, criteria) {
     chart.replaceChildren();
     for (let value = -4; value <= 5; value++) {
         make(chart, "circle", null, { r: (value + 5) * 19, fill: "none", stroke: value === 0 ? "#555" : "#ddd", "stroke-width": value === 0 ? 2 : 1 });
@@ -58,8 +69,12 @@ function draw(chart, table, prompts, groups, criteria, showMean) {
         const label = make(chart, "text", String(i + 1), { x: tx, y: ty, "text-anchor": "middle", "dominant-baseline": "middle", "font-size": 15, fill: "currentColor" });
         make(label, "title", criterion.name);
     });
+    groups.forEach(group => drawNet(chart, group.values, { stroke: group.color }));
+}
+
+function draw(chart, table, prompts, groups, criteria, showMean) {
     const shown = groups.filter(group => group.visible);
-    shown.forEach(group => drawNet(chart, group.values, { stroke: group.color }));
+    drawChart(chart, shown, criteria);
     if (showMean) {
         drawNet(chart, criteria.map((_, i) => mean(shown.map(g => g.values[i]).filter(v => v !== null))), { stroke: "currentColor", "stroke-width": 4 });
     }
@@ -115,11 +130,7 @@ export function renderComparison(container, entries) {
     const meanInput = make(meanLabel, "input", null, { type: "checkbox" });
     make(meanLabel, "span", ` ${t("groupCompare.showMean")}`);
 
-    const chart = container.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg"));
-    chart.setAttribute("viewBox", "-330 -260 660 520");
-    chart.setAttribute("class", "compare-chart");
-    chart.setAttribute("role", "img");
-    chart.setAttribute("aria-label", t("groupCompare.overlayHint"));
+    const chart = createChart(container, t("groupCompare.overlayHint"));
     make(container, "p", t("groupCompare.ringIsZero"));
     const table = make(make(container, "div", null, { class: "compare-scroll" }), "table", null, { class: "compare-table" });
     make(container, "h4", t("groupCompare.discussionPrompts"));

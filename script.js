@@ -121,13 +121,15 @@ function updateRadar() {
         selectCriterion,
         selectedCriterionId,
         startDrag,
-        endDrag
+        endDrag,
+        { numbers: true }
     );
 
     renderRadarKey(
         document.getElementById("radar-key"),
-        selectCriterion,
-        selectedCriterionId
+        selectFromList,
+        selectedCriterionId,
+        radar.dataset.labels
     );
 
     renderTriangle(
@@ -210,6 +212,88 @@ function selectCriterion(criterionId) {
     updateAssessment();
 }
 
+// Auswahl über die Liste unter dem Diagramm: Auf schmalen Bildschirmen steht die Bewertung darunter, also dorthin springen.
+
+function selectFromList(criterionId) {
+
+    selectCriterion(criterionId);
+
+    if (window.matchMedia("(max-width: 900px)").matches) showAssessment();
+}
+
+// Zum Anfang des Bewertungsbereichs springen und den Namen des Kriteriums ansagen lassen.
+
+function showAssessment() {
+
+    const heading = assessment.querySelector("h3");
+
+    if (!heading) return;
+
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+
+    const panel = assessment.closest("section");
+    const top = panel.getBoundingClientRect().top;
+
+    // Ist der Anfang schon zu sehen, bleibt die Seite stehen.
+    if (top < 0 || top > window.innerHeight / 2) panel.scrollIntoView({ block: "start" });
+}
+
+// Blättern: voriges Kriterium, „3 von 15“, nächstes Kriterium
+
+function criterionSteps(position) {
+
+    const index = CRITERIA.findIndex(item => item.id === selectedCriterionId);
+
+    const button = (step, text) => {
+
+        const target = CRITERIA[index + step];
+
+        return `<button type="button" data-step="${step}"${target ? ` aria-label="${escapeHtml(`${text}: ${target.name}`)}"` : " disabled"}${step > 0 ? ' class="button-primary"' : ""}>${step < 0 ? "‹ " : ""}${text}${step > 0 ? " ›" : ""}</button>`;
+    };
+
+    return `
+        <nav class="criterion-steps" data-position="${position}" aria-label="${t("rating.stepThrough", { context: unitContext() })}">
+            ${button(-1, t("tour.back"))}
+            <span>${t("rating.position", { n: index + 1, total: CRITERIA.length })}</span>
+            ${button(1, t("tour.next"))}
+        </nav>`;
+}
+
+function stepCriterion(step) {
+
+    const target = CRITERIA[CRITERIA.findIndex(item => item.id === selectedCriterionId) + step];
+
+    if (!target) return;
+
+    selectCriterion(target.id);
+    showAssessment();
+}
+
+assessment.addEventListener("click", event => {
+
+    const button = event.target.closest(".criterion-steps button");
+
+    if (button) stepCriterion(Number(button.dataset.step));
+});
+
+// Wird das Diagramm schmal oder breit (Drehen des Geräts, Fenstergröße), wechselt es zwischen Nummern und Namen.
+
+let radarWidth = 0;
+
+new ResizeObserver(entries => {
+
+    const width = entries[0].contentRect.width;
+
+    if (!width || Math.abs(width - radarWidth) < 1) return;
+
+    radarWidth = width;
+
+    // Erst im nächsten Bild zeichnen: Das Zeichnen ändert die Höhe und darf den Beobachter nicht sofort wieder auslösen.
+    requestAnimationFrame(() => { if (!previewMode && !activeDrag) updateRadar(); });
+
+}).observe(radar);
+
 // Bewertungsbereich
 
 // Eigene Kategorien stammen aus dem Browser-Speicher oder aus Projektdateien:
@@ -244,6 +328,8 @@ function updateAssessment() {
 <label for="criterion-select">${t("rating.selectCriterion", { context: unitContext() })}</label>
 
         <select id="criterion-select">${criterionOptions}</select>
+
+        ${criterionSteps("top")}
 
         <p class="assessment-context">
             ${escapeHtml(criterion.id)} ·
@@ -328,6 +414,8 @@ function updateAssessment() {
             <button type="button" id="source-add">${t("home.addSource")}</button>
             <p id="source-message" class="source-message" role="status" hidden></p>
         </details>
+
+        ${criterionSteps("bottom")}
     `;
 
     document.getElementById("criterion-select")
@@ -606,7 +694,10 @@ function showPreview(timepoint, showNumbers) {
         timepoint,
         () => {},
         () => {},
-        null
+        null,
+        undefined,
+        undefined,
+        { numbers: true }
     );
 
     renderTriangle(
@@ -730,6 +821,8 @@ function refreshWorkspace() {
     updateHistoryButtons();
 
     animation?.refresh();
+
+    window.dispatchEvent(new Event("heff:workspace"));
 }
 
 // Jahresänderung: Bewertungsbereich nicht neu aufbauen (sonst geht der erste Klick danach verloren),

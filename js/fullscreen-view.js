@@ -1,3 +1,4 @@
+import { radarWithNames } from "./radar-labels.js";
 import { t } from "./t.js";
 // Vollbild-Ansicht für Diagramme (zum Beispiel für den Beamer im Unterricht).
 //
@@ -29,7 +30,7 @@ export function openFullscreenView({ svg, title, legend = null, opener = null })
 
     bar.append(heading, closeButton);
 
-    const picture = svg.cloneNode(true);
+    const picture = radarWithNames(svg).cloneNode(true);
 
     picture.removeAttribute("id");
     picture.removeAttribute("style");

@@ -2,12 +2,8 @@ import { t } from "./t.js";
 // Inhalte der Rundgänge. Schritte, deren Element auf der Seite nicht sichtbar ist
 // (zum Beispiel weil die Lehrkraft die Funktion ausgeblendet hat), werden automatisch übersprungen.
 
+// Startseite: nur das, was für die erste Bewertung nötig ist
 export const INDEX_STEPS = [
-    {
-        selector: ".site-header",
-        title: t("tourSteps.welcome"),
-        text: t("tourSteps.switchModel")
-    },
     {
         selector: ".project-settings",
         title: t("tourSteps.stepDestination"),
@@ -29,6 +25,15 @@ export const INDEX_STEPS = [
         text: t("tourSteps.helpText")
     },
     {
+        selector: ".header",
+        title: t("tourSteps.stepSave"),
+        text: t("tourSteps.saveText")
+    }
+];
+
+// Der Rest, auf Wunsch über „Weitere Funktionen zeigen“ am Ende des Rundgangs
+export const INDEX_MORE = [
+    {
         selector: "#analysis-progress",
         title: t("tourSteps.stepProgress"),
         text: t("tourSteps.progressText")
@@ -49,14 +54,14 @@ export const INDEX_STEPS = [
         text: t("tourSteps.viewsText")
     },
     {
-        selector: ".header",
-        title: t("tourSteps.stepSave"),
-        text: t("tourSteps.saveText")
-    },
-    {
         selector: ".diagram-tools",
         title: t("tourSteps.stepNetCharts"),
         text: t("tourSteps.appearanceText")
+    },
+    {
+        selector: ".site-header",
+        title: t("tourSteps.welcome"),
+        text: t("tourSteps.switchModel")
     }
 ];
 

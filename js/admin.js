@@ -4,6 +4,7 @@ import { savePdf } from "./simple-pdf.js";
 // Der Zugang ist durch ein Passwort geschützt (auf dem Server in HEFF_ADMIN_PASSWORD festgelegt).
 
 import { renderComparison } from "./group-compare.js";
+import { openSubmission } from "./submission-view.js";
 import { api, serverAvailable } from "./server-config.js";
 import { FEATURE_GROUPS, FEATURE_KEYS, PRESETS, cleanCriteriaSetting, defaultFeatures, slugify, validSlug } from "./class-features.js";
 import { SYMPTOMS, SYMPTOMS_NAME, STANDARD_NAME } from "./symptoms.js";
@@ -121,6 +122,15 @@ async function copy(text, button) {
 
 // Welche Klassenkarten geöffnet sind, bleibt beim Neuladen der Liste erhalten.
 const openCards = new Set();
+const openSubmissions = new Set();
+
+// Karten mit nicht gespeicherten Einstellungen (Adresse → Karte) und Felder mit angefangener Rückmeldung
+const dirtyCards = new Map();
+const openFeedback = new Set();
+
+window.addEventListener("beforeunload", event => {
+    if (token && (dirtyCards.size || openFeedback.size)) event.preventDefault();
+});
 
 // Kriterien-Set der Klasse (Schüler wählen, Standard-Set oder Symptome des globalen Wandels) mit Vorauswahl.
 // Die Dimensionen stehen bewusst hier und nicht in criteria.js: Dort können sie durch „Eigene Kategorien“ ersetzt sein.
@@ -263,6 +273,8 @@ function classCard(entry) {
     const article = create("article", "panel admin-class", null);
     const head = create("div", "admin-class-head", article);
 
+    article.dataset.slug = entry.slug;
+
     create("h3", null, head, entry.name);
     create("span", "muted", head, t("teacher.addressValue", { slug: entry.slug }));
 
@@ -304,6 +316,137 @@ function classCard(entry) {
     preview.target = "_blank";
     preview.rel = "noopener";
     preview.title = t("teacher.previewAsClass");
+
+    // Abgaben der Klasse (Schülerinnen und Schüler geben per Knopf eine anonyme Kopie ab)
+    // Eigener Bereich über den Einstellungen, die Anzahl steht schon im eingeklappten Zustand da.
+    const submissionsBox = create("details", "admin-submissions", article);
+    const submissionsTitle = create("summary", null, submissionsBox, t("teacher.submissionsTitle", { total: entry.submissionCount ?? 0 }));
+    const submissionsActions = create("div", "admin-actions", submissionsBox);
+    const submissionsButton = create("button", null, submissionsActions, t("teacher.refreshSubmissions"));
+    const submissionsList = create("div", "admin-submissions-list", submissionsBox);
+
+    submissionsButton.type = "button";
+
+    async function loadSubmissions() {
+
+        // Angefangene Rückmeldungen gehen beim Neuladen der Liste nicht ohne Rückfrage verloren
+        const unsaved = [...submissionsList.querySelectorAll("textarea")].filter(node => openFeedback.has(node));
+
+        if (unsaved.length && !confirm(t("teacher.discardFeedback"))) return;
+
+        unsaved.forEach(node => openFeedback.delete(node));
+        submissionsList.textContent = "";
+
+        try {
+            const { submissions } = await api(`/api/admin/classes/${entry.slug}/submissions`, { headers: auth() });
+
+            entry.submissionCount = submissions.length;
+            submissionsTitle.textContent = t("teacher.submissionsTitle", { total: submissions.length });
+
+            if (!submissions.length) { create("p", "muted", submissionsList, t("teacher.noSubmissions")); return; }
+
+            submissions.forEach((item, index) => {
+
+                const row = create("div", "admin-submission-row", submissionsList);
+                const label = item.team || t("teacher.submissionNumber", { n: index + 1 });
+
+                create("span", null, row, t("teacher.submissionSummary", { index: label, Destination: item.destination || t("teacher.destinationMissing"), timepoints: item.timepoints, locale: new Date(item.updated).toLocaleString(locale()) }));
+
+                const open = create("button", "button-primary", row, t("teacher.viewSubmission"));
+                const download = create("button", null, row, t("teacher.loadAsProject"));
+                const remove = create("button", "heff-danger", row, t("teacher.delete"));
+
+                const comment = create("textarea", null, row);
+                const send = create("button", null, row, t("teacher.saveFeedback"));
+                comment.value = item.feedback ?? "";
+                comment.maxLength = 1000;
+                comment.setAttribute("aria-label", t("teacher.feedbackTo", { index: label }));
+                comment.placeholder = t("teacher.feedbackToGroup");
+                open.type = download.type = remove.type = send.type = "button";
+                open.setAttribute("aria-label", `${t("teacher.viewSubmission")}: ${label}`);
+
+                // Speichern ist nur möglich, wenn sich die Rückmeldung geändert hat
+                const updateSend = () => {
+                    send.disabled = comment.value === (item.feedback ?? "");
+                    send.disabled ? openFeedback.delete(comment) : openFeedback.add(comment);
+                };
+
+                comment.addEventListener("input", updateSend);
+                updateSend();
+
+                open.addEventListener("click", async () => {
+                    try {
+                        const { project } = await api(`/api/admin/classes/${entry.slug}/submissions/${item.id}`, { headers: auth() });
+                        openSubmission(label, project);
+                    } catch (error) { handleError(error); }
+                });
+
+                send.addEventListener("click", async () => {
+                    try {
+                        await api(`/api/admin/classes/${entry.slug}/submissions/${item.id}`, { method: "PUT", body: { feedback: comment.value }, headers: auth() });
+                        item.feedback = comment.value;
+                        updateSend();
+                        message(t("teacher.feedbackSaved"));
+                    } catch (error) { handleError(error); }
+                });
+
+                download.addEventListener("click", async () => {
+                    try {
+                        const { project } = await api(`/api/admin/classes/${entry.slug}/submissions/${item.id}`, { headers: auth() });
+                        const blob = new Blob([JSON.stringify(project, null, 2)], { type: "application/json" });
+                        const link = document.createElement("a");
+                        link.href = URL.createObjectURL(blob);
+                        link.download = `${fileWord(t("teacher.submission"))}-${entry.slug}-${index + 1}.json`;
+                        link.click();
+                        setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+                        message(t("teacher.projectFileSaved"));
+                    } catch (error) { message(error.message, true); }
+                });
+
+                remove.addEventListener("click", async () => {
+                    if (!confirm(t("teacher.deleteThisSubmission"))) return;
+                    try {
+                        await api(`/api/admin/classes/${entry.slug}/submissions/${item.id}`, { method: "DELETE", headers: auth() });
+                        await loadSubmissions();
+                    } catch (error) { message(error.message, true); }
+                });
+            });
+
+        } catch (error) { message(error.message, true); }
+    }
+
+    submissionsButton.addEventListener("click", loadSubmissions);
+
+    submissionsBox.addEventListener("toggle", () => {
+        if (!submissionsBox.open) { openSubmissions.delete(entry.slug); return; }
+        openSubmissions.add(entry.slug);
+        if (!submissionsList.children.length) loadSubmissions();
+    });
+
+    submissionsBox.open = openSubmissions.has(entry.slug);
+
+    // Gruppenvergleich: holt alle Abgaben der Klasse und legt sie übereinander
+    const compareButton = create("button", null, submissionsActions, t("teacher.compareSubmissions"));
+    const compareBox = create("div", "admin-compare", submissionsBox);
+    compareButton.type = "button";
+    compareButton.addEventListener("click", async () => {
+        compareButton.disabled = true;
+        try {
+            const base = `/api/admin/classes/${entry.slug}/submissions`;
+            const { submissions } = await api(base, { headers: auth() });
+            const entries = [];
+            for (const [index, item] of submissions.entries()) {
+                const { project } = await api(`${base}/${item.id}`, { headers: auth() });
+                entries.push({ name: item.team || t("teacher.submissionNumber", { n: index + 1 }), project });
+            }
+            renderComparison(compareBox, entries);
+            if (!entries.length) create("p", "muted", compareBox, t("teacher.nothingToCompare"));
+        } catch (error) {
+            handleError(error);
+        } finally {
+            compareButton.disabled = false;
+        }
+    });
 
     // Alle Einstellungen in einem einklappbaren Bereich (bei vielen Klassen bleibt die Seite übersichtlich)
     const card = create("details", "admin-settings", article);
@@ -392,6 +535,15 @@ function classCard(entry) {
 
     create("p", "muted", card, t("teacher.linkExpiryHint"));
 
+    // Sprache der Klasse (leer = Schülerinnen und Schüler wählen selbst)
+    const languageLabel = create("label", null, card, t("teacher.classLanguage"));
+    const languageSelect = create("select", null, card);
+
+    languageSelect.id = `language-${entry.slug}`;
+    languageLabel.htmlFor = languageSelect.id;
+    [["", t("teacher.ownChoice")], ["de", "Deutsch"], ["en", "English"], ["es", "Español"]].forEach(([value, text]) =>
+        languageSelect.add(new Option(text, value, false, value === (entry.language ?? ""))));
+
     // Mitteilung und Rundgang
     const bannerLabel = create("label", null, card, t("teacher.classNotice"));
     const banner = create("textarea", null, card);
@@ -401,6 +553,16 @@ function classCard(entry) {
     banner.value = entry.banner ?? "";
     banner.id = `banner-${entry.slug}`;
     bannerLabel.htmlFor = banner.id;
+
+    // Materialbox: Links und kurze Quellentexte für alle mit dem Klassen-Link
+    const materialLabel = create("label", null, card, t("teacher.classMaterial"));
+    const material = create("textarea", null, card);
+
+    material.rows = 4;
+    material.maxLength = 3000;
+    material.value = entry.material ?? "";
+    material.id = `material-${entry.slug}`;
+    materialLabel.htmlFor = material.id;
 
     const tourLine = create("label", "admin-check", card);
     const tour = create("input", null, tourLine);
@@ -430,6 +592,7 @@ function classCard(entry) {
 
         try {
             newTemplate = await importProject(file.files[0]);
+            updateState();
             message(t("teacher.templateSelected", { Namen: newTemplate.destination || t("teacher.unnamed") }));
         } catch (error) {
             newTemplate = undefined;
@@ -441,132 +604,54 @@ function classCard(entry) {
     if (entry.hasTemplate) {
         const remove = create("button", null, template, t("teacher.removeTemplate"));
         remove.type = "button";
-        remove.addEventListener("click", () => { newTemplate = null; message(t("teacher.templateRemovedOnSave")); });
+        remove.addEventListener("click", () => { newTemplate = null; updateState(); message(t("teacher.templateRemovedOnSave")); });
     }
 
-    // Aktionen
-    // Sprache der Klasse (leer = Schülerinnen und Schüler wählen selbst)
-    const languageLabel = create("label", null, card, `${t("teacher.classLanguage")} `);
-    const languageSelect = create("select", null, languageLabel);
-    [["", t("teacher.ownChoice")], ["de", "Deutsch"], ["en", "English"], ["es", "Español"]].forEach(([value, text]) => languageSelect.add(new Option(text, value, false, value === (entry.language ?? ""))));
-    languageSelect.addEventListener("change", async () => {
-        try {
-            await api(`/api/admin/classes/${entry.slug}`, { method: "PUT", body: { language: languageSelect.value }, headers: auth() });
-            entry.language = languageSelect.value;
-            message(t("teacher.languageSaved"));
-        } catch (error) { handleError(error); }
-    });
-
-    // Materialbox: Links und kurze Quellentexte für alle mit dem Klassen-Link
-    const materialLabel = create("label", null, card, t("teacher.classMaterial"));
-    const material = create("textarea", null, materialLabel);
-    const materialSave = create("button", null, card, t("teacher.saveMaterial"));
-    material.rows = 4;
-    material.maxLength = 3000;
-    material.value = entry.material ?? "";
-    materialSave.type = "button";
-    materialSave.addEventListener("click", async () => {
-        try {
-            await api(`/api/admin/classes/${entry.slug}`, { method: "PUT", body: { material: material.value }, headers: auth() });
-            entry.material = material.value;
-            message(t("teacher.materialSaved"));
-        } catch (error) { handleError(error); }
-    });
-
-    // Abgaben der Klasse (Schülerinnen und Schüler geben per Knopf eine anonyme Kopie ab)
-    const submissionsBox = create("div", "admin-submissions", card);
-    const submissionsButton = create("button", null, submissionsBox, t("teacher.showSubmissions"));
-    const submissionsList = create("div", "admin-submissions-list", submissionsBox);
-
-    async function loadSubmissions() {
-
-        submissionsList.textContent = "";
-
-        try {
-            const { submissions } = await api(`/api/admin/classes/${entry.slug}/submissions`, { headers: auth() });
-
-            submissionsButton.textContent = t("teacher.refreshSubmissions", { submissions: submissions.length });
-
-            if (!submissions.length) { create("p", "muted", submissionsList, t("teacher.noSubmissions")); return; }
-
-            submissions.forEach((item, index) => {
-
-                const row = create("div", "admin-submission-row", submissionsList);
-
-                create("span", null, row, t("teacher.submissionSummary", { index: item.team || t("teacher.submissionNumber", { n: index + 1 }), Destination: item.destination || t("teacher.destinationMissing"), timepoints: item.timepoints, locale: new Date(item.updated).toLocaleString(locale()) }));
-
-                const download = create("button", null, row, t("teacher.loadAsProject"));
-                const remove = create("button", "heff-danger", row, t("teacher.delete"));
-
-                const comment = create("textarea", null, row);
-                const send = create("button", null, row, t("teacher.saveFeedback"));
-                comment.value = item.feedback ?? "";
-                comment.maxLength = 1000;
-                comment.setAttribute("aria-label", t("teacher.feedbackTo", { index: item.team || t("teacher.submissionNumber", { n: index + 1 }) }));
-                comment.placeholder = t("teacher.feedbackToGroup");
-                send.type = "button";
-                send.addEventListener("click", async () => {
-                    try {
-                        await api(`/api/admin/classes/${entry.slug}/submissions/${item.id}`, { method: "PUT", body: { feedback: comment.value }, headers: auth() });
-                        message(t("teacher.feedbackSaved"));
-                    } catch (error) { handleError(error); }
-                });
-
-                download.addEventListener("click", async () => {
-                    try {
-                        const { project } = await api(`/api/admin/classes/${entry.slug}/submissions/${item.id}`, { headers: auth() });
-                        const blob = new Blob([JSON.stringify(project, null, 2)], { type: "application/json" });
-                        const link = document.createElement("a");
-                        link.href = URL.createObjectURL(blob);
-                        link.download = `${fileWord(t("teacher.submission"))}-${entry.slug}-${index + 1}.json`;
-                        link.click();
-                        setTimeout(() => URL.revokeObjectURL(link.href), 2000);
-                        message(t("teacher.projectFileSaved"));
-                    } catch (error) { message(error.message, true); }
-                });
-
-                remove.addEventListener("click", async () => {
-                    if (!confirm(t("teacher.deleteThisSubmission"))) return;
-                    try {
-                        await api(`/api/admin/classes/${entry.slug}/submissions/${item.id}`, { method: "DELETE", headers: auth() });
-                        await loadSubmissions();
-                    } catch (error) { message(error.message, true); }
-                });
-            });
-
-        } catch (error) { message(error.message, true); }
-    }
-
-    submissionsButton.addEventListener("click", loadSubmissions);
-
-
-    // Gruppenvergleich: holt alle Abgaben der Klasse und legt sie übereinander
-    const compareButton = create("button", null, submissionsBox, t("teacher.compareSubmissions"));
-    const compareBox = create("div", "admin-compare", submissionsBox);
-    compareButton.type = "button";
-    compareButton.addEventListener("click", async () => {
-        compareButton.disabled = true;
-        try {
-            const base = `/api/admin/classes/${entry.slug}/submissions`;
-            const { submissions } = await api(base, { headers: auth() });
-            const entries = [];
-            for (const [index, item] of submissions.entries()) {
-                const { project } = await api(`${base}/${item.id}`, { headers: auth() });
-                entries.push({ name: item.team || t("teacher.submissionNumber", { n: index + 1 }), project });
-            }
-            renderComparison(compareBox, entries);
-            if (!entries.length) create("p", "muted", compareBox, t("teacher.nothingToCompare"));
-        } catch (error) {
-            handleError(error);
-        } finally {
-            compareButton.disabled = false;
-        }
-    });
-
-    const actions = create("div", "admin-actions", card);
-    const save = create("button", "button-primary", actions, t("teacher.save"));
+    // Ein Knopf speichert alle Einstellungen der Klasse. Die Leiste bleibt beim Scrollen sichtbar und nennt offene Änderungen.
+    const saveBar = create("div", "admin-save-bar", card);
+    const save = create("button", "button-primary admin-save", saveBar, t("teacher.saveSettings"));
+    const state = create("span", "admin-save-state", saveBar);
+    const actions = create("div", "admin-actions admin-class-actions", card);
     const duplicate = create("button", null, actions, t("teacher.duplicateClass"));
     const del = create("button", "heff-danger", actions, t("teacher.deleteClass"));
+
+    state.setAttribute("role", "status");
+
+    const settings = () => {
+
+        const { criteriaSet, symptomPreselection } = setSection.read();
+
+        return {
+            criteriaSet,
+            symptomPreselection,
+            name: name.value,
+            active: active.checked,
+            expires: expires.value || null,
+            features: Object.fromEntries(FEATURE_KEYS.map(key => [key, boxes.get(key).checked])),
+            banner: banner.value,
+            language: languageSelect.value,
+            material: material.value,
+            tourAuto: tour.checked
+        };
+    };
+
+    const saved = JSON.stringify(settings());
+    const isDirty = () => newTemplate !== undefined || JSON.stringify(settings()) !== saved;
+
+    function updateState() {
+
+        const dirty = isDirty();
+
+        state.textContent = dirty ? t("teacher.unsavedChanges") : t("teacher.everythingSaved");
+        saveBar.classList.toggle("is-dirty", dirty);
+        dirty ? dirtyCards.set(entry.slug, article) : dirtyCards.delete(entry.slug);
+    }
+
+    // Auch Knöpfe wie „Einsteiger“ oder „Alle“ ändern Werte, deshalb zusätzlich nach jedem Klick prüfen
+    ["input", "change", "click"].forEach(type => card.addEventListener(type, () => setTimeout(updateState)));
+
+    dirtyCards.delete(entry.slug);
+    updateState();
 
     save.type = duplicate.type = del.type = "button";
 
@@ -587,25 +672,24 @@ function classCard(entry) {
             if (!ok) return;
         }
 
-        const body = {
-            criteriaSet: setValues.criteriaSet,
-            symptomPreselection: setValues.symptomPreselection,
-            name: name.value,
-            active: active.checked,
-            expires: expires.value || null,
-            features: Object.fromEntries(FEATURE_KEYS.map(key => [key, boxes.get(key).checked])),
-            banner: banner.value,
-            tourAuto: tour.checked
-        };
+        const body = settings();
 
         if (newTemplate !== undefined) body.template = newTemplate;
 
         save.disabled = true;
 
         try {
-            await api(`/api/admin/classes/${entry.slug}`, { method: "PUT", body, headers: auth() });
-            message(t("teacher.classSaved", { entry: entry.name }));
-            await loadClasses();
+            const { class: updated } = await api(`/api/admin/classes/${entry.slug}`, { method: "PUT", body, headers: auth() });
+
+            // Nur diese Karte neu aufbauen: Angefangene Änderungen an anderen Klassen bleiben stehen
+            dirtyCards.delete(entry.slug);
+
+            const fresh = classCard(updated);
+
+            article.replaceWith(fresh);
+            fresh.querySelector(".admin-submissions").replaceWith(submissionsBox);    // samt angefangener Rückmeldung
+            fresh.querySelector(".admin-save")?.focus({ preventScroll: true });
+            message(t("teacher.classSaved", { entry: updated.name }));
         } catch (error) {
             handleError(error);
         }
@@ -639,6 +723,7 @@ function classCard(entry) {
 
         try {
             await api(`/api/admin/classes/${entry.slug}`, { method: "DELETE", headers: auth() });
+            dirtyCards.delete(entry.slug);
             message(t("teacher.classDeleted", { entry: entry.name }));
             await loadClasses();
         } catch (error) {
@@ -667,7 +752,11 @@ async function loadClasses() {
 
         show("panel");
 
-        $("admin-classes").replaceChildren(...classes.map(classCard));
+        // Karten mit ungespeicherten Eingaben bleiben stehen, alle anderen werden neu aufgebaut
+        const started = slug => dirtyCards.get(slug) ?? [...openFeedback].map(node => node.closest(".admin-class")).find(card => card?.dataset.slug === slug);
+
+        $("admin-classes").replaceChildren(...classes.map(entry => started(entry.slug) ?? classCard(entry)));
+        openFeedback.forEach(node => { if (!node.isConnected) openFeedback.delete(node); });
         $("admin-empty").hidden = classes.length > 0;
 
         await Promise.all([loadStatus(), loadRooms()]);
@@ -849,6 +938,8 @@ async function restore(file) {
 
     try {
 
+        if ($("admin-restore-overwrite").checked) dirtyCards.clear();
+
         const result = await api("/api/admin/import", { method: "POST", body: { ...data, overwrite: $("admin-restore-overwrite").checked }, headers: auth() });
         const parts = [t("teacher.classesRestored", { restored: result.imported })];
 
@@ -943,7 +1034,7 @@ $("admin-insecure").hidden = location.protocol === "https:" || local;
 if (!(await serverAvailable())) {
 
     show("none");
-    message(t("teacher.noServer"), true);
+    $("admin-no-server").hidden = false;
 
 } else if (token) {
 

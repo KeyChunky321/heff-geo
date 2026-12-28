@@ -31,8 +31,9 @@ export const BACKGROUND = [
     { file: "grenzen.html", get name() { return t("pages.limits.name"); }, get description() { return t("pages.limits.description"); } }
 ];
 
-// Fußbereich: Unterstützung und rechtliche Angaben.
+// Fußbereich: Angebot für Lehrkräfte, Unterstützung und rechtliche Angaben.
 export const FOOTER_LINKS = [
+    { file: "lehrkraefte.html", get name() { return t("pages.teachers.name"); } },
     { file: "support.html", get name() { return t("pages.support.name"); } },
     { file: "impressum.html", get name() { return t("pages.imprint.name"); } },
     { file: "datenschutz.html", get name() { return t("pages.privacy.name"); } }

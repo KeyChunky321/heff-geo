@@ -101,9 +101,32 @@
 .admin-main .admin-link-row a.admin-preview:hover { filter: brightness(1.08); }
 
 /* Meldungen immer sichtbar: fest am unteren Rand */
-#admin-message { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 1000; max-width: min(720px, calc(100vw - 24px)); box-shadow: 0 6px 24px rgba(0,0,0,.25); cursor: pointer; }
+#admin-message { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 1000; max-width: min(720px, calc(100vw - 24px)); box-shadow: 0 6px 24px rgba(0,0,0,.25); cursor: pointer; }
 #admin-message[hidden] { display: none; }
 
-.admin-submissions { margin: 12px 0; }
-.admin-submission-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #E2E8F0; }
+.admin-submissions { margin-top: 12px; border-top: 1px solid var(--border, #E1E5EB); padding-top: 10px; }
+.admin-submissions > summary, .admin-technology > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.admin-submissions > .admin-actions { margin: 4px 0 8px; }
+.admin-submission-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 0; border-bottom: 1px solid #E2E8F0; }
+.admin-main .admin-submission-row button { margin: 0; }
+.admin-submission-row textarea { min-height: 60px; }
+.admin-technology .admin-status { margin-top: 8px; }
+
+/* Speichern: bleibt am unteren Rand der Einstellungen sichtbar */
+.admin-save-bar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 16px; padding: 10px 0; background: #FFFFFF; border-top: 1px solid var(--border, #E1E5EB); }
+.admin-main .admin-save-bar button { margin: 0; }
+.admin-save-state { color: var(--muted); font-size: 14px; }
+.admin-save-bar.is-dirty .admin-save-state { color: #7A4B00; font-weight: 600; }
+.admin-class-actions { margin-top: 8px; }
+
+/* Abgabe ansehen (js/submission-view.js) */
+.submission-dialog { width: min(1100px, 96vw); max-width: none; max-height: 92vh; }
+.submission-body { overflow-wrap: anywhere; }
+.submission-year { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
+.submission-year select { width: auto; }
+.submission-dialog .compare-chart { max-width: 560px; }
+.submission-dialog .compare-table { min-width: 820px; }
+.submission-dialog .compare-table td { vertical-align: top; white-space: pre-line; }
+.submission-dialog .compare-table th[scope="row"] { width: 20%; vertical-align: top; }
+.submission-score { font-weight: 700; font-variant-numeric: tabular-nums; }
 .admin-submission-row span { flex: 1 1 260px; }

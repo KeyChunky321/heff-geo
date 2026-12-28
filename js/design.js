@@ -21,7 +21,7 @@ const iconFor = labelMap([
     ["reset", ["home.resetProject"]],
     ["info", ["classes.ratingHelp", "design.openRatingHelp"]],
     ["pin", ["classes.myDestinations", "destinations.compareSelectedDestinations"]],
-    ["save", ["graphics.saveAndReload", "graphics.saveVideo", "groupCompare.saveAsPdf", "home.saveProject", "netChart.saveCharts", "presentation.saveAsDeck", "projectFiles.saveAnalysis", "teacher.save", "teacher.saveFeedback", "teacher.saveMaterial", "teacher.saveQrSvg"]],
+    ["save", ["graphics.saveAndReload", "graphics.saveVideo", "groupCompare.saveAsPdf", "home.saveProject", "netChart.saveCharts", "presentation.saveAsDeck", "projectFiles.saveAnalysis", "teacher.saveSettings", "teacher.saveFeedback", "teacher.saveQrSvg"]],
     ["download", ["classes.featurePdfExport", "classes.featureGraphicExport", "graphicExport.exportAnalysis", "graphics.downloadZipFile", "graphics.exportAnimation", "graphics.exportGraphic", "infoPages.downloadGuide", "netChart.exportThisChart", "pdf.exportComparison"]],
     ["plus", ["graphics.addCategory", "graphics.addGroup", "timeline.add"]],
     ["trash", ["graphics.remove", "graphics.removeGroup", "netChart.deleteSelected", "sharing.deleteOnServer", "teacher.delete", "teacher.deleteClass", "teacher.deleteShare", "teacher.removeTemplate", "timeline.delete"]],

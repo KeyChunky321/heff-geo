@@ -52,7 +52,8 @@ export const buildGuide = t => ({
                         t("guide.analyseErstellen.blocks.3.items.3"),
                         t("guide.analyseErstellen.blocks.3.items.4"),
                         t("guide.analyseErstellen.blocks.3.items.5"),
-                        t("guide.analyseErstellen.blocks.3.items.6")
+                        t("guide.analyseErstellen.blocks.3.items.6"),
+                        t("guide.analyseErstellen.blocks.3.items.7")
                     ]
                 }
             ]

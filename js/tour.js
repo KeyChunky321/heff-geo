@@ -5,7 +5,9 @@
 // Escape beendet den Rundgang. Wer ihn gesehen oder übersprungen hat, bekommt ihn nicht mehr
 // automatisch; über „Rundgang starten“ lässt er sich jederzeit wiederholen.
 //
-//   initTour({ key: "index", steps: [{ selector, title, text }] })
+//   initTour({ key: "index", steps: [{ selector, title, text }], more: [...] })
+//
+// more: weitere Schritte, die erst nach „Weitere Funktionen zeigen“ im letzten Schritt folgen.
 
 import { classReady } from "./class-config.js";
 import { t } from "./t.js";
@@ -35,11 +37,13 @@ function resolve(step) {
     return rect.width > 0 && rect.height > 0 ? element : null;
 }
 
-export function startTour({ key, steps, onFinish } = {}) {
+export function startTour({ key, steps, more = [], onFinish } = {}) {
 
     // Nur Schritte, deren Element gerade sichtbar ist
 
-    const active = steps.map(step => ({ ...step, element: resolve(step) })).filter(step => step.element);
+    const visible = list => list.map(step => ({ ...step, element: resolve(step) })).filter(step => step.element);
+    const active = visible(steps);
+    let further = visible(more);
 
     if (!active.length) return;
 
@@ -71,10 +75,11 @@ export function startTour({ key, steps, onFinish } = {}) {
     const text = create("p", "tour-text", card);
     const actions = create("div", "tour-actions", card);
     const skip = create("button", "tour-skip", actions, t("tour.skip"));
+    const showMore = create("button", "tour-more", actions, t("tour.showMore"));
     const back = create("button", "tour-back", actions, t("tour.back"));
     const next = create("button", "tour-next", actions, t("tour.next"));
 
-    [skip, back, next].forEach(button => { button.type = "button"; });
+    [skip, showMore, back, next].forEach(button => { button.type = "button"; });
 
     let index = 0;
 
@@ -142,6 +147,7 @@ export function startTour({ key, steps, onFinish } = {}) {
         back.hidden = index === 0;
         next.textContent = index === active.length - 1 ? t("tour.done") : t("tour.next");
         skip.hidden = index === active.length - 1;
+        showMore.hidden = index < active.length - 1 || !further.length;
 
         live.textContent = `${counter.textContent}: ${step.title}. ${step.text}`;
 
@@ -192,6 +198,11 @@ export function startTour({ key, steps, onFinish } = {}) {
     next.addEventListener("click", advance);
     back.addEventListener("click", () => show(index - 1));
     skip.addEventListener("click", () => finish(false));
+    showMore.addEventListener("click", () => {
+        active.push(...further);
+        further = [];
+        show(index + 1);
+    });
 
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
@@ -202,9 +213,9 @@ export function startTour({ key, steps, onFinish } = {}) {
 
 // Beim ersten Besuch automatisch starten; Schaltflächen mit data-tour-start wiederholen den Rundgang.
 
-export function initTour({ key, steps, auto = true }) {
+export function initTour({ key, steps, more, auto = true }) {
 
-    const run = () => startTour({ key, steps });
+    const run = () => startTour({ key, steps, more });
 
     document.querySelectorAll("[data-tour-start]").forEach(button => button.addEventListener("click", run));
 

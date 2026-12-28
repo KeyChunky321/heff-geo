@@ -21,6 +21,27 @@ export const DENSE_LABELS = 18;
 // Unter dieser Breite (in Pixeln) zeigt ein Diagramm mit vielen Achsen nur die Kennungen.
 const COMPACT_WIDTH = 640;
 
+// Bis 18 Achsen: Unter dieser Breite wären die Namen am Diagramm unleserlich klein. Auf der Startseite stehen dann
+// Nummern in lesbarer Größe am Diagramm und die Namen in der Liste darunter (renderRadarKey).
+const NUMBERS_WIDTH = 520;
+
+const NUMBER_PIXELS = 14;
+
+// Letzte Zeichnung je Diagramm, damit Vollbild und Export sie mit Namen wiederholen können (js/radar-labels.js)
+const drawn = new WeakMap();
+
+// Dieselbe Bewertung in ein anderes SVG zeichnen (dort ohne Breitenmessung, also immer mit Namen).
+export function redrawRadar(from, to) {
+
+    const last = drawn.get(from);
+
+    if (!last) return false;
+
+    renderRadar(to, last.timepoint, () => {}, () => {}, last.selectedId);
+
+    return true;
+}
+
 // Gemessene Breite des Diagramms in Pixeln (0, wenn es nicht angezeigt wird, etwa beim Rendern fürs PDF).
 function renderedWidth(svg) {
 
@@ -92,9 +113,14 @@ function getPoint(index, value = 0) {
 
 // Kennungsliste unter dem Diagramm: Kennung und vollständiger Name, ein Klick wählt das Symptom aus.
 // Erscheint nur bei vielen Achsen (dort stehen am Diagramm nur Kennungen oder Kurznamen) und merkt sich, ob sie geöffnet war.
-export function renderRadarKey(host, onSelect = () => {}, selectedId = null) {
+// labels = "numbers" (schmaler Bildschirm, wenige Achsen): kurze Liste mit Nummern in zwei Spalten.
+export function renderRadarKey(host, onSelect = () => {}, selectedId = null, labels = "") {
 
     if (!host) return;
+
+    if (labels === "numbers") return renderNumberKey(host, onSelect, selectedId);
+
+    delete host.dataset.labels;
 
     // Beim ersten Zeichnen auf dem Smartphone aufgeklappt: Dort sind die Beschriftungen im Diagramm zu klein zum Lesen.
     const hadList = !!host.querySelector("details");
@@ -155,6 +181,39 @@ export function renderRadarKey(host, onSelect = () => {}, selectedId = null) {
     host.appendChild(details);
 }
 
+function renderNumberKey(host, onSelect, selectedId) {
+
+    const list = document.createElement("ol");
+
+    host.dataset.labels = "numbers";
+    host.hidden = false;
+    list.setAttribute("aria-label", tr("rating.numbersAndNames"));
+
+    CRITERIA.forEach((item, index) => {
+
+        const entry = document.createElement("li");
+        const button = document.createElement("button");
+        const number = document.createElement("strong");
+        const color = DIMENSIONS.find(dimension => dimension.id === item.dimension)?.color;
+
+        button.type = "button";
+        button.dataset.criterion = item.id;
+        button.title = item.name;
+        button.setAttribute("aria-current", String(item.id === selectedId));
+
+        number.textContent = index + 1;
+        number.style.color = readableColor(color);
+
+        button.append(number, " " + (SHORT_LABELS[item.id]?.join(" ") || item.short || item.name));
+        button.addEventListener("click", () => onSelect(item.id));
+
+        entry.appendChild(button);
+        list.appendChild(entry);
+    });
+
+    host.replaceChildren(list);
+}
+
 export function renderRadar(
 
     svg,
@@ -163,11 +222,13 @@ export function renderRadar(
     onSelect,
     selectedId,
     onDragStart = () => {},
-    onDragEnd = () => {}
+    onDragEnd = () => {},
+    { numbers = false } = {}
 
 ) {
 
     svg.replaceChildren();
+    drawn.set(svg, { timepoint, selectedId });
 
     // Beschreibung für Screenreader: alle Kriterien mit ihrer Bewertung als Text
 
@@ -194,13 +255,14 @@ export function renderRadar(
     const width = renderedWidth(svg);
     const compact = dense && width > 0 && width < COMPACT_WIDTH;
     const compactSize = compact ? Math.min(44, Math.round(10 / (width / 900))) : 0;
+    const numbered = numbers && !dense && width > 0 && width < NUMBERS_WIDTH;
 
     svg.setAttribute(
         "viewBox",
-        compact ? "-50 -50 900 900" : dense ? "-285 -185 1370 1170" : "-135 -75 1070 950"
+        compact || numbered ? "-50 -50 900 900" : dense ? "-285 -185 1370 1170" : "-135 -75 1070 950"
     );
 
-    svg.dataset.labels = compact ? "codes" : dense ? "dense" : "full";
+    svg.dataset.labels = numbered ? "numbers" : compact ? "codes" : dense ? "dense" : "full";
 
     // Nachhaltigkeitsdimensionen
 
@@ -299,6 +361,33 @@ export function renderRadar(
 
             "stroke-width": s.axisWidth
         }));
+
+        // Schmaler Bildschirm: Nummer am Ende der Achse, der Name steht in der Liste unter dem Diagramm.
+        if (numbered) {
+
+            const number = element("text", {
+                x: CENTER + 412 * Math.cos(angle),
+                y: CENTER + 412 * Math.sin(angle),
+                "text-anchor": "middle",
+                "dominant-baseline": "central",
+                "font-size": Math.min(56, Math.round(NUMBER_PIXELS / (width / 900))),
+                "font-weight": 700,
+                fill: readableColor(s["dim_" + dimension.id] ?? dimension.color),
+                cursor: "pointer",
+                "data-improved": "true",
+                "data-criterion": criterion.id
+            });
+
+            const numberTitle = element("title");
+
+            number.textContent = index + 1;
+            numberTitle.textContent = criterion.name;
+            number.append(numberTitle);
+            number.addEventListener("click", () => onSelect(criterion.id));
+            svg.appendChild(number);
+
+            return;
+        }
 
         // Viele Achsen (zum Beispiel ausgewählte Symptome): Kennung und Kurzname radial, klein und lesbar.
         // data-improved: js/labels.js lässt diese Beschriftung unverändert.

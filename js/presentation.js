@@ -27,6 +27,7 @@ import {
 } from "./model.js";
 
 import { downloadSlidesPdf } from "./presentation-pdf.js";
+import { openShow } from "./presentation-show.js";
 import { t } from "./t.js";
 
 const SVG_NS =
@@ -180,12 +181,17 @@ view.innerHTML = `
         <hr class="presentation-divider">
 
         <div class="presentation-export">
+            <button id="presentation-start" type="button" class="button-primary">
+                ${t("presentation.startShow")}
+            </button>
             <button id="presentation-pdf" type="button">
                 ${t("presentation.saveAsDeck")}
             </button>
             <span id="presentation-pdf-status"
                   role="status"></span>
         </div>
+
+        <p class="presentation-hint">${t("presentation.showHint")}</p>
 
         <label class="presentation-checkbox">
 
@@ -1343,6 +1349,39 @@ yearSelect.addEventListener("change", () => {
     });
 });
 
+// Kriterien mit Anmerkungen, wie sie die Vorschau zeigt (für Vortrag und Foliensatz)
+
+function selectedEntries(timepoint) {
+
+    return selectionSelect.value === "none" ? [] : CRITERIA
+        .filter(criterion => selectionSelect.value === "auto" || selectedCriteria.has(criterion.id))
+        .map(criterion => ({
+            criterion,
+            value: timepoint.assessments[criterion.id].value,
+            color: DIMENSIONS.find(item => item.id === criterion.dimension).color,
+            notes: getNotes(criterion.id)
+        }))
+        .filter(entry => entry.notes.length > 0);
+}
+
+// Vortrag für den Beamer: ein Kriterium pro Ansicht (js/presentation-show.js)
+
+view.querySelector("#presentation-start").addEventListener("click", event => {
+
+    const timepoint = getTimepoint();
+
+    if (!timepoint) return;
+
+    openShow({
+        title: title.textContent,
+        subtitle: subtitle.textContent,
+        timepoint,
+        entries: selectedEntries(timepoint),
+        triangle: triangleCheckbox.checked ? triangle : null,
+        opener: event.currentTarget
+    });
+});
+
 // Foliensatz als PDF: gleiche Auswahl wie die Vorschau (Jahr, Anmerkungen, Dreieck)
 
 view.querySelector("#presentation-pdf").addEventListener("click", async event => {
@@ -1358,19 +1397,10 @@ view.querySelector("#presentation-pdf").addEventListener("click", async event =>
 
     try {
 
-        const entries = selectionSelect.value === "none" ? [] : CRITERIA
-            .filter(criterion => selectionSelect.value === "auto" || selectedCriteria.has(criterion.id))
-            .map(criterion => ({
-                criterion,
-                value: timepoint.assessments[criterion.id].value,
-                notes: getNotes(criterion.id)
-            }))
-            .filter(entry => entry.notes.length > 0);
-
         await downloadSlidesPdf({
             project,
             timepoint,
-            entries,
+            entries: selectedEntries(timepoint),
             showTriangle: triangleCheckbox.checked
         });
 

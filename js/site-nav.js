@@ -5,6 +5,7 @@
 //   Werkzeuge:  Standardmodell · Individualmodell · Eigene Netzdiagramme
 //   Hilfe:      Anleitung
 //   Hintergrund (Aufklappmenü): Über das Modell · Methodik · Kriterien · Grenzen
+//   Sprachwahl  (Aufklappmenü): ganz rechts, auf kleinen Bildschirmen oben im Menü (js/page-language.js)
 // Auf kleinen Bildschirmen öffnet die Schaltfläche „Menü“ dieselbe Navigation als Liste.
 
 import {
@@ -15,6 +16,7 @@ import {
     currentFile
 } from "./site-map.js";
 import { t } from "./t.js";
+import { createLanguageMenu } from "./page-language.js";
 
 import { PAGE_FEATURES } from "./class-features.js";
 
@@ -154,6 +156,10 @@ function buildHeader() {
 
     nav.append(tools, help, background);
 
+    const languageMenu = createLanguageMenu();
+
+    if (languageMenu) nav.append(languageMenu);
+
     inner.append(brand, toggle, nav);
     header.append(inner);
 
@@ -289,4 +295,3 @@ mount();
 
 // Klassen-Einstellungen der Lehrkraft (blendet Funktionen aus, falls eine Klasse gewählt ist)
 import "./class-config.js";
-import "./page-language.js";

@@ -11,6 +11,7 @@
     "check": "node tools/check-i18n.mjs && node tools/check-site.mjs && node tools/check-guide-pdf.mjs && node tools/test-core.mjs",
     "check:release": "node tools/check-i18n.mjs && node tools/check-site.mjs --strict && node tools/check-guide-pdf.mjs && node tools/test-core.mjs",
     "build:guide": "node tools/build-guide-pdf.mjs",
+    "build:material": "node tools/build-material-pdf.mjs",
     "build:site": "node tools/build-site.mjs",
     "check:guide": "node tools/check-guide-pdf.mjs"
   },

@@ -87,6 +87,7 @@ function banner(config) {
         const status = document.createElement("span");
 
         submit.type = "button";
+        submit.className = "class-submit button-primary";
         submit.textContent = t("classes.submitToTeacher");
         status.setAttribute("role", "status");
 

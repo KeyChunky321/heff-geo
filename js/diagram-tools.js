@@ -5,6 +5,7 @@ import { fileWord } from "./locale.js";
 import { CRITERIA, DIMENSIONS } from "./criteria.js";
 import { peekProject } from "./storage.js";
 import { loadIndividualProject } from "./individual/individual-storage.js";
+import { radarWithNames } from "./radar-labels.js";
 import { DEFAULTS, getStyle, setStyle, resetStyle } from "./diagram-settings.js";
 import { createGraphic, createDevelopmentGraphic, sortedPoints } from "./pdf-report.js";
 import { createZip } from "./zip-writer.js";
@@ -141,7 +142,8 @@ function svgSize(svg) {
     return { x: 0, y: 0, w: rect.width, h: rect.height };
 }
 
-function prepare(svg, { title, transparent }) {
+function prepare(original, { title, transparent }) {
+    const svg = radarWithNames(original);
     const clone = svg.cloneNode(true);
     const { x, y, w, h } = svgSize(svg);
     const top = title ? 70 : 0;

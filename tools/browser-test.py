@@ -22,7 +22,7 @@ except ImportError as missing:
     sys.exit(f"Fehlendes Python-Paket ({missing.name}). Bitte installieren:  pip install playwright pypdf  und  playwright install chromium")
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = ["index", "diagramm", "anleitung", "ueber-das-modell", "methodik", "kriterien", "grenzen", "support", "impressum", "datenschutz"]
+PAGES = ["index", "diagramm", "anleitung", "ueber-das-modell", "methodik", "kriterien", "grenzen", "lehrkraefte", "support", "impressum", "datenschutz"]
 IDS = ["E1", "E2", "E3", "E4", "E5", "O1", "O2", "O3", "O4", "O5", "S1", "S2", "S3", "S4", "S5"]
 VIEWPORTS = {"desktop": (1400, 900), "tablet": (820, 1180), "phone": (390, 844)}
 
@@ -352,12 +352,20 @@ def test_tour(browser, base):
         if steps % 2: page.mouse.click(5, 5)
         else: page.click(".tour-next")
         page.wait_for_timeout(350); steps += 1
-    check("Rundgang: alle Schritte durchlaufen", steps >= 8, str(steps))
+    check("Rundgang: fünf Schritte zum Einstieg", steps == 5, str(steps))
     check("Rundgang: danach als gesehen gemerkt", page.evaluate("localStorage.getItem('heff-tour-index')") == "done")
     page.reload(); page.wait_for_timeout(2500)
     check("Rundgang startet nicht erneut", page.locator(".tour-card").count() == 0)
     page.click("[data-tour-start]"); page.wait_for_timeout(500)
     check("Rundgang lässt sich wiederholen", page.locator(".tour-card").count() == 1)
+    for _ in range(4):
+        page.click(".tour-next"); page.wait_for_timeout(200)
+    page.click(".tour-more"); page.wait_for_timeout(300)
+    steps = 0
+    while page.locator(".tour-card").count() and steps < 20:
+        page.click(".tour-next"); page.wait_for_timeout(200); steps += 1
+    check("Rundgang: „Weitere Funktionen zeigen“ setzt ihn fort", 4 <= steps <= 8, str(steps))
+    page.click("[data-tour-start]"); page.wait_for_timeout(500)
     page.keyboard.press("Escape"); page.wait_for_timeout(200)
     check("Rundgang: Escape beendet ihn", page.locator(".tour-root").count() == 0)
     check("Konsole ohne Fehler (Rundgang)", not page.errors, str(page.errors[:2]))
@@ -537,7 +545,7 @@ def test_admin_and_classes(browser, base):
     template = Path(tempfile.mkdtemp()) / "vorlage.json"
     template.write_text(json.dumps({**PROJECT, "destination": "Vorlagen-Destination"}), encoding="utf-8")
     card.locator("input[type=file]").set_input_files(str(template)); page.wait_for_timeout(400)
-    card.get_by_role("button", name="Speichern", exact=True).click(); page.wait_for_timeout(800)
+    card.get_by_role("button", name="Einstellungen speichern", exact=True).click(); page.wait_for_timeout(800)
     check("Lehrer-Bereich: Einstellungen gespeichert", "gespeichert" in page.inner_text("#admin-message"), page.inner_text("#admin-message"))
     check("Lehrer-Bereich: Link zum Teilen angezeigt", page.locator("#admin-classes article input[readonly]").first.input_value().endswith("/k/klasse-7a-test"))
     ctx.close()
@@ -583,13 +591,13 @@ def test_teacher_area(browser, base):
     """Lehrkräfte-Bereich: Seiten ausblenden, pausieren, duplizieren, Freigaben, Abmelden (mit Widerruf des Tokens)."""
     ctx, page = context(browser, filled=False)
     admin_login(page, base)
-    check("Lehrer-Bereich: Zustand des Servers wird angezeigt", "Klassen" in page.inner_text("#admin-status"))
+    check("Lehrer-Bereich: Zustand des Servers wird angezeigt", "Klassen" in page.text_content("#admin-status"))
     page.fill("#admin-class-name", "Seiten-Test"); page.select_option("#admin-class-preset", "Alles anzeigen"); page.click("#admin-create"); page.wait_for_selector("#admin-classes article")
     card = page.locator("#admin-classes article").filter(has_text="Seiten-Test").first
     open_features(card)
     for label in ("Seite „Methodik“", "Eigene Netzdiagramme (Seite)"):
         card.get_by_label(label, exact=True).uncheck()
-    card.get_by_role("button", name="Speichern", exact=True).click(); page.wait_for_timeout(800)
+    card.get_by_role("button", name="Einstellungen speichern", exact=True).click(); page.wait_for_timeout(800)
     check("Lehrer-Bereich: Seiten-Schalter gespeichert", "gespeichert" in page.inner_text("#admin-message"), page.inner_text("#admin-message"))
     check("Lehrer-Bereich: Klasse zeigt Status „aktiv“", "aktiv" in page.locator("#admin-classes article").filter(has_text="Seiten-Test").first.inner_text())
 
@@ -620,7 +628,7 @@ def test_teacher_area(browser, base):
     # Pausieren: Schüler arbeiten normal weiter und sehen einen Hinweis
     card = page.locator("#admin-classes article").filter(has_text="Seiten-Test").first
     card.get_by_label("Link ist aktiv", exact=False).uncheck()
-    card.get_by_role("button", name="Speichern", exact=True).click(); page.wait_for_timeout(800)
+    card.get_by_role("button", name="Einstellungen speichern", exact=True).click(); page.wait_for_timeout(800)
     check("Lehrer-Bereich: pausierte Klasse ist gekennzeichnet", "pausiert" in page.locator("#admin-classes article").filter(has_text="Seiten-Test").first.inner_text())
     p_ctx, paused = context(browser, filled=False)
     paused.goto(f"{base}/index.html?klasse=seiten-test"); paused.wait_for_selector("#radar circle"); paused.wait_for_timeout(1200)
@@ -813,7 +821,7 @@ def test_teacher_setup(browser, base):
     admin_login(page, base)
     check("Lehrer-Bereich: „Einsteiger“ ist beim Anlegen vorgewählt", page.locator("#admin-class-preset").input_value() == "Einsteiger")
     check("Lehrer-Bereich: Anlegen in drei Schritten sichtbar", all(text in page.inner_text("#admin-new-title + p + h3, #admin-panel") for text in ("1. Name und Adresse", "2. Kriterien-Set", "3. Sichtbare Funktionen")))
-    check("Lehrer-Bereich: Passwort-Hinweis nennt den Weg zum Hash", "hash-password" in page.inner_text("#admin-status"), page.inner_text("#admin-status")[:300])
+    check("Lehrer-Bereich: Passwort-Hinweis nennt den Weg zum Hash", "hash-password" in page.text_content("#admin-status"), page.text_content("#admin-status")[:300])
 
     # Standard: Schüler wählen, Einsteiger
     page.fill("#admin-class-name", "Standard-Anlage"); page.click("#admin-create"); page.wait_for_selector("#admin-classes article")
@@ -921,7 +929,7 @@ def test_symptom_workflow(browser, base):
     card.get_by_label("Symptome des globalen Wandels", exact=False).first.check()
     for sid in ("E01", "E02", "O01", "S01"):
         card.locator(f"input[type=checkbox][value={sid}]").check()
-    card.get_by_role("button", name="Speichern", exact=True).click(); admin.wait_for_timeout(900)
+    card.get_by_role("button", name="Einstellungen speichern", exact=True).click(); admin.wait_for_timeout(900)
     check("Lehrer-Bereich: Symptom-Set und Vorauswahl gespeichert", "gespeichert" in admin.inner_text("#admin-message") and "Symptome" in admin.locator("#admin-classes article").filter(has_text="Set-Klasse").first.inner_text(), admin.inner_text("#admin-message"))
     card = admin.locator("#admin-classes article").filter(has_text="Set-Klasse").first
     card.get_by_role("button", name="Klasse duplizieren").click(); admin.wait_for_timeout(900)
@@ -1004,8 +1012,10 @@ def test_student_helpers(browser, base):
     check("Beispielprojekt: zwei Untersuchungsjahre in der Zeitleiste", page.locator("#timeline button", has_text="2005").count() >= 1 and page.locator("#timeline button", has_text="2025").count() >= 1)
 
     # Liniearten: Verschlechterung gestrichelt (mit durchlaufendem Muster), Verbesserung durchgezogen
-    check("Netzdiagramm: Linienarten sind anfangs aus", page.locator("#radar line[stroke-dasharray]").count() == 0)
-    page.evaluate("localStorage.setItem('heff-diagram-style-v2', JSON.stringify({linePatterns: true}))")
+    page.evaluate("localStorage.setItem('heff-diagram-style-v2', JSON.stringify({linePatterns: false}))")
+    page.reload(); page.wait_for_selector("#radar circle"); page.wait_for_timeout(500)
+    check("Netzdiagramm: ausgeschaltete Linienarten bleiben aus", page.locator("#radar line[stroke-dasharray]").count() == 0)
+    page.evaluate("localStorage.removeItem('heff-diagram-style-v2')")
     page.reload(); page.wait_for_selector("#radar circle"); page.wait_for_timeout(500)
     check("Beispielprojekt: vorheriger Stand nur bei eigenem Inhalt", page.get_by_text("Vorherigen Stand wiederherstellen").count() == 0)
     dashed = page.locator("#radar line[stroke-dasharray]").count()
@@ -1058,6 +1068,112 @@ def test_student_helpers(browser, base):
     check("Diagramme: „Vollbild beenden“ schließt die Ansicht", page.locator("dialog.heff-fs-dialog").count() == 0)
     ctx.close()
 
+def test_review_students(browser, base):
+    """v8.39: Sprachmenü, Blättern durch die Kriterien, Smartphone-Ansicht, Vortrag."""
+    ctx, page = context(browser)
+    page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle"); page.wait_for_timeout(400)
+    page.click(".language-toggle")
+    options = page.locator("#language-list button")
+    check("Sprachmenü: drei Sprachen mit geladener Flagge", options.count() == 3 and page.evaluate("[...document.querySelectorAll('#language-list img')].every(i=>i.naturalWidth>0)"))
+    page.keyboard.press("Escape")
+    check("Sprachmenü: Escape schließt", not page.locator("#language-list").is_visible())
+    page.click(".language-toggle"); options.nth(1).click(); page.wait_for_load_state("load"); page.wait_for_selector("#radar circle")
+    check("Sprachmenü: Englisch gewählt", page.evaluate("document.documentElement.lang") == "en")
+    page.click(".language-toggle"); page.locator("#language-list button").first.click(); page.wait_for_load_state("load"); page.wait_for_selector("#radar circle"); page.wait_for_timeout(400)
+
+    top, bottom = ".criterion-steps[data-position=top]", ".criterion-steps[data-position=bottom]"
+    page.locator("#criterion-select").select_option("E1")
+    check("Blättern: am Anfang kein Zurück", page.locator(f"{top} button").first.is_disabled() and "1 von 15" in page.inner_text(top))
+    page.fill("#justification", "Geblättert"); page.locator(f"{bottom} button").last.click(); page.wait_for_timeout(200)
+    check("Blättern: Weiter zeigt das nächste Kriterium", page.input_value("#criterion-select") == "E2" and "2 von 15" in page.inner_text(top))
+    page.locator(f"{top} button").first.click(); page.wait_for_timeout(200)
+    check("Blättern: Eingaben bleiben erhalten", page.input_value("#justification") == "Geblättert")
+    page.locator("#criterion-select").select_option("S5")
+    check("Blättern: am Ende kein Weiter", page.locator(f"{bottom} button").last.is_disabled())
+
+    page.get_by_role("button", name="Präsentation", exact=True).click(); page.wait_for_timeout(300); page.click("#presentation-start"); page.wait_for_timeout(400)
+    show = page.locator("dialog.heff-show[open]")
+    check("Vortrag: beginnt mit dem Netzdiagramm", show.locator(".heff-show-stage > svg").count() == 1 and "1 von" in show.locator(".heff-show-controls span").inner_text())
+    page.keyboard.press("ArrowRight"); page.wait_for_timeout(100)
+    check("Vortrag: Pfeiltaste zeigt das erste Kriterium", "Beschäftigung" in show.locator("h3").inner_text() and "Geblättert" in show.inner_text())
+    page.keyboard.press("End"); page.wait_for_timeout(100)
+    check("Vortrag: letzte Ansicht hat kein Weiter", show.locator(".heff-show-controls button").last.is_disabled())
+    show.get_by_role("button", name="Vortrag beenden").click(); page.wait_for_timeout(300)
+    check("Vortrag: lässt sich beenden", page.locator("dialog.heff-show").count() == 0)
+    check("Konsole ohne Fehler (Blättern, Vortrag)", not page.errors, str(page.errors[:2]))
+    ctx.close()
+
+    ctx, page = context(browser, "phone")
+    page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle"); page.wait_for_timeout(600)
+    check("Smartphone: Diagramm mit Nummern und Liste", page.evaluate("radar.dataset.labels") == "numbers" and page.locator("#radar-key li").count() == 15)
+    size = page.evaluate("(()=>{const l=[...radar.querySelectorAll('text')].find(e=>e.firstChild?.nodeValue==='8');return l?l.getBoundingClientRect().height:0})()")
+    check("Smartphone: Nummern sind lesbar groß", size >= 11, str(size))
+    check("Smartphone: ausgefüllte Angaben sind eingeklappt", not page.locator("#destination").is_visible() and "1980 → 2025" in page.inner_text(".settings-summary"))
+    page.locator("#radar-key button").nth(6).click(); page.wait_for_timeout(500)
+    check("Smartphone: Tippen in der Liste führt zur Bewertung", page.input_value("#criterion-select") == "O2" and page.evaluate("(()=>{const r=document.querySelector('.assessment-panel').getBoundingClientRect();return r.top>=0&&r.top<200})()"))
+    page.click(".settings-summary button")
+    check("Smartphone: Angaben lassen sich wieder öffnen", page.locator("#destination").is_visible())
+    page.click(".settings-collapse"); page.wait_for_timeout(200)
+    check("Smartphone: Angaben lassen sich einklappen", not page.locator("#destination").is_visible())
+    page.locator(".fs-row button").first.click(); page.wait_for_timeout(300)
+    check("Smartphone: Vollbild zeigt die Namen", "Biodiversität" in page.locator("dialog.heff-fs-dialog > svg").text_content())
+    page.keyboard.press("Escape"); page.wait_for_timeout(200)
+    page.click(".site-nav-toggle"); page.click(".language-toggle")
+    check("Smartphone: Sprachwahl im Menü", page.locator("#language-list button").count() == 3 and page.locator("#language-list button").nth(2).is_visible())
+    check("Konsole ohne Fehler (Smartphone)", not page.errors, str(page.errors[:2]))
+    ctx.close()
+
+    # Ein neues Projekt beginnt mit offenen Feldern
+    ctx, page = context(browser, "phone", filled=False)
+    page.goto(f"{base}/index.html"); page.wait_for_selector("#radar circle"); page.wait_for_timeout(400)
+    check("Smartphone: leere Angaben bleiben offen", page.locator("#destination").is_visible())
+    ctx.close()
+
+def test_review_teachers(browser, base):
+    """v8.39: Material-Seite, Abgaben ansehen, ein Speichern-Knopf, Warnung bei ungespeicherten Änderungen."""
+    ctx, page = context(browser, filled=False)
+    page.goto(f"{base}/lehrkraefte.html"); page.wait_for_timeout(400)
+    href = page.locator("main a[href$='.pdf']").first.get_attribute("href")
+    status = page.evaluate("(u)=>fetch(u).then(r=>[r.status,r.headers.get('content-type')])", href)
+    check("Für Lehrkräfte: Material-PDF ist abrufbar", status == [200, "application/pdf"], str(status))
+    check("Für Lehrkräfte: Link in der Fußzeile", page.locator(".site-footer a[href$='lehrkraefte.html']").count() == 1)
+
+    admin_login(page, base)
+    page.fill("#admin-class-name", "Review-Klasse"); page.click("#admin-create"); page.wait_for_selector("#admin-classes article")
+
+    s_ctx, student = context(browser)
+    s_ctx.add_init_script("window.prompt = () => 'Team Koralle'")
+    student.goto(f"{base}/k/review-klasse"); student.wait_for_selector("#radar circle"); student.wait_for_timeout(1200)
+    student.click(".class-submit"); student.wait_for_timeout(800)
+    check("Abgabe: Bestätigung mit Uhrzeit", "Abgegeben um" in student.inner_text("#class-banner"), student.inner_text("#class-banner"))
+    s_ctx.close()
+
+    page.reload(); page.wait_for_selector("#admin-classes article")
+    card = page.locator("#admin-classes article").filter(has_text="Review-Klasse").first
+    check("Abgaben: Anzahl steht an der Klasse", "Abgaben (1)" in card.locator(".admin-submissions > summary").inner_text())
+    card.locator(".admin-submissions > summary").click(); page.wait_for_timeout(500)
+    card.get_by_role("button", name="Ansehen").click(); page.wait_for_timeout(400)
+    dialog = page.locator("dialog.submission-dialog[open]")
+    check("Abgabe ansehen: Diagramm, Werte und Begründungen", dialog.locator("svg").count() == 1 and dialog.locator("tbody tr").count() == 15 and "Begründung E1." in dialog.inner_text())
+    dialog.locator("select").select_option("0")
+    check("Abgabe ansehen: anderes Untersuchungsjahr", "im Jahr 1995" in dialog.inner_text())
+    page.keyboard.press("Escape"); page.wait_for_timeout(200)
+    check("Abgabe ansehen: eigenes Projekt bleibt unberührt", page.evaluate("localStorage.getItem('heff-project-v1')") is None)
+
+    card.locator("textarea[aria-label^=Rückmeldung]").fill("Angefangen")
+    if not card.locator("[id^=material]").is_visible():
+        card.locator(".admin-settings > summary").click()
+    state = card.locator(".admin-save-state")
+    card.locator("[id^=material]").fill("Link: https://example.org"); page.wait_for_timeout(150)
+    check("Einstellungen: Hinweis auf ungespeicherte Änderungen", "Nicht gespeicherte" in state.inner_text())
+    blocked = "(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented})()"
+    check("Einstellungen: Warnung beim Verlassen", page.evaluate(blocked))
+    card.get_by_role("button", name="Einstellungen speichern").click(); page.wait_for_timeout(800)
+    check("Einstellungen: Material mitgespeichert", "gespeichert" in state.inner_text() and "Nicht" not in state.inner_text() and card.locator("[id^=material]").input_value() == "Link: https://example.org")
+    check("Einstellungen: begonnene Rückmeldung bleibt stehen", card.locator("textarea[aria-label^=Rückmeldung]").input_value() == "Angefangen")
+    check("Konsole ohne Fehler (Abgaben)", not page.errors, str(page.errors[:2]))
+    ctx.close()
+
 def test_old_default_names(browser, base):
     """Vorgabenamen, die bis v8.34 übersetzt gespeichert wurden, erscheinen wieder in der gewählten Sprache."""
     for version, expected in ((3, "Diagramm 1"), (4, "Chart 1")):
@@ -1077,7 +1193,7 @@ COLLECT = """()=>{const out=[];const w=document.createTreeWalker(document.body,N
 while(w.nextNode()){const e=w.currentNode.parentElement;if(e&&!['SCRIPT','STYLE'].includes(e.tagName))out.push(w.currentNode.nodeValue)}
 for(const a of ['title','aria-label','placeholder','data-phrase','alt','aria-valuetext'])document.querySelectorAll('['+a+']').forEach(e=>out.push(e.getAttribute(a)));
 out.push(document.title);return out}"""
-PAGES = ["index", "diagramm", "anleitung", "methodik", "kriterien", "ueber-das-modell", "grenzen", "support", "datenschutz", "impressum", "admin"]
+PAGES = ["index", "diagramm", "anleitung", "methodik", "kriterien", "ueber-das-modell", "grenzen", "lehrkraefte", "support", "datenschutz", "impressum", "admin"]
 OUT = Path(os.environ.get("HEFF_TEST_OUT") or tempfile.mkdtemp())
 
 def neutral_project(symptoms=False):
@@ -1216,7 +1332,7 @@ def main():
     server, base = serve()
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        tests = (test_pages, test_individual_hidden, test_standard, test_import, test_generator, test_standard_exports, test_new_standard_features, test_tour, test_generator_new, test_generator_layout, test_generator_features, test_admin_and_classes, test_timeline_button, test_teacher_area, test_collaboration, test_symptom_set, test_symptom_workflow, test_student_view, test_teacher_setup, test_button_details, test_student_helpers, test_accessibility, test_old_default_names, test_languages)
+        tests = (test_pages, test_individual_hidden, test_standard, test_import, test_generator, test_standard_exports, test_new_standard_features, test_tour, test_generator_new, test_generator_layout, test_generator_features, test_admin_and_classes, test_timeline_button, test_teacher_area, test_collaboration, test_symptom_set, test_symptom_workflow, test_student_view, test_teacher_setup, test_button_details, test_student_helpers, test_review_students, test_review_teachers, test_accessibility, test_old_default_names, test_languages)
         wanted = sys.argv[1:]     # optional: nur diese Tests, z. B.  python3 tools/browser-test.py test_collaboration
         unknown = [name for name in wanted if name not in [t.__name__ for t in tests]]
         if unknown:

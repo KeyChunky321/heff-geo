@@ -28,6 +28,9 @@ for (const [name, other] of [["en", en], ["es", es]]) {
     }
     for (const k of other.keys()) if (!de.has(k)) errors.push(`${name}: zusätzlich ${k}`);
 }
+// i18next trennt Schlüssel am Punkt: Ein Punkt im Namen selbst wäre zur Laufzeit nicht auffindbar.
+const dotted = (o, p = "") => Object.entries(o).flatMap(([k, v]) => [...(k.includes(".") ? [p + k] : []), ...(typeof v === "object" ? dotted(v, p + k + ".") : [])]);
+for (const l of ["de", "en", "es"]) for (const k of dotted((await import(`../js/lang-${l}.js`)).default)) errors.push(`${l}: Punkt im Schlüsselnamen „${k}“`);
 for (const k of de.keys()) {
     const m = k.match(/^(.*)_(one|other)$/);
     if (m && !(de.has(m[1] + "_one") && de.has(m[1] + "_other"))) errors.push(`Mehrzahlform unvollständig ${k}`);

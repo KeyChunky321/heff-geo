@@ -1,4 +1,24 @@
 export default {
+    "teachersPage": {
+        "pageTitle": "Für Lehrkräfte – HEFF-Modell",
+        "metaDescription": "Unterrichtsmaterial zum HEFF-Modell: Arbeitsauftrag, Zeitplan und Bewertungsraster als PDF.",
+        "lead": "Fertiges Material für eine Unterrichtsreihe von etwa sechs Stunden und die ersten Schritte mit deiner Klasse.",
+        "material": "Unterrichtsmaterial",
+        "download": "Material als PDF herunterladen",
+        "printNote": "Drei Seiten im Format A4, zum Ausdrucken und Kopieren.",
+        "partAssignment": "Seite 1, Arbeitsauftrag: Aufgabe für Gruppen in sieben Schritten, mit Liste der Ergebnisse.",
+        "partSchedule": "Seite 2, Zeitplan: Vorschlag für sechs Unterrichtsstunden mit Phasen und Material.",
+        "partGrid": "Seite 3, Bewertungsraster: fünf Kriterien mit je vier Stufen, zusammen 20 Punkte.",
+        "adapt": "Das Material ist ein Vorschlag. Passe Umfang, Zeit und Punkte an deine Klasse und die Vorgaben deiner Schule an.",
+        "firstSteps": "Erste Schritte",
+        "stepExample": "Lade auf der Startseite das Beispielprojekt und sieh dir ein ausgefülltes Ergebnis an.",
+        "stepChoose": "Wähle eine Destination, zu der es gut zugängliche Quellen gibt.",
+        "stepSaveFile": "Lass die Gruppen am Ende jeder Stunde „Projekt speichern“ wählen. Die Datei ist die Sicherung, falls ein Schulrechner den Browser leert.",
+        "stepExport": "Als Ergebnis eignen sich der PDF-Bericht („Analyse exportieren“) und ein Vortrag im Präsentationsmodus.",
+        "classes": "Klassen, Abgaben und gemeinsames Arbeiten",
+        "classesText": "Im Lehrkräfte-Bereich legst du Klassen mit eigenem Link an, blendest Funktionen aus, siehst Abgaben an und gibst Rückmeldung. Dafür muss die Seite mit dem zugehörigen Server laufen.",
+        "openArea": "Zum Lehrkräfte-Bereich"
+    },
     "common": {
         "appName": "HEFF-Modell",
         "undo": "Rückgängig",
@@ -19,6 +39,9 @@ export default {
         "skip": "Zum Inhalt springen"
     },
     "pages": {
+        "teachers": {
+            "name": "Für Lehrkräfte"
+        },
         "standard": {
             "name": "Standardmodell",
             "description": "Relative Entwicklungsbewertung",
@@ -65,6 +88,8 @@ export default {
         }
     },
     "home": {
+        "changeDetails": "Angaben ändern",
+        "collapseDetails": "Fertig, Angaben einklappen",
         "title": "Tourismusfolgen analysieren",
         "intro": "Untersuche die ökonomischen, ökologischen und sozialen Auswirkungen des Tourismus auf eine Destination.",
         "startTour": "Rundgang starten",
@@ -132,6 +157,10 @@ export default {
         "confirmDelete": "Diesen Zeitpunkt einschließlich seiner Bewertungen und Notizen löschen?"
     },
     "rating": {
+        "position": "{{n}} von {{total}}",
+        "stepThrough": "Zwischen den Kriterien blättern",
+        "stepThrough_symptoms": "Zwischen den Symptomen blättern",
+        "numbersAndNames": "Nummern und Namen (antippen zum Bewerten)",
         "moveHint": "Verschiebe die Bewertungspunkte entlang ihrer Achsen.",
         "worse": "Verschlechterung",
         "unchanged": "Keine Veränderung",
@@ -149,6 +178,16 @@ export default {
         "justificationAmbiguous": "Begründung der Bewertung (hier bitte ausdrücklich begründen)"
     },
     "teacher": {
+        "discardFeedback": "Du hast eine Rückmeldung geschrieben und noch nicht gespeichert. Beim Aktualisieren geht sie verloren. Trotzdem aktualisieren?",
+        "submissionsTitle": "Abgaben ({{total}})",
+        "viewSubmission": "Ansehen",
+        "readOnlyCopy": "Schreibgeschützte Ansicht. Dein eigenes Projekt im Browser bleibt unverändert.",
+        "unsavedChanges": "Nicht gespeicherte Änderungen",
+        "everythingSaved": "Alle Änderungen sind gespeichert",
+        "saveSettings": "Einstellungen speichern",
+        "technology": "Technik: Zustand des Servers",
+        "toTeacherPage": "Unterrichtsmaterial und Hinweise für Lehrkräfte",
+        "submissionsRetention": "Abgaben und Rückmeldungen werden nicht automatisch gelöscht. Lösche sie, wenn du sie nicht mehr brauchst. Mit der Klasse werden auch ihre Abgaben gelöscht.",
         "clickToClose": "Zum Schließen anklicken",
         "passwordRequired": "Bitte gib das Passwort ein.",
         "signedOut": "Du bist abgemeldet.",
@@ -191,15 +230,11 @@ export default {
         "templateStored": "Vorlage hinterlegt ({{Namen}}): Neue Schülerinnen und Schüler starten mit diesem Projekt (nur wenn sie noch nichts eingetragen haben).",
         "templateHint": "Optional: Eine Projektdatei als Vorlage hinterlegen (zum Beispiel mit vorgegebener Destination und Jahren).",
         "templateFile": "Projektdatei (.json) auswählen",
-        "templateSelected": "Vorlage „{{Namen}}“ ausgewählt. Mit „Speichern“ wird sie übernommen.",
+        "templateSelected": "Vorlage „{{Namen}}“ ausgewählt. Mit „Einstellungen speichern“ wird sie übernommen.",
         "removeTemplate": "Vorlage entfernen",
-        "templateRemovedOnSave": "Die Vorlage wird mit „Speichern“ entfernt.",
-        "languageSaved": "Sprache gespeichert.",
+        "templateRemovedOnSave": "Die Vorlage wird mit „Einstellungen speichern“ entfernt.",
         "classMaterial": "Material für die Klasse (Links und kurze Texte)",
-        "saveMaterial": "Material speichern",
-        "materialSaved": "Material gespeichert.",
-        "showSubmissions": "Abgaben anzeigen",
-        "refreshSubmissions": "Abgaben aktualisieren ({{submissions}})",
+        "refreshSubmissions": "Abgaben aktualisieren",
         "noSubmissions": "Noch keine Abgaben. Schülerinnen und Schüler geben über „Bei Lehrkraft abgeben“ auf der Startseite ab.",
         "submissionSummary": "{{index}} · {{Destination}} · {{timepoints}} Zeitpunkt(e) · {{locale}}",
         "loadAsProject": "Als Projektdatei laden",
@@ -213,7 +248,6 @@ export default {
         "deleteThisSubmission": "Diese Abgabe löschen?",
         "compareSubmissions": "Abgaben vergleichen",
         "nothingToCompare": "Noch keine Abgaben zum Vergleichen.",
-        "save": "Speichern",
         "duplicateClass": "Klasse duplizieren",
         "deleteClass": "Klasse löschen",
         "classSaved": "„{{entry}}“ wurde gespeichert. Die Änderungen gelten sofort für alle Schülerinnen und Schüler der Klasse.",
@@ -242,7 +276,7 @@ export default {
         "nameRequired": "Bitte einen Namen eingeben.",
         "noAddressFromName": "Aus diesem Namen lässt sich keine Adresse bilden. Bitte Buchstaben oder Ziffern verwenden.",
         "classCreated": "Klasse „{{entry}}“ angelegt. Link: {{slug}}",
-        "noServer": "Es läuft kein HEFF-Server. Der Lehrkräfte-Bereich braucht den Server (siehe README, Abschnitt „Server“).",
+        "noServer": "Der Lehrkräfte-Bereich ist auf dieser Adresse nicht verfügbar. Klassenlinks, Abgaben und gemeinsames Arbeiten brauchen eine Installation mit eigenem Server, zum Beispiel an deiner Schule. Bewertung, Diagramme, Export und das Unterrichtsmaterial funktionieren auch ohne.",
         "pageTitle": "Lehrkräfte-Bereich – HEFF-Modell",
         "teacherArea": "Lehrkräfte-Bereich",
         "signOut": "Abmelden",
@@ -275,10 +309,9 @@ export default {
         "sharesWorkingTogether": "Freigaben (gemeinsames Arbeiten)",
         "sharingHint": "Schülerinnen und Schüler können ihr Projekt über einen Freigabelink gemeinsam bearbeiten. Hier siehst du nur eine Übersicht ohne Inhalte und ohne Links. Du kannst eine Freigabe löschen, zum Beispiel wenn jemand darum bittet.",
         "noShares": "Zurzeit gibt es keine Freigaben.",
-        "serverStatus": "Zustand des Servers",
         "privacyNotes": "Hinweise zum Datenschutz",
-        "serverStoresSettingsOnly": "Auf dem Server liegen nur die Klassen-Einstellungen und gemeinsam bearbeitete Projekte (Freigaben). Eigene Projekte bleiben im Browser der Schülerinnen und Schüler.",
-        "noRealNames": "Bitte keine Klarnamen von Schülerinnen und Schülern in Freigaben eintragen lassen. Freigaben werden nach 90 Tagen ohne Nutzung gelöscht.",
+        "serverStoresSettingsOnly": "Auf dem Server liegen die Klassen-Einstellungen, gemeinsam bearbeitete Projekte (Freigaben) sowie die Abgaben mit Gruppenkürzel und deine Rückmeldungen dazu. Alle anderen Projekte bleiben im Browser der Schülerinnen und Schüler.",
+        "noRealNames": "Bitte keine Klarnamen von Schülerinnen und Schülern in Freigaben und Abgaben eintragen lassen. Freigaben werden nach 90 Tagen ohne Nutzung gelöscht.",
         "hidingIsNotProtection": "Das Ausblenden von Funktionen dient der Übersicht und ist kein Zugriffsschutz. Impressum, Datenschutz und Feedback & Support bleiben immer sichtbar.",
         "minorsRequirements": "Bei Minderjährigen gelten zusätzliche Anforderungen (Zuständigkeit der Schule, Vereinbarung zur Auftragsverarbeitung, Information der Eltern). Eine Übersicht steht im README, Abschnitt „Rechtliches für den Einsatz an Schulen“.",
         "classNamePlaceholder": "z. B. Klasse 8b Geografie",
@@ -1158,6 +1191,9 @@ export default {
         "coverageLow_symptoms": "{{assessed}} von {{total}} Symptomen bewertet – geringe Datenabdeckung"
     },
     "presentation": {
+        "startShow": "Vortrag starten",
+        "showHint": "Zeigt groß für den Beamer erst das Diagramm, dann ein Kriterium pro Ansicht. Weiter geht es mit den Pfeiltasten, einem Presenter oder den Knöpfen.",
+        "endShow": "Vortrag beenden",
         "start": "Ausgang",
         "baselineAndStudyYear": "Ausgangsjahr: {{festgelegt}} · Untersuchungsjahr: {{festgelegt2}}",
         "criteriaSet": "Kriterien-Set:",
@@ -1221,26 +1257,26 @@ export default {
         "pngFailed": "Das PNG konnte nicht erzeugt werden."
     },
     "tourSteps": {
-        "welcome": "Willkommen beim HEFF-Modell",
-        "stepDestination": "1. Destination und Jahre",
-        "stepRadar": "2. Das Netzdiagramm",
-        "stepRating": "3. Bewertung im Detail",
-        "stepRatingHelp": "4. Bewertungshilfe",
-        "stepProgress": "5. Dein Fortschritt",
-        "stepTriangle": "6. Nachhaltigkeitsdreieck",
-        "stepTimeline": "7. Mehrere Zeitpunkte",
-        "stepViews": "8. Weitere Ansichten",
-        "stepSave": "9. Speichern und Exportieren",
-        "stepNetCharts": "10. Diagramme anpassen und speichern",
+        "welcome": "Hauptnavigation",
+        "stepDestination": "Willkommen! Zuerst Destination und Jahre",
+        "stepRadar": "Das Netzdiagramm",
+        "stepRating": "Bewertung im Detail",
+        "stepRatingHelp": "Bewertungshilfe",
+        "stepProgress": "Dein Fortschritt",
+        "stepTriangle": "Nachhaltigkeitsdreieck",
+        "stepTimeline": "Mehrere Zeitpunkte",
+        "stepViews": "Weitere Ansichten",
+        "stepSave": "Speichern und Exportieren",
+        "stepNetCharts": "Diagramme anpassen und speichern",
         "yourCharts": "Deine Diagramme",
         "dragPoints": "Punkte ziehen",
         "settings": "Einstellungen",
         "chooseView": "Ansicht wählen",
         "export": "Exportieren",
-        "switchModel": "Oben wechselst du zwischen dem Standardmodell, den eigenen Netzdiagrammen, der Anleitung und dem Hintergrundwissen. Klicke irgendwo, um weiterzugehen.",
+        "switchModel": "Hier wechselst du zwischen dem Standardmodell, den eigenen Netzdiagrammen, der Anleitung und dem Hintergrundwissen. Auch die Sprache stellst du hier ein.",
         "enterDestination": "Trage den Namen der Destination ein. Das Ausgangsjahr ist die Vergleichsbasis (Wert 0), das Untersuchungsjahr ist der Zeitpunkt, den du bewertest.",
         "radarText": "Jeder Punkt steht für ein Kriterium. Ziehe ihn nach außen, wenn sich die Lage gegenüber der Ausgangssituation verbessert hat, und nach innen bei einer Verschlechterung. Der graue Kreis ist die Ausgangssituation.",
-        "ratingText": "Hier wählst du ein Kriterium aus, siehst den Wert von −5 bis +5 und schreibst auf, wie die Lage war, warum du so bewertest und welche Quellen du genutzt hast.",
+        "ratingText": "Hier wählst du ein Kriterium aus, vergibst einen Wert von −5 bis +5 und schreibst auf, wie die Lage war, warum du so bewertest und welche Quellen du genutzt hast. Mit „Weiter“ kommst du zum nächsten Kriterium.",
         "helpText": "Unsicher, welcher Wert passt? Die Bewertungshilfe erklärt das Kriterium, nennt mögliche Indikatoren und gibt Beispiele für die einzelnen Stufen.",
         "progressText": "Hier siehst du, wie viele Kriterien schon bewertet, begründet und mit Quellen belegt sind, auch getrennt für Ökonomie, Ökologie und Soziales.",
         "triangleText": "Das Dreieck fasst die Mittelwerte der drei Dimensionen zusammen. Ein Warnzeichen bedeutet: In dieser Dimension sind weniger als drei Kriterien bewertet (beim Symptom-Set: weniger als drei Symptome), der Mittelwert ist dann nur eingeschränkt aussagekräftig.",
@@ -1255,6 +1291,7 @@ export default {
         "exportText": "Ein Knopf für alles: einzelnes Diagramm oder alle auf einmal, als PNG, SVG oder PDF."
     },
     "tour": {
+        "showMore": "Weitere Funktionen zeigen",
         "skip": "Überspringen",
         "back": "Zurück",
         "next": "Weiter",
@@ -3479,7 +3516,7 @@ export default {
                         "5": "Untersuche die Ausgangssituation und die Situation im Untersuchungsjahr.",
                         "6": "Lege einen Bewertungswert zwischen −5 und +5 fest.",
                         "7": "Begründe deine Bewertung und dokumentiere deine Quellen.",
-                        "8": "Wiederhole diesen Vorgang für die übrigen Kriterien."
+                        "8": "Wiederhole diesen Vorgang für die übrigen Kriterien. Mit **Weiter** und **Zurück** blätterst du von Kriterium zu Kriterium."
                     }
                 },
                 "2": {
@@ -3487,11 +3524,12 @@ export default {
                 },
                 "3": {
                     "items": {
+                        "7": "**Smartphone**: Im Netzdiagramm stehen Nummern, die Namen stehen in der Liste darunter. Ein Tipp auf einen Namen öffnet die Bewertung. Sind Destination und Jahr eingetragen, klappt die Seite die Angaben ein.",
                         "1": "**Beispielprojekt laden**: Neben **Rundgang starten** findest du ein erfundenes, ausgefülltes Beispiel (die Insel Sonnenhorn). Es ersetzt dein aktuelles Projekt, deshalb fragt die Seite vorher nach.",
                         "2": "**Satzanfänge**: Unter dem Feld **Begründung** helfen Satzanfänge wie „Das zeigt sich daran, dass …“. Ein Tipp fügt den Satzanfang an der Cursorstelle ein, den Satz schreibst du selbst zu Ende.",
                         "3": "**Quellenhilfe**: Unter **Quellen** gibst du Autor, Titel, Jahr und Link ein. Die Seite trägt daraus eine fertige Zeile in die Quellenliste ein und hängt bei Webadressen auf Wunsch das Abrufdatum an.",
                         "4": "**Vollbild**: Unter dem Netzdiagramm und unter dem Dreieck zeigt **Vollbild** das Diagramm groß, zum Beispiel für den Beamer. Mit **Esc** oder **Vollbild beenden** kommst du zurück.",
-                        "5": "**Linienarten** (unter **Darstellung anpassen** einschaltbar): Dann sind im Netzdiagramm Verschlechterungen rot und gestrichelt, Verbesserungen grün und durchgezogen, keine Veränderung grau und gepunktet.",
+                        "5": "**Linienarten**: Im Netzdiagramm sind Verschlechterungen rot und gestrichelt, Verbesserungen grün und durchgezogen, keine Veränderung grau und gepunktet. Unter **Darstellung anpassen** kannst du die Muster ausschalten.",
                         "6": "**Untersuchungsjahr**: Bestätige die Jahreszahl mit Enter oder klicke in ein anderes Feld. Solange kein Jahr eingetragen ist, heißt der Zeitpunkt „Ohne Jahreszahl“."
                     }
                 }
@@ -3509,7 +3547,7 @@ export default {
             "heading": "Präsentationsmodus",
             "blocks": {
                 "1": {
-                    "text": "Im Präsentationsmodus kannst du deine Anmerkungen direkt mit dem HEFF-Diagramm verbinden. Vorhandene Notizen werden automatisch angezeigt und können individuell ausgeblendet werden."
+                    "text": "Im Präsentationsmodus kannst du deine Anmerkungen direkt mit dem HEFF-Diagramm verbinden. Vorhandene Notizen werden automatisch angezeigt und können individuell ausgeblendet werden. **Vortrag starten** zeigt sie groß für den Beamer, ein Kriterium pro Ansicht. Weiter geht es mit den Pfeiltasten."
                 }
             }
         },
@@ -3598,7 +3636,7 @@ export default {
             "heading": "Für Lehrkräfte: Klassen und Klassenlinks",
             "blocks": {
                 "1": {
-                    "text": "Der passwortgeschützte Lehrkräfte-Bereich steht zur Verfügung, wenn die Website mit dem Server betrieben wird."
+                    "text": "Unter **Für Lehrkräfte** (ganz unten auf jeder Seite) findest du Arbeitsauftrag, Zeitplan und Bewertungsraster als PDF. Der passwortgeschützte Lehrkräfte-Bereich steht zur Verfügung, wenn die Website mit dem Server betrieben wird."
                 },
                 "2": {
                     "items": {
@@ -3606,9 +3644,9 @@ export default {
                         "2": "In den Einstellungen der Klasse steht das Kriterien-Set oben: **Schüler wählen selbst**, das Standard-Set oder das Symptom-Set, beim Symptom-Set auf Wunsch mit Vorauswahl der Symptome.",
                         "3": "Darunter wählst du eine Voreinstellung für die sichtbaren Funktionen. Einzelne Funktionsschalter findest du eingeklappt unter **Einzelne Funktionen anpassen**. Klassen lassen sich pausieren und duplizieren, Set und Vorauswahl werden dabei übernommen.",
                         "4": "**Set-Vorgabe später ändern:** Auch bestehende Schülerprojekte wechseln beim nächsten Laden auf das neue Set. Ihre bisherigen Bewertungen bleiben gespeichert und erscheinen wieder, sobald das alte Set aktiv ist. Bis dahin steht „nicht bewertet“. Beim Speichern erscheint dazu eine Warnung.",
-                        "5": "**Abgabe an die Lehrkraft:** Ist deine Klasse eingerichtet, siehst du oben den Knopf „Bei Lehrkraft abgeben“. Er sendet eine Kopie deines Projekts ohne deinen Namen. Eine erneute Abgabe ersetzt die frühere. Lehrkräfte sehen die Abgaben im Lehrerbereich und laden sie als Projektdatei.",
+                        "5": "**Abgabe an die Lehrkraft:** Ist deine Klasse eingerichtet, siehst du oben den Knopf „Bei Lehrkraft abgeben“. Er sendet eine Kopie deines Projekts ohne deinen Namen. Eine erneute Abgabe ersetzt die frühere. Lehrkräfte öffnen bei der Klasse den Bereich **Abgaben**: Dort können sie jede Abgabe ansehen, eine Rückmeldung schreiben, alle vergleichen oder die Projektdatei laden.",
                         "6": "**Meine Destinationen:** In der Liste kannst du Projekte öffnen, umbenennen, duplizieren, löschen und bis zu vier vergleichen.",
-                        "7": "**Rundgang:** Beim ersten Besuch führt ein Rundgang durch die Seite. Du kannst ihn pro Klasse abschalten (Einstellung „Rundgang beim ersten Besuch automatisch starten“).",
+                        "7": "**Rundgang:** Beim ersten Besuch führt ein kurzer Rundgang durch die wichtigsten Schritte. **Weitere Funktionen zeigen** am Ende erklärt den Rest. Du kannst ihn pro Klasse abschalten (Einstellung „Rundgang beim ersten Besuch automatisch starten“).",
                         "8": "Unter **Freigaben** siehst du eine Übersicht ohne Inhalte und kannst Freigaben löschen.",
                         "9": "Melde dich an gemeinsam genutzten Geräten nach der Arbeit ab."
                     }

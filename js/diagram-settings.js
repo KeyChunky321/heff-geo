@@ -8,7 +8,7 @@ export const DEFAULTS = {
     positive: "#35D05B",
     neutral: "#999999",
     negative: "#FF5252",
-    linePatterns: false,
+    linePatterns: true,           // nicht nur Farbe: wichtig bei Farbenschwäche und im Schwarzweißdruck
     lineWidth: 3,
     pointColor: "#111111",
     emptyPointFill: "#FFFFFF",
@@ -35,7 +35,7 @@ function sanitize(raw) {
     for (const [key, fallback] of Object.entries(DEFAULTS)) {
         const value = raw[key];
         if (typeof fallback === "boolean") {
-            result[key] = value === true;
+            if (typeof value === "boolean") result[key] = value;
         } else if (typeof fallback === "string") {
             if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) result[key] = value;
         } else if (Number.isFinite(value)) {

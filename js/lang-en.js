@@ -1,4 +1,24 @@
 export default {
+    "teachersPage": {
+        "pageTitle": "For teachers – HEFF model",
+        "metaDescription": "Teaching material for the HEFF model: assignment, schedule and assessment grid as a PDF.",
+        "lead": "Ready-made material for a unit of about six lessons, and the first steps with your class.",
+        "material": "Teaching material",
+        "download": "Download material as PDF",
+        "printNote": "Three A4 pages, ready to print and copy.",
+        "partAssignment": "Page 1, assignment: group task in seven steps, with a list of what to hand in.",
+        "partSchedule": "Page 2, schedule: suggestion for six lessons with phases and material.",
+        "partGrid": "Page 3, assessment grid: five criteria with four levels each, 20 points in total.",
+        "adapt": "The material is a suggestion. Adapt length, time and points to your class and your school’s rules.",
+        "firstSteps": "First steps",
+        "stepExample": "Load the example project on the start page and look at a completed result.",
+        "stepChoose": "Choose a destination with sources that are easy to find.",
+        "stepSaveFile": "Have the groups choose “Save project” at the end of each lesson. The file is their backup if a school computer clears the browser.",
+        "stepExport": "The PDF report (“Export analysis”) and a talk in presentation mode work well as results.",
+        "classes": "Classes, submissions and working together",
+        "classesText": "In the teacher area you create classes with their own link, hide features, view submissions and give feedback. This requires the site to run with its server.",
+        "openArea": "Go to the teacher area"
+    },
     "common": {
         "appName": "HEFF model",
         "undo": "Undo",
@@ -19,6 +39,9 @@ export default {
         "skip": "Skip to content"
     },
     "pages": {
+        "teachers": {
+            "name": "For teachers"
+        },
         "standard": {
             "name": "Standard model",
             "description": "Relative assessment of change",
@@ -65,6 +88,8 @@ export default {
         }
     },
     "home": {
+        "changeDetails": "Change details",
+        "collapseDetails": "Done, collapse details",
         "title": "Analyse the impacts of tourism",
         "intro": "Examine the economic, ecological and social impacts of tourism on a destination.",
         "startTour": "Start tour",
@@ -132,6 +157,10 @@ export default {
         "confirmDelete": "Delete this point in time, including its ratings and notes?"
     },
     "rating": {
+        "position": "{{n}} of {{total}}",
+        "stepThrough": "Step through the criteria",
+        "stepThrough_symptoms": "Step through the symptoms",
+        "numbersAndNames": "Numbers and names (tap to rate)",
         "moveHint": "Move the rating points along their axes.",
         "worse": "Deterioration",
         "unchanged": "No change",
@@ -149,6 +178,16 @@ export default {
         "justificationAmbiguous": "Justification of the rating (please give explicit reasons here)"
     },
     "teacher": {
+        "discardFeedback": "You have written feedback that is not saved yet. Refreshing will discard it. Refresh anyway?",
+        "submissionsTitle": "Submissions ({{total}})",
+        "viewSubmission": "View",
+        "readOnlyCopy": "Read-only view. Your own project in the browser stays unchanged.",
+        "unsavedChanges": "Unsaved changes",
+        "everythingSaved": "All changes are saved",
+        "saveSettings": "Save settings",
+        "technology": "Technical details: server status",
+        "toTeacherPage": "Teaching material and notes for teachers",
+        "submissionsRetention": "Submissions and feedback are not deleted automatically. Delete them when you no longer need them. Deleting a class also deletes its submissions.",
         "clickToClose": "Click to close",
         "passwordRequired": "Please enter the password.",
         "signedOut": "You are signed out.",
@@ -191,15 +230,11 @@ export default {
         "templateStored": "Template stored ({{Namen}}): new students start with this project (only if they have not entered anything yet).",
         "templateHint": "Optional: add a project file as a template (e.g. with a given destination and years).",
         "templateFile": "Choose project file (.json)",
-        "templateSelected": "Template “{{Namen}}” selected. It is applied with “Save”.",
+        "templateSelected": "Template “{{Namen}}” selected. It is applied with “Save settings”.",
         "removeTemplate": "Remove template",
-        "templateRemovedOnSave": "The template is removed on “Save”.",
-        "languageSaved": "Language saved.",
+        "templateRemovedOnSave": "The template is removed with “Save settings”.",
         "classMaterial": "Material for the class (links and short texts)",
-        "saveMaterial": "Save material",
-        "materialSaved": "Material saved.",
-        "showSubmissions": "Show submissions",
-        "refreshSubmissions": "Refresh submissions ({{submissions}})",
+        "refreshSubmissions": "Refresh submissions",
         "noSubmissions": "No submissions yet. Students submit via “Submit to teacher” on the start page.",
         "submissionSummary": "{{index}} · {{Destination}} · {{timepoints}} point(s) in time · {{locale}}",
         "loadAsProject": "Download as project file",
@@ -213,7 +248,6 @@ export default {
         "deleteThisSubmission": "Delete this submission?",
         "compareSubmissions": "Compare submissions",
         "nothingToCompare": "No submissions to compare yet.",
-        "save": "Save",
         "duplicateClass": "Duplicate class",
         "deleteClass": "Delete class",
         "classSaved": "“{{entry}}” has been saved. The changes apply immediately to all students of the class.",
@@ -242,7 +276,7 @@ export default {
         "nameRequired": "Please enter a name.",
         "noAddressFromName": "No address can be formed from this name. Please use letters or digits.",
         "classCreated": "Class “{{entry}}” created. Link: {{slug}}",
-        "noServer": "No HEFF server is running. The teacher area needs the server (see README, section “Server”).",
+        "noServer": "The teacher area is not available at this address. Class links, submissions and working together need an installation with its own server, for example at your school. Rating, charts, export and the teaching material work without it.",
         "pageTitle": "Teacher area – HEFF model",
         "teacherArea": "Teacher area",
         "signOut": "Sign out",
@@ -275,10 +309,9 @@ export default {
         "sharesWorkingTogether": "Shares (working together)",
         "sharingHint": "Students can edit their project together via a sharing link. Here you only see an overview without contents or links. You can delete a share, e.g. if someone asks you to.",
         "noShares": "There are currently no shares.",
-        "serverStatus": "Server status",
         "privacyNotes": "Notes on data protection",
-        "serverStoresSettingsOnly": "The server only holds class settings and shared projects. Students’ own projects stay in their browsers.",
-        "noRealNames": "Please do not let students enter real names in shared projects. Shares are deleted after 90 days without use.",
+        "serverStoresSettingsOnly": "The server holds the class settings, shared projects, and the submissions with their group code and your feedback on them. All other projects stay in the students’ browsers.",
+        "noRealNames": "Please do not let students enter real names in shared projects or submissions. Shares are deleted after 90 days without use.",
         "hidingIsNotProtection": "Hiding features is for clarity and is not access protection. Legal notice, privacy and Feedback & Support always remain visible.",
         "minorsRequirements": "Additional requirements apply to minors (school responsibility, data processing agreement, informing parents). See README, section “Rechtliches für den Einsatz an Schulen”.",
         "classNamePlaceholder": "e.g. Year 8 Geography",
@@ -1158,6 +1191,9 @@ export default {
         "coverageLow_symptoms": "{{assessed}} of {{total}} symptoms rated – low data coverage"
     },
     "presentation": {
+        "startShow": "Start slideshow",
+        "showHint": "Shows the chart first and then one criterion per view, large enough for a projector. Move on with the arrow keys, a presenter or the buttons.",
+        "endShow": "End slideshow",
         "start": "Start",
         "baselineAndStudyYear": "Baseline year: {{festgelegt}} · Year studied: {{festgelegt2}}",
         "criteriaSet": "Criteria set:",
@@ -1221,26 +1257,26 @@ export default {
         "pngFailed": "The PNG could not be created."
     },
     "tourSteps": {
-        "welcome": "Welcome to the HEFF model",
-        "stepDestination": "1. Destination and years",
-        "stepRadar": "2. The radar chart",
-        "stepRating": "3. Rating in detail",
-        "stepRatingHelp": "4. Rating help",
-        "stepProgress": "5. Your progress",
-        "stepTriangle": "6. Sustainability triangle",
-        "stepTimeline": "7. Several points in time",
-        "stepViews": "8. More views",
-        "stepSave": "9. Saving and exporting",
-        "stepNetCharts": "10. Adjust and save charts",
+        "welcome": "Main navigation",
+        "stepDestination": "Welcome! First: destination and years",
+        "stepRadar": "The radar chart",
+        "stepRating": "Rating in detail",
+        "stepRatingHelp": "Rating help",
+        "stepProgress": "Your progress",
+        "stepTriangle": "Sustainability triangle",
+        "stepTimeline": "Several points in time",
+        "stepViews": "More views",
+        "stepSave": "Saving and exporting",
+        "stepNetCharts": "Adjust and save charts",
         "yourCharts": "Your charts",
         "dragPoints": "Drag points",
         "settings": "Settings",
         "chooseView": "Choose view",
         "export": "Export",
-        "switchModel": "Switch at the top between the standard model, your own radar charts, the guide and background information. Click anywhere to continue.",
+        "switchModel": "Switch here between the standard model, your own radar charts, the guide and background information. You also choose the language here.",
         "enterDestination": "Enter the name of the destination. The baseline year is the reference (value 0); the year studied is the one you rate.",
         "radarText": "Each point is one criterion. Drag it outwards if the situation has improved compared with the baseline, inwards if it has got worse. The grey circle is the initial situation.",
-        "ratingText": "Choose a criterion, see its value from −5 to +5 and note the situation, your reasons and your sources.",
+        "ratingText": "Choose a criterion, give it a value from −5 to +5 and note the situation, your reasons and your sources. “Next” takes you to the next criterion.",
         "helpText": "Not sure which value fits? The rating help explains the criterion, suggests indicators and gives examples.",
         "progressText": "See how many criteria are rated, justified and backed by sources, also per dimension.",
         "triangleText": "The triangle shows the averages of the three dimensions. A warning sign means fewer than three criteria are rated, so the average is only of limited value.",
@@ -1255,6 +1291,7 @@ export default {
         "exportText": "One button for everything: a single chart or all at once, as PNG, SVG or PDF."
     },
     "tour": {
+        "showMore": "Show more features",
         "skip": "Skip",
         "back": "Back",
         "next": "Next",
@@ -3479,7 +3516,7 @@ export default {
                         "5": "Examine the baseline situation and the situation in the year studied.",
                         "6": "Set a rating between −5 and +5.",
                         "7": "Justify your rating and document your sources.",
-                        "8": "Repeat this for the other criteria."
+                        "8": "Repeat this for the other criteria. **Next** and **Back** take you from criterion to criterion."
                     }
                 },
                 "2": {
@@ -3487,11 +3524,12 @@ export default {
                 },
                 "3": {
                     "items": {
+                        "7": "**Smartphone**: the radar chart shows numbers; the names are in the list below it. Tap a name to open its rating. Once destination and year are filled in, the page collapses these details.",
                         "1": "**Load example project**: Next to **Start tour** you find an invented, completed example (the island of Sonnenhorn). It replaces your current project, so the page asks first.",
                         "2": "**Sentence starters**: Below the **Justification** field, starters such as “This can be seen from …” help you. A tap inserts the starter at the cursor; you finish the sentence yourself.",
                         "3": "**Source helper**: Under **Sources** you enter author, title, year and link. The page adds a finished line to the source list and can append the access date to web addresses.",
                         "4": "**Full screen**: Below the radar chart and the triangle, **Full screen** shows the chart large, e.g. for the projector. Return with **Esc** or **Exit full screen**.",
-                        "5": "**Line styles** (can be switched on under **Adjust display**): deterioration is then red and dashed in the radar chart, improvement green and solid, no change grey and dotted.",
+                        "5": "**Line styles**: in the radar chart, deterioration is red and dashed, improvement green and solid, no change grey and dotted. You can switch the patterns off under **Adjust appearance**.",
                         "6": "**Year studied**: Confirm the year with Enter or click into another field. As long as no year is entered, the point in time is called “No year”."
                     }
                 }
@@ -3509,7 +3547,7 @@ export default {
             "heading": "Presentation mode",
             "blocks": {
                 "1": {
-                    "text": "In presentation mode you can link your notes directly to the HEFF chart. Existing notes are shown automatically and can be hidden individually."
+                    "text": "In presentation mode you can link your notes directly to the HEFF chart. Existing notes are shown automatically and can be hidden individually. **Start slideshow** shows them large for the projector, one criterion per view. Move on with the arrow keys."
                 }
             }
         },
@@ -3598,7 +3636,7 @@ export default {
             "heading": "For teachers: classes and class links",
             "blocks": {
                 "1": {
-                    "text": "The password-protected teacher area is available when the website runs with the server."
+                    "text": "Under **For teachers** (at the bottom of every page) you find an assignment, a schedule and an assessment grid as a PDF. The password-protected teacher area is available when the website runs with the server."
                 },
                 "2": {
                     "items": {
@@ -3606,9 +3644,9 @@ export default {
                         "2": "In the class settings the criteria set is at the top: **Students choose**, the standard set or the symptom set, the latter optionally with preselected symptoms.",
                         "3": "Below it you choose a preset for the visible features. Individual switches are folded under **Adjust individual features**. Classes can be paused and duplicated, keeping set and preselection.",
                         "4": "**Changing the set later:** existing student projects also switch to the new set on next load. Earlier ratings stay saved and reappear once the old set is active. Until then they show “not rated”. A warning appears when saving.",
-                        "5": "**Submitting to the teacher:** if your class is set up, you see “Submit to teacher” at the top. It sends a copy of your project without your name. Submitting again replaces the earlier one. Teachers see submissions in the teacher area and download them as project files.",
+                        "5": "**Submitting to the teacher:** if your class is set up, you see “Submit to teacher” at the top. It sends a copy of your project without your name. Submitting again replaces the earlier one. Teachers open **Submissions** in the class: there they can view each one, write feedback, compare all of them or download the project file.",
                         "6": "**My destinations:** in the list you can open, rename, duplicate and delete projects and compare up to four.",
-                        "7": "**Tour:** on your first visit a tour guides you through the page. It can be switched off per class (setting “Start tour automatically on first visit”).",
+                        "7": "**Tour:** on your first visit a short tour shows the most important steps. **Show more features** at the end explains the rest. It can be switched off per class (setting “Start tour automatically on first visit”).",
                         "8": "Under **Shares** you see an overview without contents and can delete shares.",
                         "9": "Sign out after work on shared devices."
                     }

@@ -199,6 +199,23 @@ await test("Klassen: öffentlich lesbar (ohne Anmeldung), Änderungen und Vorlag
     assert.equal((await call("GET", "/api/class/gibt-es-nicht")).status, 404);
 });
 
+await test("Abgaben: Anzahl je Klasse, erneute Abgabe ersetzt die alte, mit der Klasse gelöscht", async () => {
+
+    await call("POST", "/api/admin/classes", { headers: auth(), body: { name: "Abgaben" } });
+
+    const submit = (key, team) => call("POST", "/api/class/abgaben/submit", { body: { key, team, project: project() } });
+    const count = async () => (await call("GET", "/api/admin/classes", { headers: auth() })).data.classes.find(item => item.slug === "abgaben").submissionCount;
+
+    assert.equal(await count(), 0);
+    assert.equal((await submit("kennung-eins-123", "A")).status, 200);
+    assert.equal((await submit("kennung-zwei-123", "B")).status, 200);
+    assert.equal((await submit("kennung-eins-123", "A2")).status, 200);
+    assert.equal((await submit("kurz", "C")).status, 400);
+    assert.equal(await count(), 2);
+    assert.equal("submissionCount" in (await call("GET", "/api/class/abgaben")).data, false, "Anzahl nur für Lehrkräfte");
+    assert.equal((await call("DELETE", "/api/admin/classes/abgaben", { headers: auth() })).status, 200);
+});
+
 await test("Klassen: löschen", async () => {
     await call("POST", "/api/admin/classes", { headers: auth(), body: { name: "Zum Löschen" } });
     assert.equal((await call("DELETE", "/api/admin/classes/zum-loeschen", { headers: auth() })).status, 200);

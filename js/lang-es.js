@@ -1,4 +1,24 @@
 export default {
+    "teachersPage": {
+        "pageTitle": "Para el profesorado – Modelo HEFF",
+        "metaDescription": "Material didáctico del modelo HEFF: tarea, programación y rúbrica en PDF.",
+        "lead": "Material listo para una unidad de unas seis clases y los primeros pasos con tu grupo.",
+        "material": "Material didáctico",
+        "download": "Descargar el material en PDF",
+        "printNote": "Tres páginas A4, listas para imprimir y copiar.",
+        "partAssignment": "Página 1, tarea: trabajo en grupo en siete pasos, con la lista de resultados.",
+        "partSchedule": "Página 2, programación: propuesta para seis clases con fases y material.",
+        "partGrid": "Página 3, rúbrica: cinco criterios con cuatro niveles cada uno, 20 puntos en total.",
+        "adapt": "El material es una propuesta. Adapta la extensión, el tiempo y los puntos a tu grupo y a las normas de tu centro.",
+        "firstSteps": "Primeros pasos",
+        "stepExample": "Carga el proyecto de ejemplo en la página de inicio y mira un resultado completo.",
+        "stepChoose": "Elige un destino con fuentes fáciles de encontrar.",
+        "stepSaveFile": "Pide a los grupos que elijan «Guardar proyecto» al final de cada clase. El archivo es la copia de seguridad por si un ordenador del centro vacía el navegador.",
+        "stepExport": "Como resultado sirven el informe PDF («Exportar análisis») y una exposición en el modo de presentación.",
+        "classes": "Clases, entregas y trabajo conjunto",
+        "classesText": "En el área del profesorado creas clases con enlace propio, ocultas funciones, ves entregas y envías comentarios. Para ello la web debe funcionar con su servidor.",
+        "openArea": "Ir al área del profesorado"
+    },
     "common": {
         "appName": "Modelo HEFF",
         "undo": "Deshacer",
@@ -19,6 +39,9 @@ export default {
         "skip": "Saltar al contenido"
     },
     "pages": {
+        "teachers": {
+            "name": "Para el profesorado"
+        },
         "standard": {
             "name": "Modelo estándar",
             "description": "Valoración relativa de la evolución",
@@ -65,6 +88,8 @@ export default {
         }
     },
     "home": {
+        "changeDetails": "Cambiar datos",
+        "collapseDetails": "Listo, plegar los datos",
         "title": "Analizar los efectos del turismo",
         "intro": "Estudia los efectos económicos, ecológicos y sociales del turismo en un destino.",
         "startTour": "Iniciar recorrido",
@@ -132,6 +157,10 @@ export default {
         "confirmDelete": "¿Eliminar este momento, incluidas sus valoraciones y notas?"
     },
     "rating": {
+        "position": "{{n}} de {{total}}",
+        "stepThrough": "Pasar de un criterio a otro",
+        "stepThrough_symptoms": "Pasar de un síntoma a otro",
+        "numbersAndNames": "Números y nombres (toca para valorar)",
         "moveHint": "Mueve los puntos de valoración por sus ejes.",
         "worse": "Empeoramiento",
         "unchanged": "Sin cambios",
@@ -149,6 +178,16 @@ export default {
         "justificationAmbiguous": "Justificación de la valoración (aquí justifícala expresamente)"
     },
     "teacher": {
+        "discardFeedback": "Has escrito un comentario que aún no está guardado. Al actualizar se perderá. ¿Actualizar de todos modos?",
+        "submissionsTitle": "Entregas ({{total}})",
+        "viewSubmission": "Ver",
+        "readOnlyCopy": "Vista de solo lectura. Tu propio proyecto en el navegador no cambia.",
+        "unsavedChanges": "Cambios sin guardar",
+        "everythingSaved": "Todos los cambios están guardados",
+        "saveSettings": "Guardar ajustes",
+        "technology": "Datos técnicos: estado del servidor",
+        "toTeacherPage": "Material didáctico e indicaciones para el profesorado",
+        "submissionsRetention": "Las entregas y los comentarios no se borran automáticamente. Bórralos cuando ya no los necesites. Al borrar una clase se borran también sus entregas.",
         "clickToClose": "Haz clic para cerrar",
         "passwordRequired": "Introduce la contraseña.",
         "signedOut": "Has cerrado la sesión.",
@@ -191,15 +230,11 @@ export default {
         "templateStored": "Plantilla guardada ({{Namen}}): los alumnos nuevos empiezan con este proyecto (solo si aún no han escrito nada).",
         "templateHint": "Opcional: añade un archivo de proyecto como plantilla (p. ej. con destino y años fijados).",
         "templateFile": "Elegir archivo de proyecto (.json)",
-        "templateSelected": "Plantilla «{{Namen}}» seleccionada. Se aplica con «Guardar».",
+        "templateSelected": "Plantilla «{{Namen}}» seleccionada. Se aplica con «Guardar ajustes».",
         "removeTemplate": "Quitar plantilla",
-        "templateRemovedOnSave": "La plantilla se quita al pulsar «Guardar».",
-        "languageSaved": "Idioma guardado.",
+        "templateRemovedOnSave": "La plantilla se quita con «Guardar ajustes».",
         "classMaterial": "Material para la clase (enlaces y textos breves)",
-        "saveMaterial": "Guardar material",
-        "materialSaved": "Material guardado.",
-        "showSubmissions": "Ver entregas",
-        "refreshSubmissions": "Actualizar entregas ({{submissions}})",
+        "refreshSubmissions": "Actualizar entregas",
         "noSubmissions": "Aún no hay entregas. El alumnado entrega con «Entregar al profesorado» en la página de inicio.",
         "submissionSummary": "{{index}} · {{Destination}} · {{timepoints}} momento(s) · {{locale}}",
         "loadAsProject": "Descargar como archivo de proyecto",
@@ -213,7 +248,6 @@ export default {
         "deleteThisSubmission": "¿Eliminar esta entrega?",
         "compareSubmissions": "Comparar entregas",
         "nothingToCompare": "Todavía no hay entregas para comparar.",
-        "save": "Guardar",
         "duplicateClass": "Duplicar clase",
         "deleteClass": "Eliminar clase",
         "classSaved": "«{{entry}}» se ha guardado. Los cambios se aplican de inmediato a todo el alumnado de la clase.",
@@ -242,7 +276,7 @@ export default {
         "nameRequired": "Introduce un nombre.",
         "noAddressFromName": "Con este nombre no se puede formar una dirección. Usa letras o cifras.",
         "classCreated": "Clase «{{entry}}» creada. Enlace: {{slug}}",
-        "noServer": "No hay ningún servidor HEFF activo. El área del profesorado lo necesita (ver README, apartado «Server»).",
+        "noServer": "El área del profesorado no está disponible en esta dirección. Los enlaces de clase, las entregas y el trabajo conjunto necesitan una instalación con servidor propio, por ejemplo en tu centro. La valoración, los gráficos, la exportación y el material didáctico funcionan sin él.",
         "pageTitle": "Área del profesorado – modelo HEFF",
         "teacherArea": "Área del profesorado",
         "signOut": "Cerrar sesión",
@@ -275,10 +309,9 @@ export default {
         "sharesWorkingTogether": "Proyectos compartidos (trabajo en común)",
         "sharingHint": "El alumnado puede editar su proyecto en común con un enlace. Aquí solo ves un resumen sin contenidos ni enlaces. Puedes borrar un proyecto compartido, p. ej. si alguien lo pide.",
         "noShares": "Ahora mismo no hay proyectos compartidos.",
-        "serverStatus": "Estado del servidor",
         "privacyNotes": "Notas sobre protección de datos",
-        "serverStoresSettingsOnly": "En el servidor solo están los ajustes de clase y los proyectos compartidos. Los proyectos propios quedan en el navegador del alumnado.",
-        "noRealNames": "No dejes que el alumnado escriba nombres reales en los proyectos compartidos. Se borran tras 90 días sin uso.",
+        "serverStoresSettingsOnly": "En el servidor están los ajustes de clase, los proyectos compartidos y las entregas con su código de grupo y tus comentarios. Los demás proyectos quedan en el navegador del alumnado.",
+        "noRealNames": "No dejes que el alumnado escriba nombres reales en los proyectos compartidos ni en las entregas. Los compartidos se borran tras 90 días sin uso.",
         "hidingIsNotProtection": "Ocultar funciones sirve para simplificar y no es una protección de acceso. El aviso legal, la privacidad y Comentarios y soporte siempre permanecen visibles.",
         "minorsRequirements": "Con menores hay requisitos adicionales (responsabilidad del centro, contrato de encargo de tratamiento, información a las familias). Ver README, apartado «Rechtliches für den Einsatz an Schulen».",
         "classNamePlaceholder": "p. ej. 2.º B Geografía",
@@ -1158,6 +1191,9 @@ export default {
         "coverageLow_symptoms": "{{assessed}} de {{total}} síntomas valorados – poca cobertura de datos"
     },
     "presentation": {
+        "startShow": "Iniciar la presentación",
+        "showHint": "Muestra en grande para el proyector primero el gráfico y luego un criterio por vista. Avanza con las flechas, un mando o los botones.",
+        "endShow": "Terminar la presentación",
         "start": "Inicial",
         "baselineAndStudyYear": "Año inicial: {{festgelegt}} · Año analizado: {{festgelegt2}}",
         "criteriaSet": "Conjunto de criterios:",
@@ -1221,26 +1257,26 @@ export default {
         "pngFailed": "No se pudo crear el PNG."
     },
     "tourSteps": {
-        "welcome": "Bienvenido al modelo HEFF",
-        "stepDestination": "1. Destino y años",
-        "stepRadar": "2. El gráfico radial",
-        "stepRating": "3. Valoración en detalle",
-        "stepRatingHelp": "4. Ayuda de valoración",
-        "stepProgress": "5. Tu progreso",
-        "stepTriangle": "6. Triángulo de sostenibilidad",
-        "stepTimeline": "7. Varios momentos",
-        "stepViews": "8. Más vistas",
-        "stepSave": "9. Guardar y exportar",
-        "stepNetCharts": "10. Ajustar y guardar gráficos",
+        "welcome": "Navegación principal",
+        "stepDestination": "¡Bienvenido! Primero, destino y años",
+        "stepRadar": "El gráfico radial",
+        "stepRating": "Valoración en detalle",
+        "stepRatingHelp": "Ayuda de valoración",
+        "stepProgress": "Tu progreso",
+        "stepTriangle": "Triángulo de sostenibilidad",
+        "stepTimeline": "Varios momentos",
+        "stepViews": "Más vistas",
+        "stepSave": "Guardar y exportar",
+        "stepNetCharts": "Ajustar y guardar gráficos",
         "yourCharts": "Tus gráficos",
         "dragPoints": "Arrastrar puntos",
         "settings": "Ajustes",
         "chooseView": "Elegir vista",
         "export": "Exportar",
-        "switchModel": "Arriba cambias entre el modelo estándar, tus gráficos radiales, la guía y la información de fondo. Haz clic en cualquier sitio para continuar.",
+        "switchModel": "Aquí cambias entre el modelo estándar, tus gráficos radiales, la guía y la información de fondo. También eliges el idioma.",
         "enterDestination": "Escribe el nombre del destino. El año inicial es la referencia (valor 0); el año analizado es el que valoras.",
         "radarText": "Cada punto es un criterio. Arrástralo hacia fuera si la situación ha mejorado y hacia dentro si ha empeorado. El círculo gris es la situación inicial.",
-        "ratingText": "Elige un criterio, mira su valor de −5 a +5 y anota la situación, tus razones y tus fuentes.",
+        "ratingText": "Elige un criterio, dale un valor de −5 a +5 y anota la situación, tus razones y tus fuentes. Con «Siguiente» pasas al próximo criterio.",
         "helpText": "¿No sabes qué valor elegir? La ayuda explica el criterio, propone indicadores y da ejemplos.",
         "progressText": "Aquí ves cuántos criterios están valorados, justificados y con fuentes, también por dimensión.",
         "triangleText": "El triángulo resume las medias de las tres dimensiones. Una señal de aviso indica que hay menos de tres criterios valorados y la media es poco fiable.",
@@ -1255,6 +1291,7 @@ export default {
         "exportText": "Un botón para todo: un solo gráfico o todos a la vez, en PNG, SVG o PDF."
     },
     "tour": {
+        "showMore": "Mostrar más funciones",
         "skip": "Omitir",
         "back": "Atrás",
         "next": "Siguiente",
@@ -3479,7 +3516,7 @@ export default {
                         "5": "Estudia la situación inicial y la del año analizado.",
                         "6": "Fija una valoración entre −5 y +5.",
                         "7": "Justifica tu valoración y documenta tus fuentes.",
-                        "8": "Repite el proceso con los demás criterios."
+                        "8": "Repite el proceso con los demás criterios. Con **Siguiente** y **Atrás** pasas de un criterio a otro."
                     }
                 },
                 "2": {
@@ -3487,11 +3524,12 @@ export default {
                 },
                 "3": {
                     "items": {
+                        "7": "**Móvil**: el gráfico radial muestra números; los nombres están en la lista de abajo. Toca un nombre para abrir su valoración. Cuando el destino y el año están rellenados, la página pliega esos datos.",
                         "1": "**Cargar proyecto de ejemplo**: junto a **Iniciar recorrido** hay un ejemplo inventado y rellenado (la isla Sonnenhorn). Sustituye tu proyecto actual, por eso la página pregunta antes.",
                         "2": "**Comienzos de frase**: bajo el campo **Justificación** hay ayudas como «Esto se ve en que …». Al tocarlas se insertan en el cursor y tú terminas la frase.",
                         "3": "**Ayuda para fuentes**: en **Fuentes** escribes autor, título, año y enlace. La página añade una línea terminada a la lista y, si quieres, la fecha de consulta a las direcciones web.",
                         "4": "**Pantalla completa**: bajo el gráfico radial y el triángulo, **Pantalla completa** muestra el gráfico en grande, p. ej. para el proyector. Vuelves con **Esc** o **Salir de pantalla completa**.",
-                        "5": "**Estilos de línea** (se activan en **Ajustar la presentación**): en el gráfico radial los empeoramientos son rojos y discontinuos, las mejoras verdes y continuas, y sin cambios, gris y punteado.",
+                        "5": "**Estilos de línea**: en el gráfico radial los empeoramientos son rojos y discontinuos, las mejoras verdes y continuas, y sin cambios, gris y punteado. Puedes desactivar los patrones en **Ajustar apariencia**.",
                         "6": "**Año analizado**: confirma el año con Intro o haz clic en otro campo. Mientras no haya año, el momento se llama «Sin año»."
                     }
                 }
@@ -3509,7 +3547,7 @@ export default {
             "heading": "Modo de presentación",
             "blocks": {
                 "1": {
-                    "text": "En el modo de presentación puedes unir tus notas al gráfico HEFF. Las notas se muestran automáticamente y se pueden ocultar una a una."
+                    "text": "En el modo de presentación puedes unir tus notas al gráfico HEFF. Las notas se muestran automáticamente y se pueden ocultar una a una. **Iniciar la presentación** las muestra en grande para el proyector, un criterio por vista. Avanza con las flechas."
                 }
             }
         },
@@ -3598,7 +3636,7 @@ export default {
             "heading": "Para el profesorado: clases y enlaces de clase",
             "blocks": {
                 "1": {
-                    "text": "El área del profesorado, protegida con contraseña, está disponible si la web funciona con el servidor."
+                    "text": "En **Para el profesorado** (al final de cada página) encuentras una tarea, una programación y una rúbrica en PDF. El área del profesorado, protegida con contraseña, está disponible si la web funciona con el servidor."
                 },
                 "2": {
                     "items": {
@@ -3606,9 +3644,9 @@ export default {
                         "2": "En los ajustes de la clase, arriba está el conjunto: **Elige el alumnado**, el estándar o el de síntomas, este con preselección opcional.",
                         "3": "Debajo eliges un ajuste de funciones visibles. Los interruptores sueltos están en **Ajustar funciones una a una**. Las clases se pueden pausar y duplicar, conservando conjunto y preselección.",
                         "4": "**Cambiar el conjunto más tarde:** los proyectos ya existentes también cambian al cargar de nuevo. Las valoraciones se conservan y reaparecen cuando vuelve el conjunto anterior. Mientras, figuran como «sin valorar». Al guardar aparece un aviso.",
-                        "5": "**Entrega al profesorado:** si tu clase está configurada, arriba verás «Entregar al profesorado». Envía una copia de tu proyecto sin tu nombre. Una nueva entrega sustituye la anterior. El profesorado las ve en su área y las descarga como archivos.",
+                        "5": "**Entrega al profesorado:** si tu clase está configurada, arriba verás «Entregar al profesorado». Envía una copia de tu proyecto sin tu nombre. Una nueva entrega sustituye la anterior. El profesorado abre **Entregas** en la clase: allí puede ver cada una, escribir comentarios, compararlas todas o descargar el archivo.",
                         "6": "**Mis destinos:** en la lista puedes abrir, renombrar, duplicar y borrar proyectos y comparar hasta cuatro.",
-                        "7": "**Recorrido:** en la primera visita un recorrido te guía por la página. Se puede desactivar por clase (ajuste «Iniciar el recorrido en la primera visita»).",
+                        "7": "**Recorrido:** en la primera visita un breve recorrido muestra los pasos más importantes. **Mostrar más funciones**, al final, explica el resto. Se puede desactivar por clase (ajuste «Iniciar el recorrido en la primera visita»).",
                         "8": "En **Proyectos compartidos** ves un resumen sin contenidos y puedes borrarlos.",
                         "9": "Cierra la sesión al terminar en dispositivos compartidos."
                     }

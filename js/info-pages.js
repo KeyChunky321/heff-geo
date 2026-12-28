@@ -40,6 +40,10 @@ const METHOD_NAME = {
     en: "HEFF-Methodology-Example-Phuket.pdf",
     es: "HEFF-Ejemplo-Phuket.pdf"
 }[language()] ?? "HEFF-Methodik-Beispiel-Phuket.pdf"; // i18n-ok: Dateiname der fertigen PDF
+const MATERIAL_NAME = {
+    en: "HEFF-Teaching-Material.pdf",
+    es: "HEFF-Material-didactico.pdf"
+}[language()] ?? "HEFF-Unterrichtsmaterial.pdf"; // i18n-ok: Dateiname der fertigen PDF
 const PDF_FILE = "downloads/" + PDF_NAME;
 
 const content = document.getElementById("info-content");
@@ -104,6 +108,29 @@ function addRelated(files) {
     content.appendChild(nav);
 }
 
+// Download-Schaltfläche: ein gewöhnlicher Link auf die PDF-Datei.
+// Funktioniert auf jedem Webserver, auch nach der Veröffentlichung.
+
+function downloadLink(file, name, text) {
+
+    const link = document.createElement("a");
+
+    link.className = "button button-primary guide-download";
+    link.href = "./" + file;
+    link.setAttribute("download", name);
+    link.innerHTML = `
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
+             stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4 V15"/><path d="M7 11 L12 16 L17 11"/><path d="M5 20 H19"/>
+        </svg>
+        <span></span>
+    `;
+    link.querySelector("span").textContent = text;
+
+    return link;
+}
+
 // ----------------------------------------
 // Anleitung (mit PDF-Download)
 // ----------------------------------------
@@ -116,33 +143,14 @@ function showGuide() {
 
     content.appendChild(lead);
 
-    // Download-Schaltfläche: ein gewöhnlicher Link auf die PDF-Datei.
-    // Funktioniert auf jedem Webserver, auch nach der Veröffentlichung.
-
-    const download = document.createElement("a");
-
-    download.className = "button button-primary guide-download";
-    download.href = "./" + PDF_FILE;
-    download.setAttribute("download", PDF_NAME);
-    download.innerHTML = `
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
-             stroke="currentColor" stroke-width="1.9"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 4 V15"/><path d="M7 11 L12 16 L17 11"/><path d="M5 20 H19"/>
-        </svg>
-        <span>${t("infoPages.downloadGuide")}</span>
-    `;
+    const download = downloadLink(PDF_FILE, PDF_NAME, t("infoPages.downloadGuide"));
 
     const actions = document.createElement("div");
 
     actions.className = "guide-actions";
     actions.appendChild(download);
 
-    const method = download.cloneNode(true);
-    method.href = "./downloads/" + METHOD_NAME;
-    method.setAttribute("download", METHOD_NAME);
-    method.querySelector("span").textContent = t("info.methodExamplePdf");
-    actions.appendChild(method);
+    actions.appendChild(downloadLink("downloads/" + METHOD_NAME, METHOD_NAME, t("info.methodExamplePdf")));
     actions.appendChild(createElement(
         "span",
         t("info.offlineReading"),
@@ -444,6 +452,56 @@ function showLimitations() {
 }
 
 // ----------------------------------------
+// Für Lehrkräfte: Unterrichtsmaterial und erste Schritte
+// ----------------------------------------
+
+function showTeachers() {
+
+    addHeading(t("pages.teachers.name"), 1);
+    content.appendChild(createElement("p", t("teachersPage.lead"), "page-lead"));
+
+    addHeading(t("teachersPage.material"));
+
+    const actions = document.createElement("div");
+
+    actions.className = "guide-actions";
+    actions.append(
+        downloadLink("downloads/" + MATERIAL_NAME, MATERIAL_NAME, t("teachersPage.download")),
+        createElement("span", t("teachersPage.printNote"), "guide-actions-note")
+    );
+    content.appendChild(actions);
+
+    addList([
+        t("teachersPage.partAssignment"),
+        t("teachersPage.partSchedule"),
+        t("teachersPage.partGrid")
+    ]);
+
+    addParagraph(t("teachersPage.adapt"));
+
+    addHeading(t("teachersPage.firstSteps"));
+
+    addList([
+        t("teachersPage.stepExample"),
+        t("teachersPage.stepChoose"),
+        t("teachersPage.stepSaveFile"),
+        t("teachersPage.stepExport")
+    ], true);
+
+    addHeading(t("teachersPage.classes"));
+    addParagraph(t("teachersPage.classesText"));
+
+    const area = document.createElement("a");
+
+    area.className = "button";
+    area.href = "./admin.html";
+    area.textContent = t("teachersPage.openArea");
+    content.appendChild(area);
+
+    addRelated(["anleitung.html", "methodik.html", "kriterien.html", "datenschutz.html"]);
+}
+
+// ----------------------------------------
 // Support
 // ----------------------------------------
 
@@ -479,6 +537,7 @@ const PAGES = {
     methodology: showMethodology,
     criteria: showCriteria,
     limitations: showLimitations,
+    teachers: showTeachers,
     support: showSupport
 };
 

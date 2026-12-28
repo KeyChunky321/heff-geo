@@ -27,6 +27,11 @@
 
     <p id="admin-message" role="status" class="admin-message" hidden></p>
 
+    <section id="admin-no-server" class="panel" hidden>
+        <p data-i18n="teacher.noServer">Der Lehrkräfte-Bereich ist auf dieser Adresse nicht verfügbar. Klassenlinks, Abgaben und gemeinsames Arbeiten brauchen eine Installation mit eigenem Server, zum Beispiel an deiner Schule. Bewertung, Diagramme, Export und das Unterrichtsmaterial funktionieren auch ohne.</p>
+        <p><a href="lehrkraefte.html" data-i18n="teacher.toTeacherPage">Unterrichtsmaterial und Hinweise für Lehrkräfte</a></p>
+    </section>
+
     <section id="admin-login" class="panel" hidden aria-labelledby="admin-login-title">
         <h2 id="admin-login-title" data-i18n="teacher.signIn">Anmelden</h2>
         <p class="muted" data-i18n="teacher.onlyForTeachers">Dieser Bereich ist nur für Lehrkräfte. Hier legst du Klassen an und bestimmst, welche Funktionen deine Schülerinnen und Schüler sehen.</p>
@@ -92,16 +97,17 @@
             <ul id="admin-rooms" class="admin-rooms"></ul>
         </section>
 
-        <section class="panel" aria-labelledby="admin-status-title">
-            <h2 id="admin-status-title" data-i18n="teacher.serverStatus">Zustand des Servers</h2>
+        <details class="panel admin-technology">
+            <summary data-i18n="teacher.technology">Technik: Zustand des Servers</summary>
             <div id="admin-status"></div>
-        </section>
+        </details>
 
         <section class="panel admin-privacy" aria-labelledby="admin-privacy-title">
             <h2 id="admin-privacy-title" data-i18n="teacher.privacyNotes">Hinweise zum Datenschutz</h2>
             <ul>
-                <li data-i18n="teacher.serverStoresSettingsOnly">Auf dem Server liegen nur die Klassen-Einstellungen und gemeinsam bearbeitete Projekte (Freigaben). Eigene Projekte bleiben im Browser der Schülerinnen und Schüler.</li>
-                <li data-i18n="teacher.noRealNames">Bitte keine Klarnamen von Schülerinnen und Schülern in Freigaben eintragen lassen. Freigaben werden nach 90 Tagen ohne Nutzung gelöscht.</li>
+                <li data-i18n="teacher.serverStoresSettingsOnly">Auf dem Server liegen die Klassen-Einstellungen, gemeinsam bearbeitete Projekte (Freigaben) sowie die Abgaben mit Gruppenkürzel und deine Rückmeldungen dazu. Alle anderen Projekte bleiben im Browser der Schülerinnen und Schüler.</li>
+                <li data-i18n="teacher.submissionsRetention">Abgaben und Rückmeldungen werden nicht automatisch gelöscht. Lösche sie, wenn du sie nicht mehr brauchst. Mit der Klasse werden auch ihre Abgaben gelöscht.</li>
+                <li data-i18n="teacher.noRealNames">Bitte keine Klarnamen von Schülerinnen und Schülern in Freigaben und Abgaben eintragen lassen. Freigaben werden nach 90 Tagen ohne Nutzung gelöscht.</li>
                 <li data-i18n="teacher.hidingIsNotProtection">Das Ausblenden von Funktionen dient der Übersicht und ist kein Zugriffsschutz. Impressum, Datenschutz und Feedback &amp; Support bleiben immer sichtbar.</li>
                 <li data-i18n="teacher.minorsRequirements">Bei Minderjährigen gelten zusätzliche Anforderungen (Zuständigkeit der Schule, Vereinbarung zur Auftragsverarbeitung, Information der Eltern). Eine Übersicht steht im README, Abschnitt „Rechtliches für den Einsatz an Schulen“.</li>
             </ul>

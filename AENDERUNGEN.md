@@ -131,3 +131,25 @@
 - Anleitung ergänzt (Exportieren, Datei, Rückgängig, Tabelle, Bild kopieren, Beschriftung) und alle drei Anleitungs-PDFs neu erzeugt (unter Windows gesetzt, daher Schrift Segoe UI statt Liberation Sans)
 - Übersetzungen Deutsch, Englisch, Spanisch; nicht mehr benutzt: netChart.theActionFailed (mit der unbenutzten Funktion run())
 - Neue Prüfungen: test-core (Tabelle, CSV, Verlauf, Skalenwerte) und Browser-Test test_generator_features
+
+## v8.39 (Review aus Sicht von Schülerinnen, Schülern und Lehrkräften)
+Für Schülerinnen und Schüler
+- Sprachauswahl oben rechts in der Kopfzeile als Aufklappmenü mit Flagge und Sprachname, auf dem Smartphone oben im Menü (js/page-language.js, icons/). Vorher stand sie nur in der Fußzeile. Gibt die Klasse eine Sprache vor, entfällt das Menü
+- Bewertung: Mit „Zurück“ und „Weiter“ von Kriterium zu Kriterium, mit Anzeige „3 von 15“ über und unter den Feldern
+- Smartphone: Im Netzdiagramm stehen Nummern in lesbarer Größe, die Namen in einer Liste darunter; Vollbild und Exporte zeigen immer die Namen (js/radar.js, js/radar-labels.js)
+- Smartphone und Tablet: Ausgefüllte Angaben (Destination, Jahre) sind eingeklappt, die Einleitung ist dann ausgeblendet; die Bewertung beginnt weiter oben (js/settings-collapse.js)
+- Linienarten (gestrichelt, gepunktet, durchgezogen) sind anfangs eingeschaltet, damit Verbesserung und Verschlechterung nicht nur an der Farbe zu erkennen sind. Wer die Darstellung früher schon angepasst hat, behält die eigene Einstellung
+- Rundgang: fünf Schritte zum Einstieg, der Rest über „Weitere Funktionen zeigen“
+- „Bei Lehrkraft abgeben“ ist als Hauptknopf hervorgehoben
+- Präsentation: „Vortrag starten“ zeigt im Vollbild erst das Diagramm, dann ein Kriterium pro Ansicht in großer Schrift (js/presentation-show.js)
+
+Für Lehrkräfte
+- Neue Seite „Für Lehrkräfte“ (lehrkraefte.html) mit Unterrichtsmaterial als PDF in drei Sprachen: Arbeitsauftrag, Zeitplan für sechs Stunden, Bewertungsraster (Texte in tools/material-texts.json, erzeugen mit npm run build:material)
+- Lehrkräfte-Bereich: Abgaben mit Anzahl direkt an der Klasse; „Ansehen“ zeigt Diagramm, Werte, Begründungen und Quellen ohne Herunterladen (js/submission-view.js)
+- Ein Knopf „Einstellungen speichern“ für alles, auch für Sprache und Material; Hinweis auf nicht gespeicherte Änderungen und Warnung beim Verlassen der Seite
+- Technische Angaben zum Server eingeklappt; Datenschutzhinweise nennen jetzt auch die Abgaben; verständlicher Hinweis, wenn kein Server läuft
+
+Technik
+- Server liefert je Klasse submissionCount (nur für angemeldete Lehrkräfte)
+- check-i18n meldet Punkte in Schlüsselnamen, die i18next nicht finden würde
+- Anleitung ergänzt, PDFs neu erzeugt; neue Prüfungen: test_review_students, test_review_teachers und Abgaben in test-server

@@ -13,10 +13,14 @@ Seiten
 - Werkzeuge: index.html (Standardmodell), diagramm.html (Eigene Netzdiagramme)
 - Nicht öffentlich: individual.html (Individualmodell, ausgeschaltet, siehe unten)
 - Hilfe und Hintergrund: anleitung.html, ueber-das-modell.html, methodik.html, kriterien.html, grenzen.html
+- Für Lehrkräfte: lehrkraefte.html (Unterrichtsmaterial und erste Schritte), admin.html (Lehrkräfte-Bereich, braucht den Server)
 - Sonstiges: support.html (Feedback & Support), impressum.html, datenschutz.html
 
 Navigation ändern
 Kopfzeile und Fußbereich entstehen auf jeder Seite aus js/site-nav.js, die Seitenliste steht in js/site-map.js. Neue Seite: dort eintragen. Neue Skripte trägt  node tools/update-startup-list.mjs  in die Startdiagnose (js/startup-check.js) ein. Die Texte der Informationsseiten stehen in js/info-pages.js, die Bedienungsanleitung in js/guide-content.js. Das gemeinsame Aussehen steht in style.css (Abschnitte sind oben nummeriert).
+
+Sprachauswahl
+Das Aufklappmenü entsteht in js/page-language.js. Neue Sprache: dort eintragen, Flagge als SVG in icons/ ablegen und js/lang-xx.js ergänzen. Die Flaggen sind Bilddateien, weil Chrome und Edge unter Windows keine Flaggen-Emojis anzeigen.
 
 Individualmodell (ausgeschaltet, aber vollständig erhalten)
 Das Individualmodell ist für Besucher nicht sichtbar: nicht in der Navigation, und individual.html leitet auf das Standardmodell um. Der gesamte Quellcode (individual.html, Ordner js/individual/, Verweise in js/destinations.js, js/diagram-tools.js, js/pdf-dialog.js, js/pdf-report.js und js/shared.js) ist vorhanden. Seine eigenen Texte sind nur auf Deutsch. Der Schalter steht in js/features.js.
@@ -42,6 +46,9 @@ Der Text der Bedienungsanleitung steht NUR in js/guide-content.js. Die Seite anl
 1. einmalig: npm install  und  npx playwright install chromium
 2. npm run build:guide   (Passt die Chromium-Version von Node-Playwright nicht zur installierten, mit CHROME_PATH auf eine vorhandene chrome.exe zeigen.)
 Mit npm run check:guide lässt sich prüfen, ob das PDF noch zum Text passt. Der Ordner downloads/ muss mit veröffentlicht (bzw. ins Repo eingecheckt) werden, sonst funktioniert der Download-Button nicht.
+
+Unterrichtsmaterial als PDF
+Die Texte (Arbeitsauftrag, Zeitplan, Bewertungsraster) stehen in tools/material-texts.json. Nach einer Änderung  npm run build:material  ausführen und die drei PDFs in downloads/ mit einchecken. Jeder Teil muss auf eine A4-Seite passen, sonst meldet das Skript die zu lange Seite.
 
 Fehlersuche: Bleibt die Seite leer, erscheint oben eine rote Meldung mit der fehlenden Datei. Danach mit Strg+F5 neu laden. Bei VS Code Live Server den Ordner öffnen, der index.html direkt enthält.
 

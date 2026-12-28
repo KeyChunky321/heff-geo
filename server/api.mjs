@@ -85,7 +85,7 @@ export function createApi({ store, config }) {
     // Übersicht für die Lehrkraft: ohne die (große) Vorlage selbst
     const adminClass = entry => {
         const { template, ...rest } = entry;
-        return { ...rest, hasTemplate: !!template, templateName: template?.destination ?? "", active: entry.active !== false, expires: entry.expires ?? null, expired: expired(entry) };
+        return { ...rest, hasTemplate: !!template, templateName: template?.destination ?? "", submissionCount: store.submissionCount(entry.slug), active: entry.active !== false, expires: entry.expires ?? null, expired: expired(entry) };
     };
 
     function roomRole(room, headers) {

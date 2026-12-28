@@ -24,6 +24,9 @@ import "./collab.js";
 // Auswahl des Kriterien-Sets (Standard-Set oder Symptome des globalen Wandels)
 import "./criteria-set-panel.js";
 
+// Ausgefüllte Angaben auf dem Smartphone einklappen
+import "./settings-collapse.js";
+
 // Kopfzeile: häufige Aktionen sichtbar, seltene im Menü „Mehr“
 import "./header-menu.js";
 
@@ -39,6 +42,6 @@ for (const name of ["diagram-tools", "tooltips"]) {
 
 // Rundgang beim ersten Besuch
 import { initTour } from "./tour.js";
-import { INDEX_STEPS } from "./tour-steps.js";
+import { INDEX_STEPS, INDEX_MORE } from "./tour-steps.js";
 
-initTour({ key: "index", steps: INDEX_STEPS });
+initTour({ key: "index", steps: INDEX_STEPS, more: INDEX_MORE });
