@@ -1,0 +1,12 @@
+# Sicherheits-Kopfzeilen für Cloudflare Pages (wirkt nur dort; lokal und auf anderen Servern ohne Effekt).
+# Die Richtlinie erlaubt ausschließlich Inhalte von der eigenen Domain. Es werden keine externen
+# Skripte, Schriften, Bilder oder Verbindungen geladen – das passt zur Datenschutzerklärung.
+# Es gibt keine eingebetteten Skripte, Stile oder Ereignis-Attribute (onclick, onerror …): Skripte stehen in
+# js/, Stile in style.css, diagramm.css und über js/dom-style.js. Das schützt vor eingeschleustem Code.
+# Wichtig: Neue externe Ressourcen (z. B. eine Schrift von Google Fonts) würden hier blockiert.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
