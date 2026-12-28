@@ -1,0 +1,636 @@
+
+import { loadProject } from "./storage.js";
+
+import {
+    loadIndividualProject
+} from "./individual-storage.js";
+
+import { printPDFReport } from "./pdf-report.js";
+
+const individual =
+    document.body.dataset.modelVariant === "B";
+
+const variant = individual ? "B" : "A";
+
+let comparisonProjects = [];
+
+export function openPDFDialog(projects, entries = []) {
+
+    const dialog = document.createElement("dialog");
+
+    dialog.id = "heff-pdf-dialog";
+
+    dialog.innerHTML = `
+        <div class="heff-pdf-heading">
+
+            <h2>Analyse exportieren</h2>
+
+            <button type="button"
+                    data-action="close"
+                    aria-label="Schließen">×</button>
+
+        </div>
+
+        <p class="heff-pdf-description">
+            Vollständiger wissenschaftlicher
+            Untersuchungsbericht als PDF
+        </p>
+
+        <div class="field">
+
+            <label for="heff-report-title">
+                Titel der Untersuchung
+            </label>
+
+            <input id="heff-report-title"
+                   type="text">
+
+        </div>
+
+        <div class="field">
+
+            <label for="heff-report-author">
+                Verfasser (optional)
+            </label>
+
+            <input id="heff-report-author"
+                   type="text"
+                   placeholder="Vor- und Nachname">
+
+        </div>
+
+        <div class="field">
+
+            <label for="heff-report-institution">
+                Schule / Institution (optional)
+            </label>
+
+            <input id="heff-report-institution"
+                   type="text"
+                   placeholder="Name der Institution">
+
+        </div>
+
+        <div class="field">
+
+            <label for="heff-report-summary">
+                Abschließende Zusammenfassung (optional)
+            </label>
+
+            <textarea id="heff-report-summary"
+                      rows="5"
+                      placeholder="Fazit der Untersuchung …"></textarea>
+
+        </div>
+
+        <div class="heff-pdf-date">
+
+            <span>Erstellungsdatum</span>
+
+            <strong data-report-date></strong>
+
+        </div>
+
+        <div class="heff-pdf-included">
+
+            <p>✓ Sämtliche Untersuchungsjahre</p>
+
+            <p>✓ Kreisdiagramme und Nachhaltigkeitsdreiecke</p>
+
+            <p>✓ Zeitliche Entwicklung</p>
+
+            <p>✓ Bewertungen und Begründungen</p>
+
+            <p>✓ Nummeriertes Quellenverzeichnis</p>
+
+            <p>✓ Methodische Grundlagen</p>
+
+        </div>
+
+        <p class="heff-pdf-description">
+            Wähle im Druckfenster „Als PDF sichern“.
+            Die Erstellung erfolgt lokal auf deinem Gerät.
+        </p>
+
+        <p data-report-error role="alert"></p>
+
+        <button type="button"
+                data-action="export"
+                class="heff-pdf-confirm">
+
+            PDF erstellen
+
+        </button>
+    `;
+
+    document.body.appendChild(dialog);
+
+    const title = dialog.querySelector("#heff-report-title");
+
+    const author = dialog.querySelector("#heff-report-author");
+
+    const institution = dialog.querySelector(
+        "#heff-report-institution"
+    );
+
+    const summary = dialog.querySelector("#heff-report-summary");
+
+    const error = dialog.querySelector("[data-report-error]");
+
+    const confirm = dialog.querySelector("[data-action='export']");
+
+    title.value = projects.length > 1
+
+        ? "Tourismusfolgenanalyse – Destinationsvergleich"
+
+        : "Tourismusfolgenanalyse – " +
+            (projects[0].destination || "Destination");
+
+    dialog.querySelector("[data-report-date]").textContent =
+
+        new Date().toLocaleDateString("de-DE");
+
+    dialog.querySelector("[data-action='close']").onclick = () => {
+
+        dialog.close();
+    };
+
+    dialog.addEventListener("close", () => dialog.remove());
+
+    confirm.onclick = async () => {
+
+        error.textContent = "";
+
+        confirm.disabled = true;
+
+        confirm.textContent = "Bericht wird erstellt …";
+
+        try {
+
+            await printPDFReport(
+
+                projects,
+
+                {
+                    title: title.value.trim(),
+                    author: author.value.trim(),
+                    institution: institution.value.trim(),
+                    summary: summary.value.trim()
+                },
+
+                entries
+            );
+
+            dialog.close();
+
+        } catch (exception) {
+
+            error.textContent =
+                exception.message || "PDF-Erstellung fehlgeschlagen.";
+
+        } finally {
+
+            confirm.disabled = false;
+
+            confirm.textContent = "PDF erstellen";
+        }
+    };
+
+    dialog.showModal();
+}
+
+export function openCurrentPDF() {
+
+    try {
+
+        if (
+            document.getElementById("save-status")
+                ?.classList.contains("save-error")
+        ) {
+
+            throw new Error(
+                "Das aktuelle Projekt konnte nicht gespeichert werden."
+            );
+        }
+
+        const project = individual
+            ? loadIndividualProject()
+            : loadProject();
+
+        openPDFDialog([project]);
+
+    } catch (error) {
+
+        alert(error.message);
+    }
+}
+
+function getLibrary() {
+
+    const raw = localStorage.getItem(
+        "heff-destination-library-" + variant + "-v1"
+    );
+
+    const projects = raw ? JSON.parse(raw) : [];
+
+    if (!Array.isArray(projects)) {
+
+        throw new Error("Die Projektbibliothek ist ungültig.");
+    }
+
+    return projects;
+}
+
+// Auswahl aus der Projektbibliothek übernehmen.
+
+function rememberComparison(dialog) {
+
+    const library = getLibrary();
+
+    const rows = Array.from(
+        dialog.querySelectorAll(".heff-library-row")
+    );
+
+    if (rows.length !== library.length) {
+
+        comparisonProjects = [];
+
+        return;
+    }
+
+    comparisonProjects = rows
+
+        .map((row, index) => ({
+
+            checked: row.querySelector(
+                "input[type='checkbox']"
+            )?.checked,
+
+            project: library[index]
+        }))
+
+        .filter(entry => entry.checked)
+
+        .map(entry => entry.project);
+}
+
+// Vollständigen Vergleichsbericht öffnen.
+
+function openComparisonPDF(dialog) {
+
+    try {
+
+        if (comparisonProjects.length < 2) {
+
+            throw new Error(
+                "Bitte öffne den Destinationsvergleich erneut."
+            );
+        }
+
+        const controls = dialog.querySelectorAll(
+            ".heff-library-controls"
+        );
+
+        const selects = Array.from(
+            controls[1]?.querySelectorAll("select") || []
+        );
+
+        if (selects.length !== comparisonProjects.length) {
+
+            throw new Error(
+                "Die Untersuchungsjahre konnten nicht eindeutig zugeordnet werden."
+            );
+        }
+
+        const entries = comparisonProjects.map((project, index) => {
+
+            const point = project.timepoints.find(
+                p => p.id === selects[index].value
+            );
+
+            if (!point) {
+
+                throw new Error(
+                    "Ein Untersuchungszeitpunkt konnte nicht gefunden werden."
+                );
+            }
+
+            return { project, point };
+        });
+
+        openPDFDialog(comparisonProjects, entries);
+
+    } catch (error) {
+
+        alert(error.message);
+    }
+}
+
+// Vorhandene Exportaktionen abfangen.
+// Die ursprünglichen Projektfunktionen bleiben unverändert.
+
+document.addEventListener("click", event => {
+
+    const button = event.target.closest?.("button");
+
+    if (!button) return;
+
+    const label = button.textContent
+        .replace(/\s+/g, " ")
+        .trim();
+
+    const libraryDialog = button.closest(
+        ".heff-library-dialog"
+    );
+
+    if (
+        libraryDialog &&
+        label === "Ausgewählte Destinationen vergleichen"
+    ) {
+
+        try {
+
+            rememberComparison(libraryDialog);
+
+        } catch (error) {
+
+            comparisonProjects = [];
+
+            console.error(error);
+        }
+
+        return;
+    }
+
+    if (
+        libraryDialog &&
+        (
+            label === "PDF / Drucken" ||
+            label === "Vergleich exportieren"
+        )
+    ) {
+
+        event.preventDefault();
+
+        event.stopImmediatePropagation();
+
+        openComparisonPDF(libraryDialog);
+
+        return;
+    }
+
+    if (
+        libraryDialog &&
+        ["PNG", "SVG"].includes(label)
+    ) {
+
+        event.preventDefault();
+
+        event.stopImmediatePropagation();
+
+        return;
+    }
+
+    if (
+        individual &&
+        button.closest(".header") &&
+        (
+            label === "Darstellung exportieren" ||
+            label === "Analyse exportieren"
+        )
+    ) {
+
+        event.preventDefault();
+
+        event.stopImmediatePropagation();
+
+        openCurrentPDF();
+    }
+
+}, true);
+
+// Nicht mehr benötigte Exportoptionen entfernen.
+
+function updateComparisonDialog(dialog) {
+
+    if (!dialog.matches(".heff-library-dialog")) return;
+
+    const heading = dialog.querySelector("h2");
+
+    if (heading?.textContent.trim() !== "Destinationsvergleich") {
+
+        return;
+    }
+
+    dialog.querySelectorAll("button").forEach(button => {
+
+        const label = button.textContent.trim();
+
+        if (["PNG", "SVG"].includes(label)) {
+
+            button.remove();
+
+        } else if (label === "PDF / Drucken") {
+
+            button.textContent = "Vergleich exportieren";
+        }
+    });
+}
+
+function updateHeader() {
+
+    if (!individual) return;
+
+    document.querySelectorAll(".header button")
+        .forEach(button => {
+
+            if (
+                button.textContent.trim() ===
+                "Darstellung exportieren"
+            ) {
+
+                button.textContent = "Analyse exportieren";
+            }
+        });
+}
+
+updateHeader();
+
+// Beobachtet nur neu hinzugefügte Dialoge,
+// nicht die Diagramme oder Animationen.
+
+const observer = new MutationObserver(records => {
+
+    records.forEach(record => {
+
+        record.addedNodes.forEach(node => {
+
+            if (
+                node instanceof HTMLDialogElement &&
+                node.classList.contains("heff-library-dialog")
+            ) {
+
+                updateComparisonDialog(node);
+            }
+        });
+    });
+});
+
+observer.observe(document.body, {
+    childList: true
+});
+
+const style = document.createElement("style");
+
+style.textContent = `
+
+    #heff-pdf-dialog {
+
+        width: min(520px, calc(100% - 32px));
+
+        max-height: 90dvh;
+
+        overflow: auto;
+
+        padding: 26px;
+
+        border: 0;
+
+        border-radius: 16px;
+
+        background: #FFFFFF;
+
+        color: #243247;
+
+        box-shadow: 0 12px 50px rgba(0,0,0,.18);
+    }
+
+    #heff-pdf-dialog::backdrop {
+
+        background: rgba(20,25,35,.45);
+    }
+
+    .heff-pdf-heading {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        gap: 15px;
+    }
+
+    .heff-pdf-heading h2 {
+
+        margin: 0;
+    }
+
+    #heff-pdf-dialog .field {
+
+        margin: 18px 0;
+    }
+
+    #heff-pdf-dialog label {
+
+        display: block;
+
+        margin-bottom: 7px;
+
+        font-weight: 500;
+    }
+
+    #heff-pdf-dialog input,
+    #heff-pdf-dialog textarea {
+
+        width: 100%;
+
+        box-sizing: border-box;
+
+        font-family: inherit;
+
+        font-size: 15px;
+
+        padding: 12px;
+
+        background: #F1F3F6;
+
+        border: 1px solid #DCE1E7;
+
+        border-radius: 10px;
+    }
+
+    .heff-pdf-description {
+
+        color: #64748B;
+
+        font-size: 14px;
+
+        line-height: 1.5;
+    }
+
+    .heff-pdf-date {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        gap: 15px;
+
+        padding: 14px 0;
+
+        font-size: 14px;
+
+        border-top: 1px solid #DCE1E7;
+
+        border-bottom: 1px solid #DCE1E7;
+    }
+
+    .heff-pdf-included {
+
+        padding: 12px 0;
+
+        font-size: 14px;
+
+        color: #475569;
+    }
+
+    .heff-pdf-included p {
+
+        margin: 7px 0;
+    }
+
+    #heff-pdf-dialog .heff-pdf-confirm {
+
+        width: 100%;
+
+        padding: 14px;
+
+        border-radius: 999px;
+
+        background: ${individual ? "#287B80" : "#3869A5"} !important;
+
+        color: #FFFFFF !important;
+
+        font-weight: 600;
+    }
+
+    #heff-pdf-dialog .heff-pdf-confirm * {
+
+        color: #FFFFFF !important;
+    }
+
+    #heff-pdf-dialog [data-report-error] {
+
+        color: #B82E2E;
+
+        font-size: 14px;
+    }
+
+    #heff-pdf-dialog button:disabled {
+
+        opacity: .6;
+    }
+`;
+
+document.head.appendChild(style);

@@ -1,0 +1,789 @@
+
+import { CRITERIA } from "./js/criteria.js";
+
+import {
+    createProject,
+    getActiveTimepoint,
+    setAssessmentValue
+} from "./js/model.js";
+
+import { renderRadar } from "./js/radar.js";
+import { renderTriangle } from "./js/triangle.js";
+
+import {
+    saveProject,
+    loadProject,
+    clearSavedProject
+} from "./js/storage.js";
+
+import {
+    recordChange,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    clearHistory
+} from "./js/history.js";
+
+import {
+    addTimepoint,
+    selectTimepoint,
+    deleteTimepoint,
+    renderTimeline
+} from "./js/timeline.js";
+
+import {
+    createAnimation
+} from "./js/animation.js";
+
+const project = loadProject();
+
+let selectedCriterionId = CRITERIA[0].id;
+let activeDrag = null;
+let previewMode = false;
+let animation = null;
+
+const radar = document.getElementById("radar");
+const assessment = document.getElementById("assessment");
+const triangle = document.getElementById("triangle");
+const timeline = document.getElementById("timeline");
+
+const undoButton = document.getElementById("undo-button");
+const redoButton = document.getElementById("redo-button");
+
+const destinationInput = document.getElementById("destination");
+const baselineInput = document.getElementById("baseline-year");
+const comparisonInput = document.getElementById("comparison-year");
+
+// Animationselement erstellen
+
+const animationContainer =
+    document.createElement("div");
+
+animationContainer.id = "animation";
+
+timeline.after(animationContainer);
+
+// Zurücksetzen-Schaltfläche erstellen
+
+const resetButton = document.createElement("button");
+
+resetButton.id = "reset-project";
+resetButton.type = "button";
+resetButton.textContent = "Alles zurücksetzen";
+resetButton.style.color = "#c74444";
+
+document.querySelector(".header")
+    .appendChild(resetButton);
+
+// Automatische Speicherung
+
+function persistProject() {
+
+    const success = saveProject(project);
+
+    const status =
+        document.getElementById("save-status");
+
+    if (status) {
+
+        status.textContent = success
+            ? "Automatisch gespeichert"
+            : "Speichern fehlgeschlagen";
+
+        status.classList.toggle(
+            "save-error",
+            !success
+        );
+    }
+}
+
+// Diagramme aktualisieren
+
+function updateRadar() {
+
+    radar.style.pointerEvents = "auto";
+
+    renderRadar(
+        radar,
+        getActiveTimepoint(project),
+        changeValue,
+        selectCriterion,
+        selectedCriterionId,
+        startDrag,
+        endDrag
+    );
+
+    renderTriangle(
+        triangle,
+        getActiveTimepoint(project)
+    );
+}
+
+// Bewertungen verändern
+
+function changeValue(criterionId, value) {
+
+    if (previewMode) return;
+
+    const timepoint = getActiveTimepoint(project);
+
+    const previousValue =
+        timepoint.assessments[criterionId].value;
+
+    if (previousValue === value) return;
+
+    const success = setAssessmentValue(
+        project,
+        timepoint.id,
+        criterionId,
+        value
+    );
+
+    if (!success) return;
+
+    if (!activeDrag) {
+
+        recordChange({
+            timepointId: timepoint.id,
+            criterionId: criterionId,
+            before: previousValue,
+            after: value
+        });
+    }
+
+    updateRadar();
+
+    const field = document.getElementById("score");
+
+    if (field && criterionId === selectedCriterionId) {
+
+        field.value = value === null
+            ? ""
+            : String(value);
+    }
+
+    updateHistoryButtons();
+    persistProject();
+}
+
+// Kriterium auswählen
+
+function selectCriterion(criterionId) {
+
+    if (previewMode) return;
+
+    selectedCriterionId = criterionId;
+
+    updateRadar();
+    updateAssessment();
+}
+
+// Bewertungsbereich
+
+function updateAssessment() {
+
+    const criterion = CRITERIA.find(
+        item => item.id === selectedCriterionId
+    );
+
+    const timepoint = getActiveTimepoint(project);
+
+    const current =
+        timepoint.assessments[criterion.id];
+
+    assessment.innerHTML = `
+
+        <p>
+            ${criterion.id} ·
+            ${timepoint.year ?? "Ohne Jahreszahl"}
+        </p>
+
+        <h3>${criterion.name}</h3>
+
+        <p>${criterion.description}</p>
+
+        <label for="score">Bewertung</label>
+
+        <select id="score">
+
+            <option value="">Nicht bewertet</option>
+
+            ${Array.from({ length: 11 }, (_, i) => {
+
+                const value = i - 5;
+
+                return `
+                    <option value="${value}">
+                        ${value > 0 ? "+" : ""}${value}
+                    </option>
+                `;
+
+            }).join("")}
+
+        </select>
+
+        <h4>Bewertungshilfen</h4>
+
+        <ul>
+            ${criterion.aspects.map(aspect =>
+                `<li>${aspect}</li>`
+            ).join("")}
+        </ul>
+
+        <label for="baseline-note">
+            Ausgangssituation
+        </label>
+
+        <textarea id="baseline-note"></textarea>
+
+        <label for="situation">
+            Situation im Untersuchungsjahr
+        </label>
+
+        <textarea id="situation"></textarea>
+
+        <label for="justification">
+            Begründung der Bewertung
+        </label>
+
+        <textarea id="justification"></textarea>
+
+        <label for="sources">Quellen</label>
+
+        <textarea id="sources"></textarea>
+    `;
+
+    const score = document.getElementById("score");
+
+    score.value = current.value === null
+        ? ""
+        : String(current.value);
+
+    score.addEventListener("change", () => {
+
+        changeValue(
+            criterion.id,
+            score.value === ""
+                ? null
+                : Number(score.value)
+        );
+    });
+
+    const baseline =
+        document.getElementById("baseline-note");
+
+    baseline.value =
+        project.baselineNotes[criterion.id];
+
+    baseline.addEventListener("input", () => {
+
+        project.baselineNotes[criterion.id] =
+            baseline.value;
+
+        persistProject();
+    });
+
+    const situation =
+        document.getElementById("situation");
+
+    situation.value = current.situation;
+
+    situation.addEventListener("input", () => {
+
+        current.situation = situation.value;
+
+        persistProject();
+    });
+
+    const justification =
+        document.getElementById("justification");
+
+    justification.value = current.justification;
+
+    justification.addEventListener("input", () => {
+
+        current.justification = justification.value;
+
+        persistProject();
+    });
+
+    const sources = document.getElementById("sources");
+
+    sources.value = current.sources.join("\n");
+
+    sources.addEventListener("input", () => {
+
+        current.sources = sources.value
+            .split("\n")
+            .filter(line => line.trim() !== "");
+
+        persistProject();
+    });
+}
+
+// Beginn einer Ziehbewegung
+
+function startDrag(criterionId) {
+
+    if (previewMode) return;
+
+    const timepoint = getActiveTimepoint(project);
+
+    activeDrag = {
+        timepointId: timepoint.id,
+        criterionId: criterionId,
+        before: timepoint.assessments[criterionId].value
+    };
+
+    updateHistoryButtons();
+}
+
+// Ende einer Ziehbewegung
+
+function endDrag(criterionId) {
+
+    if (!activeDrag) return;
+
+    const timepoint = project.timepoints.find(
+        item => item.id === activeDrag.timepointId
+    );
+
+    const after =
+        timepoint.assessments[criterionId].value;
+
+    recordChange({
+        ...activeDrag,
+        after: after
+    });
+
+    activeDrag = null;
+
+    updateHistoryButtons();
+    persistProject();
+}
+
+// Rückgängig und Wiederholen
+
+function updateHistoryButtons() {
+
+    undoButton.disabled =
+        previewMode || !!activeDrag || !canUndo();
+
+    redoButton.disabled =
+        previewMode || !!activeDrag || !canRedo();
+
+    resetButton.disabled = !!activeDrag;
+
+    animationContainer.inert = !!activeDrag;
+}
+
+function applyHistoryChange(change, value) {
+
+    if (!change) return;
+
+    const success = setAssessmentValue(
+        project,
+        change.timepointId,
+        change.criterionId,
+        value
+    );
+
+    if (!success) return;
+
+    project.activeTimepointId = change.timepointId;
+
+    selectedCriterionId = change.criterionId;
+
+    refreshWorkspace();
+    persistProject();
+}
+
+function handleUndo() {
+
+    if (activeDrag || previewMode) return;
+
+    const change = undo();
+
+    if (change) {
+
+        applyHistoryChange(
+            change,
+            change.before
+        );
+    }
+}
+
+function handleRedo() {
+
+    if (activeDrag || previewMode) return;
+
+    const change = redo();
+
+    if (change) {
+
+        applyHistoryChange(
+            change,
+            change.after
+        );
+    }
+}
+
+undoButton.addEventListener("click", handleUndo);
+redoButton.addEventListener("click", handleRedo);
+
+// Tastenkombinationen
+
+document.addEventListener("keydown", event => {
+
+    const target = event.target;
+
+    if (
+        target.matches?.("input, textarea, select") ||
+        target.isContentEditable
+    ) {
+        return;
+    }
+
+    if (!(event.metaKey || event.ctrlKey)) return;
+
+    if (event.key.toLowerCase() === "z") {
+
+        event.preventDefault();
+
+        if (event.shiftKey) {
+
+            handleRedo();
+
+        } else {
+
+            handleUndo();
+        }
+    }
+});
+
+// Zeitliche Entwicklung
+
+function updateTimeline() {
+
+    renderTimeline(timeline, project, {
+
+        add(year, copyPrevious) {
+
+            if (activeDrag) return;
+
+            addTimepoint(
+                project,
+                year,
+                copyPrevious
+            );
+
+            refreshWorkspace();
+            persistProject();
+        },
+
+        select(id) {
+
+            if (activeDrag) return;
+
+            if (selectTimepoint(project, id)) {
+
+                refreshWorkspace();
+                persistProject();
+            }
+        },
+
+        remove(id) {
+
+            if (activeDrag) return;
+
+            if (deleteTimepoint(project, id)) {
+
+                clearHistory();
+
+                refreshWorkspace();
+                persistProject();
+            }
+        }
+    });
+}
+
+// Animationsvorschau
+
+function showPreview(timepoint, showNumbers) {
+
+    previewMode = true;
+
+    radar.style.pointerEvents = "none";
+
+    destinationInput.disabled = true;
+    baselineInput.disabled = true;
+    comparisonInput.disabled = true;
+
+    renderRadar(
+        radar,
+        timepoint,
+        () => {},
+        () => {},
+        null
+    );
+
+    renderTriangle(
+        triangle,
+        timepoint
+    );
+
+    // Keine interpolierten Zahlenwerte anzeigen
+
+    if (!showNumbers) {
+
+        radar.querySelectorAll("title")
+            .forEach(node => node.remove());
+
+        triangle.querySelectorAll("text")
+            .forEach(node => {
+
+                const content =
+                    node.textContent.trim();
+
+                if (/\d/.test(content)) {
+
+                    node.style.visibility = "hidden";
+                }
+            });
+    }
+
+    if (assessment.dataset.mode !== "preview") {
+
+        assessment.dataset.mode = "preview";
+
+        assessment.innerHTML = `
+            <h3>Animationsmodus</h3>
+
+            <p>
+                Beide Diagramme zeigen momentan
+                die zeitliche Entwicklung.
+            </p>
+
+            <p>
+                Die ursprünglichen Bewertungen
+                bleiben unverändert gespeichert.
+            </p>
+
+            <p>
+                Wähle einen Untersuchungszeitpunkt
+                oder klicke auf
+                „Zurück zur Bearbeitung“,
+                um deine Analyse weiterzubearbeiten.
+            </p>
+        `;
+    }
+
+    updateHistoryButtons();
+}
+
+// Arbeitsbereich aktualisieren
+
+function refreshWorkspace() {
+
+    previewMode = false;
+
+    assessment.dataset.mode = "edit";
+
+    destinationInput.disabled = false;
+    baselineInput.disabled = false;
+    comparisonInput.disabled = false;
+
+    destinationInput.value =
+        project.destination;
+
+    baselineInput.value =
+        project.baselineYear ?? "";
+
+    comparisonInput.value =
+        getActiveTimepoint(project).year ?? "";
+
+    comparisonInput.setCustomValidity("");
+    baselineInput.setCustomValidity("");
+
+    updateRadar();
+    updateAssessment();
+    updateTimeline();
+    updateHistoryButtons();
+
+    animation?.refresh();
+}
+
+// Destination ändern
+
+destinationInput.addEventListener("input", () => {
+
+    project.destination = destinationInput.value;
+
+    persistProject();
+});
+
+// Ausgangsjahr ändern
+
+baselineInput.addEventListener("change", () => {
+
+    baselineInput.setCustomValidity("");
+
+    const year = baselineInput.value === ""
+        ? null
+        : Number(baselineInput.value);
+
+    if (
+        year !== null &&
+        (
+            !Number.isInteger(year) ||
+            project.timepoints.some(
+                item =>
+                    item.year !== null &&
+                    item.year <= year
+            )
+        )
+    ) {
+
+        baselineInput.setCustomValidity(
+            "Das Ausgangsjahr muss vor allen Untersuchungsjahren liegen."
+        );
+
+        baselineInput.reportValidity();
+
+        baselineInput.value =
+            project.baselineYear ?? "";
+
+        baselineInput.setCustomValidity("");
+
+        return;
+    }
+
+    project.baselineYear = year;
+
+    refreshWorkspace();
+    persistProject();
+});
+
+// Untersuchungsjahr ändern
+
+comparisonInput.addEventListener("change", () => {
+
+    comparisonInput.setCustomValidity("");
+
+    const timepoint = getActiveTimepoint(project);
+
+    const year = comparisonInput.value === ""
+        ? null
+        : Number(comparisonInput.value);
+
+    if (year !== null) {
+
+        const duplicate = project.timepoints.some(
+            item =>
+                item.id !== timepoint.id &&
+                item.year === year
+        );
+
+        const invalidBaseline =
+            project.baselineYear !== null &&
+            year <= project.baselineYear;
+
+        if (
+            duplicate ||
+            invalidBaseline ||
+            !Number.isInteger(year)
+        ) {
+
+            comparisonInput.setCustomValidity(
+                "Bitte ein eindeutiges Jahr nach dem Ausgangsjahr eingeben."
+            );
+
+            comparisonInput.reportValidity();
+
+            comparisonInput.value =
+                timepoint.year ?? "";
+
+            comparisonInput.setCustomValidity("");
+
+            return;
+        }
+    }
+
+    timepoint.year = year;
+
+    refreshWorkspace();
+    persistProject();
+});
+
+// Gesamtes Projekt zurücksetzen
+
+resetButton.addEventListener("click", () => {
+
+    if (activeDrag) return;
+
+    const confirmed = window.confirm(
+
+        "Gesamtes Projekt zurücksetzen?\n\n" +
+
+        "Alle Bewertungen, Untersuchungsjahre, " +
+
+        "Notizen und Quellen werden gelöscht.\n\n" +
+
+        "Dieser Vorgang kann nicht rückgängig " +
+
+        "gemacht werden."
+    );
+
+    if (!confirmed) return;
+
+    animation?.pause();
+
+    if (!clearSavedProject()) {
+
+        window.alert(
+            "Der gespeicherte Projektstand konnte nicht gelöscht werden."
+        );
+
+        return;
+    }
+
+    const emptyProject = createProject();
+
+    Object.keys(project).forEach(key => {
+
+        delete project[key];
+    });
+
+    Object.assign(project, emptyProject);
+
+    clearHistory();
+
+    activeDrag = null;
+    previewMode = false;
+
+    selectedCriterionId = CRITERIA[0].id;
+
+    refreshWorkspace();
+    persistProject();
+});
+
+// Animation initialisieren
+
+animation = createAnimation(
+    animationContainer,
+    project,
+    {
+        preview: showPreview,
+
+        exit() {
+
+            refreshWorkspace();
+        }
+    }
+);
+
+// Website initialisieren
+
+refreshWorkspace();
+persistProject();

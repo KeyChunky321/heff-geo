@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>HEFF-Modell</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="brand">HEFF</div>
+
+    <div id="save-status" role="status">
+        Speicher wird geladen …
+    </div>
+
+</header>
+
+<main>
+
+    <nav class="mode-navigation" aria-label="Ansichtsmodus">
+
+        <button id="edit-mode-button"
+                type="button"
+                aria-pressed="true">
+
+            Bearbeitungsmodus
+
+        </button>
+
+        <button id="animation-mode-button"
+                type="button"
+                aria-pressed="false">
+
+            Animationsmodus
+
+        </button>
+
+    </nav>
+
+    <section class="intro">
+
+        <h1>Tourismusfolgen analysieren</h1>
+
+        <p>
+
+            Untersuche die ökonomischen, ökologischen und
+            sozialen Auswirkungen des Tourismus auf eine Destination.
+
+        </p>
+
+    </section>
+
+    <section class="panel project-settings">
+
+        <div class="field">
+
+            <label for="destination">Destination</label>
+
+            <input id="destination"
+                   type="text"
+                   placeholder="Name der Destination">
+
+        </div>
+
+        <div class="field">
+
+            <label for="baseline-year">Ausgangsjahr</label>
+
+            <input id="baseline-year"
+                   type="number"
+                   placeholder="z. B. 1980">
+
+        </div>
+
+        <div class="field">
+
+            <label for="comparison-year">Untersuchungsjahr</label>
+
+            <input id="comparison-year"
+                   type="number"
+                   placeholder="z. B. 2026">
+
+        </div>
+
+    </section>
+
+    <section id="animation-view" hidden>
+
+        <div class="panel" id="animation-control-panel">
+
+            <div id="animation-destination"></div>
+
+            <div id="animation-controls-slot"></div>
+
+        </div>
+
+        <div id="animation-diagrams"></div>
+
+    </section>
+
+    <div class="workspace">
+
+        <section class="panel diagram-panel">
+
+            <div class="diagram-header">
+
+                <h2>HEFF-Modell</h2>
+
+                <div class="history-controls">
+
+                    <button id="undo-button"
+                            type="button"
+                            title="Rückgängig"
+                            aria-label="Rückgängig"
+                            disabled>↶</button>
+
+                    <button id="redo-button"
+                            type="button"
+                            title="Wiederholen"
+                            aria-label="Wiederholen"
+                            disabled>↷</button>
+
+                </div>
+
+            </div>
+
+            <p class="hint">
+
+                Verschiebe die Bewertungspunkte entlang ihrer Achsen.
+
+            </p>
+
+            <svg id="radar"
+                 viewBox="0 0 800 800"
+                 aria-label="Tourismusfolgenmodell"></svg>
+
+            <div class="legend">
+
+                <span class="negative">● Verschlechterung</span>
+
+                <span class="neutral">● Keine Veränderung</span>
+
+                <span class="positive">● Verbesserung</span>
+
+                <span>○ Nicht bewertet</span>
+
+            </div>
+
+        </section>
+
+        <section class="panel assessment-panel">
+
+            <h2>Bewertung</h2>
+
+            <div id="assessment">
+
+                Wähle einen Bewertungspunkt aus.
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <section class="panel" id="triangle-panel">
+
+        <h2>Nachhaltigkeitsdreieck</h2>
+
+        <svg id="triangle" viewBox="0 0 400 400"></svg>
+
+    </section>
+
+    <section class="panel" id="timeline-panel">
+
+        <h2>Zeitliche Entwicklung</h2>
+
+        <div id="timeline"></div>
+
+    </section>
+
+</main>
+
+<footer>
+
+    HEFF-Modell – Interaktive Tourismusfolgenanalyse
+
+</footer>
+
+<script type="module">
+
+    import "./js/view.js";
+
+    import "./js/project-files.js";
+
+    import "./js/presentation.js";
+
+    import "./js/labels.js";
+
+    import "./js/graphic-export.js";
+
+    import "./js/navigation.js";
+
+    import "./js/assessment-cleanup.js";
+
+    import "./js/variants.js";
+
+    import "./js/shared.js";
+
+</script>
+
+</body>
+
+</html>
