@@ -1,0 +1,50 @@
+// Zentrale Seitenstruktur der Website.
+// Einzige Quelle für Hauptnavigation, Fußbereich und „Weiterlesen“-Links.
+// Neue Seite? Hier eintragen, dann erscheint sie überall automatisch.
+
+// Werkzeuge: die drei Arbeitsseiten (Hauptnavigation, immer sichtbar).
+export const TOOLS = [
+    { file: "index.html", name: "Standardmodell", description: "Relative Entwicklungsbewertung" },
+    { file: "individual.html", name: "Individualmodell", description: "Individuelle Ausgangssituation" },
+    { file: "diagramm.html", name: "Eigene Netzdiagramme", description: "Frei gestaltbares Netzdiagramm mit eigenen Kategorien" }
+];
+
+// Anleitung: eigener Hauptmenüpunkt, weil sie am häufigsten gebraucht wird.
+export const GUIDE_PAGE = {
+    file: "anleitung.html",
+    name: "Anleitung",
+    title: "Bedienungsanleitung",
+    description: "So arbeitest du mit dem HEFF-Modell"
+};
+
+// Hintergrund: Aufklappmenü mit den inhaltlich zusammengehörenden Erklärseiten.
+export const BACKGROUND = [
+    { file: "ueber-das-modell.html", name: "Über das HEFF-Modell", description: "Ziele und Aufbau des Modells" },
+    { file: "methodik.html", name: "Methodik", description: "Bewertungsskala und Berechnung" },
+    { file: "kriterien.html", name: "Bewertungskriterien", description: "Definitionen, Indikatoren und Beispiele" },
+    { file: "grenzen.html", name: "Grenzen des Modells", description: "Was das Modell nicht leisten kann" }
+];
+
+// Fußbereich: Unterstützung und rechtliche Angaben.
+export const FOOTER_LINKS = [
+    { file: "support.html", name: "Feedback & Support" },
+    { file: "impressum.html", name: "Impressum" },
+    { file: "datenschutz.html", name: "Datenschutz" }
+];
+
+// Alle Seiten mit Namen, zum Nachschlagen (z. B. für „Weiterlesen“).
+export function pageName(file) {
+    const all = [
+        ...TOOLS,
+        GUIDE_PAGE,
+        ...BACKGROUND,
+        ...FOOTER_LINKS
+    ];
+
+    return all.find(page => page.file === file)?.name ?? file;
+}
+
+// Dateiname der aktuell geöffneten Seite („index.html“ auch bei „/“).
+export function currentFile() {
+    return location.pathname.split("/").pop() || "index.html";
+}

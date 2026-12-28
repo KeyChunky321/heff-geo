@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Individualmodell – HEFF-Modell</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-model-variant="B">
+
+<main>
+
+    <section class="intro">
+
+        <p class="eyebrow">Individualmodell</p>
+
+        <h1>Individuelle Zustandsentwicklung</h1>
+
+        <p>
+            Bewerte für jedes Kriterium sowohl die Ausgangssituation
+            als auch das Untersuchungsjahr.
+        </p>
+
+        <p class="page-help">
+            Neu hier? Lies die <a href="anleitung.html">Bedienungsanleitung</a>
+            oder die <a href="methodik.html">Methodik mit der Bewertungsskala</a>.
+        </p>
+
+    </section>
+
+    <div class="header" role="group" aria-label="Projekt">
+
+        <div id="save-status" role="status"></div>
+
+    </div>
+
+    <div id="individual-app"></div>
+
+</main>
+
+<div id="startup-error" role="alert" hidden></div>
+
+<script src="js/startup-check.js"></script>
+
+<script type="module" onerror="showStartupError('Ein Skript konnte nicht geladen werden.')">
+
+    import "./js/site-nav.js";
+
+    import "./js/individual-app.js";
+
+    import "./js/shared.js";
+
+
+    for (const name of ["diagram-tools", "tooltips"]) {
+        import("./js/" + name + ".js").catch(error => console.error(name, error));
+    }
+
+</script>
+
+</body>
+
+</html>
