@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Lehrkräfte-Bereich des HEFF-Modells: Klassen anlegen und Funktionen für Schülerinnen und Schüler ein- oder ausblenden." data-i18n-content="teacher.metaDescription">
+    <meta name="robots" content="noindex, nofollow">
+    <title data-i18n="teacher.pageTitle">Lehrkräfte-Bereich – HEFF-Modell</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body class="admin-page">
+
+<header class="admin-header">
+    <a class="admin-brand" href="index.html" data-i18n="common.appName">HEFF-Modell</a>
+    <span class="admin-title" data-i18n="teacher.teacherArea">Lehrkräfte-Bereich</span>
+    <button id="admin-logout" type="button" hidden data-i18n="teacher.signOut">Abmelden</button>
+</header>
+
+<main id="main" class="admin-main">
+
+    <h1 class="visually-hidden" data-i18n="teacher.teacherArea">Lehrkräfte-Bereich</h1>
+
+    <p id="admin-insecure" class="admin-message is-error" role="alert" hidden data-i18n-html="teacher.insecureConnection"><strong>Die Verbindung ist nicht verschlüsselt.</strong> Passwort und Einstellungen würden im Klartext durch das Netz gehen. Bitte den Lehrkräfte-Bereich nur über HTTPS verwenden (siehe README, Abschnitt „Server“).</p>
+
+    <p id="admin-message" role="status" class="admin-message" hidden></p>
+
+    <section id="admin-login" class="panel" hidden aria-labelledby="admin-login-title">
+        <h2 id="admin-login-title" data-i18n="teacher.signIn">Anmelden</h2>
+        <p class="muted" data-i18n="teacher.onlyForTeachers">Dieser Bereich ist nur für Lehrkräfte. Hier legst du Klassen an und bestimmst, welche Funktionen deine Schülerinnen und Schüler sehen.</p>
+        <label for="admin-password" data-i18n="teacher.password">Passwort</label>
+        <input id="admin-password" type="password" autocomplete="current-password">
+        <button id="admin-login-button" type="button" class="button-primary" data-i18n="teacher.signIn">Anmelden</button>
+    </section>
+
+    <section id="admin-panel" hidden>
+
+        <section class="panel" aria-labelledby="admin-new-title">
+            <h2 id="admin-new-title" data-i18n="teacher.newClass">Neue Klasse anlegen</h2>
+            <p class="muted" data-i18n="teacher.newClassHint">Jede Klasse bekommt einen eigenen Link, den du mit ihr teilst. In drei Schritten legst du fest, wer was sieht. Alles lässt sich später ändern.</p>
+
+            <h3 class="admin-step" data-i18n="teacher.stepName">1. Name und Adresse</h3>
+            <label for="admin-class-name" data-i18n="teacher.classNameLabel">Name der Klasse oder Gruppe</label>
+            <input id="admin-class-name" type="text" maxlength="60" placeholder="z. B. Klasse 8b Geografie" data-i18n-placeholder="teacher.classNamePlaceholder">
+            <p class="muted"><span data-i18n="teacher.addressLabel">Adresse:</span> <code id="admin-slug-preview">–</code></p>
+            <label class="admin-check" for="admin-class-random">
+                <input id="admin-class-random" type="checkbox">
+                <span data-i18n="teacher.addRandomSuffix">Zufälligen Zusatz an die Adresse hängen (der Link lässt sich dann nicht aus dem Klassennamen erraten)</span>
+            </label>
+
+            <h3 class="admin-step" data-i18n="teacher.stepCriteriaSet">2. Kriterien-Set</h3>
+            <fieldset class="admin-set admin-new-set">
+                <legend class="visually-hidden" data-i18n="teacher.newClassCriteriaSet">Kriterien-Set der neuen Klasse</legend>
+                <label class="admin-set-option"><input type="radio" name="admin-new-set" value="choice" checked><strong data-i18n="teacher.studentsChoose">Schüler wählen selbst</strong><span class="muted" data-i18n="teacher.setPerAnalysisHint">Sie entscheiden beim Anlegen einer Analyse zwischen Standard-Set und Symptomen des globalen Wandels.</span></label>
+                <label class="admin-set-option"><input type="radio" name="admin-new-set" value="standard"><strong data-i18n="teacher.standardSet">Standard-Set</strong><span class="muted" data-i18n="teacher.allUseCriteria">Alle nutzen die 15 Kriterien.</span></label>
+                <label class="admin-set-option"><input type="radio" name="admin-new-set" value="symptoms"><strong data-i18n="teacher.symptomsSetName">Symptome des globalen Wandels</strong><span class="muted" data-i18n="teacher.preselectionLater">Die Vorauswahl der Symptome legst du danach in den Einstellungen der Klasse fest.</span></label>
+            </fieldset>
+
+            <h3 class="admin-step" data-i18n="teacher.stepFeatures">3. Sichtbare Funktionen</h3>
+            <label for="admin-class-preset" data-i18n="teacher.presetLabel">Voreinstellung</label>
+            <select id="admin-class-preset"></select>
+            <p class="muted" data-i18n="teacher.beginnerHint">„Einsteiger“ blendet Animation, Verlauf, Präsentation und Expertenwerkzeuge aus. Danach bekommst du den Link zum Teilen.</p>
+            <button id="admin-create" type="button" class="button-primary" data-i18n="teacher.createClass">Klasse anlegen</button>
+        </section>
+
+        <section aria-labelledby="admin-classes-title">
+            <h2 id="admin-classes-title" data-i18n="teacher.yourClasses">Deine Klassen</h2>
+            <p id="admin-empty" class="muted" hidden data-i18n="teacher.noClassesYet">Noch keine Klasse angelegt.</p>
+            <div id="admin-classes"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="admin-backup-title">
+            <h2 id="admin-backup-title" data-i18n="teacher.classBackup">Sicherung der Klassen</h2>
+            <p class="muted" data-i18n="teacher.backupHint">Speichert alle Klassen mit Einstellungen, Mitteilungen und Vorlagen in einer Datei, zum Beispiel vor einem Umzug des Servers. Freigaben (gemeinsame Projekte) sind nicht enthalten. Die Datei enthält keine Passwörter und keine Schlüssel.</p>
+            <div class="admin-actions">
+                <button id="admin-backup" type="button" data-i18n="teacher.backupClasses">Klassen sichern (Datei)</button>
+            </div>
+            <label for="admin-restore-file" data-i18n="teacher.restoreBackup">Sicherung wiederherstellen</label>
+            <input id="admin-restore-file" type="file" accept=".json,application/json">
+            <label class="admin-check" for="admin-restore-overwrite">
+                <input id="admin-restore-overwrite" type="checkbox">
+                <span data-i18n="teacher.restoreOverwrite">Vorhandene Klassen mit gleicher Adresse überschreiben (sonst bleiben sie unverändert)</span>
+            </label>
+        </section>
+
+        <section class="panel" aria-labelledby="admin-rooms-title">
+            <h2 id="admin-rooms-title" data-i18n="teacher.sharesWorkingTogether">Freigaben (gemeinsames Arbeiten)</h2>
+            <p class="muted" data-i18n="teacher.sharingHint">Schülerinnen und Schüler können ihr Projekt über einen Freigabelink gemeinsam bearbeiten. Hier siehst du nur eine Übersicht ohne Inhalte und ohne Links. Du kannst eine Freigabe löschen, zum Beispiel wenn jemand darum bittet.</p>
+            <p id="admin-rooms-empty" class="muted" hidden data-i18n="teacher.noShares">Zurzeit gibt es keine Freigaben.</p>
+            <ul id="admin-rooms" class="admin-rooms"></ul>
+        </section>
+
+        <section class="panel" aria-labelledby="admin-status-title">
+            <h2 id="admin-status-title" data-i18n="teacher.serverStatus">Zustand des Servers</h2>
+            <div id="admin-status"></div>
+        </section>
+
+        <section class="panel admin-privacy" aria-labelledby="admin-privacy-title">
+            <h2 id="admin-privacy-title" data-i18n="teacher.privacyNotes">Hinweise zum Datenschutz</h2>
+            <ul>
+                <li data-i18n="teacher.serverStoresSettingsOnly">Auf dem Server liegen nur die Klassen-Einstellungen und gemeinsam bearbeitete Projekte (Freigaben). Eigene Projekte bleiben im Browser der Schülerinnen und Schüler.</li>
+                <li data-i18n="teacher.noRealNames">Bitte keine Klarnamen von Schülerinnen und Schülern in Freigaben eintragen lassen. Freigaben werden nach 90 Tagen ohne Nutzung gelöscht.</li>
+                <li data-i18n="teacher.hidingIsNotProtection">Das Ausblenden von Funktionen dient der Übersicht und ist kein Zugriffsschutz. Impressum, Datenschutz und Feedback &amp; Support bleiben immer sichtbar.</li>
+                <li data-i18n="teacher.minorsRequirements">Bei Minderjährigen gelten zusätzliche Anforderungen (Zuständigkeit der Schule, Vereinbarung zur Auftragsverarbeitung, Information der Eltern). Eine Übersicht steht im README, Abschnitt „Rechtliches für den Einsatz an Schulen“.</li>
+            </ul>
+        </section>
+
+    </section>
+
+</main>
+
+<!-- Aushang zum Drucken: nur beim Drucken sichtbar, wird von js/admin.js gefüllt -->
+<section id="admin-print" class="admin-print" aria-hidden="true"></section>
+
+<script type="module" src="js/page-language.js"></script>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
