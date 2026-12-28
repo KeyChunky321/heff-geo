@@ -48,11 +48,12 @@ Neue Hauptversion bei einem größeren Schritt (neuer Funktionsbereich, grundleg
 | [`v8.40`](versionen/v8.40) | – (direkt auf `main` veröffentlicht, Commit d956f26) | – | Docker-Container für Testinstallationen, z. B. auf einem NAS (Dockerfile, docker-compose.yml, Anleitung in readme.md). Die Website selbst ist unverändert. |
 | [`v8.41`](versionen/v8.41) | – (Commit ffff2d9) | – | Drei Designs zur Auswahl, oben rechts neben der Sprache: „Wegweiser“ (Startdesign, Wanderkarte und gelbe Schilder), „Klassisch“ (bisheriges Aussehen) und „Tafel“ (dunkel, mit Kriterienliste). Exporte, PDF und Druck bleiben in allen Designs gleich; die Schriften liegen auf dem eigenen Server. |
 | [`v8.42`](versionen/v8.42) | – (Commit 8676954) | – | Viertes Design „Minimal“: nur Schrift, Ausrichtung und Weißraum; Destination und Jahre als große Überschrift, Farbe vor allem in der Auswertung, Informationsseiten zweispaltig, keine eigene Schriftdatei. „Wegweiser“ bleibt das Startdesign. Menü „Hintergrund“ in Wegweiser und Tafel wieder linksbündig. |
+| [`v8.43`](versionen/v8.43) | – (Commit fb83a0a) | – | Neues Startdesign „Atlas“: Aufbau und Bedienung wie „Klassisch“, aber mit dunkelblauer Kopfzeile, Registerreitern und Kästen mit Linien statt schwebender Karten. Kriterien-Set in einer Zeile, Zeitleiste und Dreieck nebeneinander. Die vier anderen Designs bleiben wählbar. |
 
 ## Hinweise
 
 - **Inhalt unverändert:** Die Dateien der Versionen wurden Byte für Byte übernommen. Geändert wurden nur Ordnernamen und Verschachtelung.
-- **HEFF-Modell_v9 war kein neuerer Stand**, sondern inhaltlich gleich v8.35. Der neueste Stand ist v8.42.
+- **HEFF-Modell_v9 war kein neuerer Stand**, sondern inhaltlich gleich v8.35. Der neueste Stand ist v8.43.
 - **Dubletten:** Neun Kopien im früheren Ordner `Duplikate_identischer_Inhalt` waren inhaltsgleich mit v3.00, v4.01, v5.01, v6.00, v6.02, v7.03, v7.06, v7.08 und v7.10 und sind deshalb nicht noch einmal enthalten.
 - **v4.00:** Das beiliegende Projekt-ZIP und das lose Anleitungs-PDF waren inhaltsgleich mit dem Versionsordner und fehlen hier. Die Screenshots liegen entpackt unter `dokumente/screenshots-v4.00/`.
 - **v8.09 und v8.10** enthalten je eine versehentliche Download-Kopie (`js/animation (1).js`, `js/header-menu (1).js`). Sie blieben als Teil des damaligen Stands erhalten.
