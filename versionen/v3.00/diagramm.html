@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Eigene Netzdiagramme – HEFF</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .gen-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+        .gen-nav a { padding: 8px 14px; border-radius: 999px; color: var(--accent); background: var(--accent-light); text-decoration: none; font-size: 15px; font-weight: 500; }
+        .gen-nav a[aria-current="page"] { background: var(--accent); color: #fff; }
+        .gen-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+        .gen { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+        @media (max-width: 900px) { .gen { grid-template-columns: 1fr; } }
+        @media (min-width: 901px) { .gen-chart { position: sticky; top: 90px; } }
+        .gen-chart { padding: 12px; }
+        #ch { display: block; width: 100%; height: auto; max-height: 85vh; margin: 0 auto; border-radius: 10px; touch-action: none; }
+        #ch text { pointer-events: none; user-select: none; }
+        #ch text[data-e] { pointer-events: auto; cursor: text; }
+        .gen aside { display: flex; flex-direction: column; gap: 16px; }
+        .gen aside .panel { margin: 0; padding: 16px 20px; }
+        .gen summary { cursor: pointer; font-weight: 600; font-size: 17px; }
+        .gen label.r { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; margin: 14px 0; font-weight: 400; }
+        .gen .r input[type=range] { grid-column: 1 / -1; padding: 0; }
+        .gen .r output { color: var(--muted); font-variant-numeric: tabular-nums; }
+        .gen label.c { display: flex; gap: 10px; align-items: center; margin: 14px 0; font-weight: 400; }
+        .gen input[type=checkbox] { width: 18px; height: 18px; padding: 0; }
+        .gen input[type=color] { width: 52px; height: 36px; padding: 2px; }
+        .gen .cr { display: grid; grid-template-columns: 1fr 84px; gap: 8px; margin: 10px 0 16px; }
+        .gen .cr .sb { grid-column: 1 / -1; font-size: 14px; }
+        .gen .cr input { padding: 8px 10px; }
+        .ed { position: fixed; z-index: 50; width: auto; padding: 2px 6px; text-align: center; border: 2px solid var(--accent); box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+        .hint { margin: 10px 8px 4px; }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="brand"><a href="index.html">HEFF</a></div>
+    <p>Eigene Netzdiagramme</p>
+    <nav class="gen-nav" aria-label="Bereiche">
+        <a href="index.html">Standardmodell</a>
+        <a href="individual.html">Individualmodell</a>
+        <a href="diagramm.html" aria-current="page">Eigene Netzdiagramme</a>
+    </nav>
+    <div class="gen-actions">
+        <button id="png" type="button" title="Diagramm als Bild (PNG) speichern">Als PNG speichern</button>
+        <button id="svgb" type="button" title="Diagramm verlustfrei als SVG speichern">Als SVG speichern</button>
+        <button id="reset" type="button" title="Alle Einstellungen auf die Standardwerte setzen">Standard wiederherstellen</button>
+    </div>
+</header>
+
+<main class="gen">
+    <section class="panel gen-chart">
+        <svg id="ch" viewBox="0 0 800 800" role="img" aria-label="Netzdiagramm" font-family="Outfit, Arial, sans-serif"></svg>
+        <p class="hint">Ziehe die Punkte nach außen (erfüllt) oder nach innen (nicht erfüllt). Doppelklick auf einen Text im Diagramm bearbeitet ihn direkt. Über „Kreis und Raster“ dürfen Punkte auch außerhalb des Kreises liegen. Alle Einstellungen bleiben in deinem Browser gespeichert.</p>
+    </section>
+    <aside id="side"></aside>
+</main>
+
+<footer>
+    HEFF-Modell – Eigene Netzdiagramme
+    <nav class="footer-links" aria-label="Rechtliches">
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+    </nav>
+</footer>
+
+<script src="js/generator.js"></script>
+
+</body>
+
+</html>

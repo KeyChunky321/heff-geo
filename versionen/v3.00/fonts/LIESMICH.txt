@@ -1,0 +1,2 @@
+Hier die Datei Outfit-Variable.woff2 ablegen (Schrift "Outfit" von Google Fonts, Open Font License).
+Ohne die Datei nutzt die Seite eine Ersatzschrift; die Browser-Konsole meldet dann einen 404-Fehler fuer diese Datei.
